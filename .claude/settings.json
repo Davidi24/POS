@@ -1,4 +1,5 @@
 {
+  "model": "claude-opus-5-5",
   "permissions": {
     "allow": [
       "Bash(LOGDIR=\"/c/Users/kecid/AppData/Roaming/Code/logs/20260718T223135\"; find \"$LOGDIR\" -type d | head -100)",
