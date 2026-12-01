@@ -1,3 +1,9 @@
+## 2026-12-01 — Hard testing and outside set-ups move to the end (Claude, `notifications-production`)
+- User: hard testing for all steps, and set-ups like Google Firebase, happen once at the end. README.md has "How every step
+  goes" updated and a new list "At the end, before the first launch" (hard testing, Firebase, card payment provider, DGII,
+  SMS/real email/domain, Android build); AGENTS.md's production-pass line says the same. A step is done with development + its
+  hard testing list, then the next starts. Next: push step 6, then step 7 (Shifts) on `shifts-production` from develop.
+
 ## 2026-12-01 — Step 6 committed (Claude, `notifications-production`)
 - Second Codex review before the commit found two real things, both fixed: (1) a replaced refresh token could be sent again
   and again during the grace and keep a sign-in alive forever: `AuthRefreshService` now clears `previous_token_id` once the
