@@ -15,7 +15,7 @@ Read the step's file before working on it, keep its sections and "Done" up to da
 
 ## Where we are
 
-**Now: step 6 ([Notifications](06-notifications.md)). Step 5 (Devices & printing) is built and its pull request waits for your merge; you look at devices again in step 24, before Web. Every branch together comes after the first launch (step 26).** Keep this list up to date as each part is finished (user, 2026-11-18:
+**Now: step 6 ([Notifications](06-notifications.md)). Step 6 is built and committed, waiting to be pushed; step 5 (Devices & printing) is merged, and you look at devices again in step 24, before Web. Every branch together comes after the first launch (step 26).** Keep this list up to date as each part is finished (user, 2026-11-18:
 "check boxes so I know what I have left and where I am").
 
 - [x] 1. [Sign-in & accounts](01-sign-in-and-accounts.md): built and merged (#100, #101); its hard testing list is written.
@@ -54,16 +54,17 @@ Read the step's file before working on it, keep its sections and "Done" up to da
   - [x] Screens (gone through with you, 2026-11-24 – 28)
   - [x] Development
   - [x] Hard testing list written
-  - [ ] Merged (pull request waiting for you, 2026-11-28)
+  - [x] Merged (pull request #110)
   - [ ] Second look at the devices (step 24, before Web)
   - [ ] Waiting on outside things: a card payment provider (card terminals ask "how did the card go?" until then), DGII for real fiscal numbers on receipts
   - [ ] Hard testing (later, when you say)
 - [ ] 6. [Notifications](06-notifications.md) ← **now**
-  - [ ] Decisions
-  - [ ] Screens
-  - [ ] Development
-  - [ ] Hard testing list written
-  - [ ] Merged
+  - [x] Decisions
+  - [x] Screens
+  - [x] Development
+  - [x] Hard testing list written
+  - [ ] Merged (committed 2026-12-01, to push)
+  - [ ] Waiting on outside things: a Google Firebase project for phone push
   - [ ] Hard testing (later, when you say)
 - [ ] 7. [Shifts](07-shifts.md)
 - [ ] 8. [Inventory](08-inventory.md)
