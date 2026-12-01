@@ -42,6 +42,64 @@ public class NotificationService {
     private final RestaurantScopeService restaurantScopeService;
     private final ActorScopeService actorScopeService;
     private final UserRepository userRepository;
+    private final pos.pos.device.service.ConnectedDeviceService connectedDevices;
+    private final pos.pos.device.repository.DeviceRepository deviceRepository;
+
+    /** What a till or tablet shows on the floor: [on] = it shows them, [sound] = it plays a sound for new ones. */
+    public record FloorFeed(boolean on, boolean sound, java.util.List<NotificationResponse> notifications) { }
+
+    @Transactional(readOnly = true)
+    public PageResponse<NotificationResponse> mine(Authentication authentication, boolean unreadOnly, Integer page, Integer size) {
+        UUID me = actorScopeService.currentUserId(authentication);
+        Pageable pageable = PageableUtils.create(page, size, "DESC", "createdAt", DEFAULT_PAGE_SIZE);
+        Page<NotificationResponse> feed = notificationRepository.findMine(me, unreadOnly, pageable)
+                .map(notification -> notificationMapper.toResponse(notification, me));
+        return PageResponse.from(feed);
+    }
+
+    @Transactional
+    public NotificationResponse markMineRead(Authentication authentication, UUID notificationId) {
+        UUID me = actorScopeService.currentUserId(authentication);
+        Notification notification = notificationRepository.findById(notificationId)
+                .filter(found -> found.getRecipientUser() != null && me.equals(found.getRecipientUser().getId()))
+                .orElseThrow(() -> new AuthException("Notification not found", HttpStatus.NOT_FOUND));
+        if (notification.getReadAt() == null && notification.getDeliveredAt() != null) {
+            notification.setReadAt(OffsetDateTime.now(ZoneOffset.UTC));
+            notification.setStatus(pos.pos.notification.enums.NotificationStatus.READ);
+            notification.setUpdatedBy(me);
+            notificationRepository.saveAndFlush(notification);
+        }
+        return notificationMapper.toResponse(notification, me);
+    }
+
+    @Transactional
+    public int markAllMineRead(Authentication authentication) {
+        UUID me = actorScopeService.currentUserId(authentication);
+        return notificationRepository.markAllMineRead(me, OffsetDateTime.now(ZoneOffset.UTC), pos.pos.notification.enums.NotificationStatus.READ);
+    }
+
+    @Transactional(readOnly = true)
+    public FloorFeed floor(UUID deviceId, String secret) {
+        pos.pos.device.service.ConnectedDeviceService.Connected device = connectedDevices.check(deviceId, secret)
+                .orElseThrow(() -> new AuthException("This device isn't connected.", HttpStatus.UNAUTHORIZED));
+        pos.pos.device.entity.Device row = deviceRepository.findById(device.deviceId()).orElse(null);
+        // Only tills and tablets show the floor's notifications (a kitchen screen or a guest display never does).
+        if (row == null || (row.getDeviceType() != pos.pos.device.enums.DeviceType.POS_TERMINAL
+                && row.getDeviceType() != pos.pos.device.enums.DeviceType.TABLET)) {
+            throw new AuthException("Only tills and tablets show floor notifications.", HttpStatus.FORBIDDEN);
+        }
+        boolean on = row.isShowsFloorNotifications();
+        boolean sound = row.isFloorSound();
+        if (!on || device.branchId() == null) {
+            return new FloorFeed(on, sound, java.util.List.of());
+        }
+        OffsetDateTime since = OffsetDateTime.now(ZoneOffset.UTC).minusHours(1);
+        java.util.List<NotificationResponse> notes = notificationRepository
+                .findFloor(device.branchId(), since, org.springframework.data.domain.PageRequest.of(0, 20)).stream()
+                .map(notification -> notificationMapper.toResponse(notification, null))
+                .toList();
+        return new FloorFeed(true, sound, notes);
+    }
 
     @Transactional(readOnly = true)
     public PageResponse<NotificationResponse> getFeed(

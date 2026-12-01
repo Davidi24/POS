@@ -38,6 +38,10 @@ public class AdminService {
     private final UserAdminService userAdminService;
     private final pos.pos.restaurant.repository.RestaurantRepository restaurantRepository;
 
+    // The support admin a request is given to, and the one who sent a problem once solved, are told (step 6, 2026-11-30).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private RequestAlerts requestAlerts;
+
     @Transactional(readOnly = true)
     public List<AdminDtos.AdminCard> adminCards(Authentication auth) {
         requireSuperAdmin(auth);
@@ -141,6 +145,14 @@ public class AdminService {
         return admins.requests(restaurantId, false);
     }
 
+    /** The problems this person sent from this restaurant, newest first (Profile → My problems; step 6, 2026-11-30). */
+    @Transactional(readOnly = true)
+    public List<AdminDtos.PlatformRequest> myRequests(Authentication auth, UUID restaurantId) {
+        requireRestaurant(auth, restaurantId);
+        UUID me = roleHierarchyService.currentUserId(auth);
+        return admins.requests(restaurantId, false).stream().filter(request -> me.equals(request.createdBy())).toList();
+    }
+
     /** The Super Admin sees every request; a support admin only the ones given to them (user, 2026-11-21). */
     @Transactional(readOnly = true)
     public List<AdminDtos.PlatformRequest> allRequests(Authentication auth, boolean pendingOnly) {
@@ -190,7 +202,9 @@ public class AdminService {
                 admins.event(requestId, "SOLVED", actorId, null, answer, now);
             }
         }
-        return admins.request(requestId);
+        AdminDtos.PlatformRequest answered = admins.request(requestId);
+        if (requestAlerts != null && assign.adminId() != null && !self) requestAlerts.assigned(answered, assign.adminId(), actorId);
+        return answered;
     }
 
     /** Someone starts working on it (it shows "In progress"): the Super Admin, or the support admin it was given to. */
@@ -222,7 +236,9 @@ public class AdminService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This request was already answered.");
         }
         admins.event(requestId, "SOLVED", roleHierarchyService.currentUserId(auth), null, note, now);
-        return admins.request(requestId);
+        AdminDtos.PlatformRequest answered = admins.request(requestId);
+        if (requestAlerts != null) requestAlerts.solved(answered, roleHierarchyService.currentUserId(auth));
+        return answered;
     }
 
     /** The Super Admin answers; approving a removal removes that owner (after checking with them, user 2026-11-19). */
@@ -263,7 +279,9 @@ public class AdminService {
         if (helper != null && !helper.isAdminAllRestaurants()) {
             admins.addRestaurant(helper.getId(), request.restaurantId(), actorId);
         }
-        return admins.request(requestId);
+        AdminDtos.PlatformRequest answered = admins.request(requestId);
+        if (requestAlerts != null && decision.approve() && "PROBLEM".equals(request.kind())) requestAlerts.solved(answered, actorId);
+        return answered;
     }
 
     private User supportAdmin(UUID adminId) {

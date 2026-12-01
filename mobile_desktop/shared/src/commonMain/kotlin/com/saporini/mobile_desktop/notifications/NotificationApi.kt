@@ -9,6 +9,9 @@ import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -22,6 +25,7 @@ import kotlin.time.Duration.Companion.seconds
 @Serializable
 data class NotificationDto(
     val id: String,
+    val restaurantId: String? = null,
     val branchId: String? = null,
     val eventCode: String? = null,
     val priority: String? = null,
@@ -31,7 +35,27 @@ data class NotificationDto(
     val referenceId: String? = null,
     val readAt: String? = null,
     val createdAt: String? = null,
-    val markReadAllowed: Boolean = false
+    val markReadAllowed: Boolean = false,
+    // Step 6 (V151): whose table or order it is (or who did it), the table, FLOOR = every till on the floor, urgent.
+    val personName: String? = null,
+    val tableLabel: String? = null,
+    val audience: String? = null,
+    val urgent: Boolean = false
+)
+
+@Serializable
+data class NotificationPreferenceDto(
+    val channel: String,
+    val eventCode: String,
+    val enabled: Boolean
+)
+
+/** What a till or tablet shows on the floor ([on] = it shows them, [sound] = it plays a sound for new ones). */
+@Serializable
+data class FloorFeedDto(
+    val on: Boolean = true,
+    val sound: Boolean = true,
+    val notifications: List<NotificationDto> = emptyList()
 )
 
 @Serializable
@@ -63,6 +87,43 @@ class NotificationApi(
             parameter("unreadOnly", true)
             parameter("size", 1)
         }.body<NotificationPageDto>().totalElements
+
+    // A person's own notifications from every restaurant: support admins work outside restaurants (step 6).
+    private fun minePath() = "${baseUrlProvider().trimEnd('/')}/notifications/mine"
+
+    suspend fun mine(size: Int = 30): NotificationPageDto =
+        client.get(minePath()) { parameter("size", size) }.body()
+
+    suspend fun mineUnread(): Long =
+        client.get(minePath()) { parameter("unreadOnly", true); parameter("size", 1) }.body<NotificationPageDto>().totalElements
+
+    suspend fun markMineRead(notificationId: String) {
+        client.post("${minePath()}/${notificationId.encodeURLPathPart()}/read")
+    }
+
+    suspend fun markAllMineRead() {
+        client.post("${minePath()}/read-all")
+    }
+
+    // Profile → Notifications: the phone switches, stored as preferences on the PUSH channel by kind (step 6).
+    suspend fun preferences(): List<NotificationPreferenceDto> =
+        client.get("${baseUrlProvider().trimEnd('/')}/notifications/preferences").body()
+
+    suspend fun savePreferences(preferences: List<NotificationPreferenceDto>): List<NotificationPreferenceDto> =
+        client.put("${baseUrlProvider().trimEnd('/')}/notifications/preferences") {
+            contentType(io.ktor.http.ContentType.Application.Json)
+            setBody(preferences)
+        }.body()
+
+    // Profile → My problems: what this person reported from this restaurant.
+    suspend fun myProblems(restaurantId: String): List<com.saporini.mobile_desktop.admin.people.PlatformRequestDto> =
+        client.get("${baseUrlProvider().trimEnd('/')}/restaurants/${restaurantId.encodeURLPathPart()}/requests/mine").body()
+
+    // A till or tablet's floor notifications (its device secret, no sign-in needed: it shows them on the PIN screen too).
+    suspend fun floor(deviceId: String, secret: String): FloorFeedDto =
+        client.get("${baseUrlProvider().trimEnd('/')}/public/devices/${deviceId.encodeURLPathPart()}/floor-notifications") {
+            headers.append("X-Device-Secret", secret)
+        }.body()
 
     suspend fun markRead(restaurantId: String, notificationId: String) {
         client.post("${path(restaurantId)}/${notificationId.encodeURLPathPart()}/read")

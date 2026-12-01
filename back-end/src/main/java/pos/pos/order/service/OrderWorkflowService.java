@@ -55,6 +55,13 @@ public class OrderWorkflowService {
     private final org.springframework.context.ApplicationEventPublisher events;
     private final pos.pos.tables.repository.RestaurantTableRepository restaurantTableRepository;
 
+    // Someone changing another waiter's order (Settings → Orders; step 14, 2026-11-30).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderEditGuard editGuard;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private pos.pos.kds.service.FloorArrivalAlerts floorAlerts;
+
     @Transactional
     public OrderResponse openOrder(Authentication authentication, UUID restaurantId, UUID orderId, OrderActionRequest request) {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
@@ -226,13 +233,19 @@ public class OrderWorkflowService {
         order.setBillRequestedAt(requested ? OffsetDateTime.now(ZoneOffset.UTC) : null);
         order.setUpdatedBy(restaurantScopeService.currentUserId(authentication));
         orderSupport.addEvent(order, OrderEventType.UPDATED, requested ? "Bill requested" : "Bill request taken back", order.getUpdatedBy());
-        return orderSupport.toResponse(orderSupport.saveOrder(order));
+        OrderResponse answer = orderSupport.toResponse(orderSupport.saveOrder(order));
+        // Every till on the floor, and the waiter, hear the guests want to pay (step 6).
+        if (requested && floorAlerts != null) floorAlerts.billRequested(order, order.getUpdatedBy());
+        return answer;
     }
 
     @Transactional
     public OrderResponse sendToKitchen(Authentication authentication, UUID restaurantId, UUID orderId, OrderActionRequest request) {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "sent dishes to the kitchen");
+        }
         orderDomainSupport.assertOrderEditable(order);
 
         if (order.getStatus() == OrderStatus.DRAFT) {
@@ -344,6 +357,9 @@ public class OrderWorkflowService {
     public OrderResponse cancelOrder(Authentication authentication, UUID restaurantId, UUID orderId, OrderActionRequest request) {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "cancelled the order");
+        }
         if (order.getStatus() == OrderStatus.VOIDED || order.getStatus() == OrderStatus.CANCELLED) {
             throw new AuthException("This order was already " + order.getStatus().name().toLowerCase(), HttpStatus.BAD_REQUEST);
         }

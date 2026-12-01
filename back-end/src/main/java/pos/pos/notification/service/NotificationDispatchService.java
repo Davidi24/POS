@@ -37,6 +37,10 @@ class NotificationDispatchService {
     private final NotificationTemplateRenderer notificationTemplateRenderer;
     private final NotificationStreamService notificationStreamService;
 
+    // A personal notification also goes to the person's phones (step 6, 2026-11-30; nothing until Firebase is set up).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private pos.pos.notification.push.PushService pushService;
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void dispatch(Collection<NotificationOperationalEvent> events) {
         if (events.isEmpty()) {
@@ -62,6 +66,13 @@ class NotificationDispatchService {
         for (DispatchPair pair : persisted) {
             if (pair.notification().getChannel() == NotificationChannel.IN_APP) {
                 notificationStreamService.broadcast(pair.event(), pair.notification(), happenedAt);
+                if (pushService != null) {
+                    try {
+                        pushService.afterSaved(pair.notification());
+                    } catch (RuntimeException ignored) {
+                        // A phone that can't be reached never stops the notification itself.
+                    }
+                }
             }
         }
     }
@@ -103,8 +114,14 @@ class NotificationDispatchService {
             notification.setChannel(event.channel());
             notification.setPriority(event.priority());
             notification.setEventCode(event.eventCode());
-            notification.setSubject(StringUtils.hasText(event.subject()) ? event.subject() : rendered.subject());
-            notification.setBody(rendered.body());
+            notification.setSubject(NotificationText.clip(StringUtils.hasText(event.subject()) ? event.subject() : rendered.subject(),
+                    NotificationText.TITLE_MAX));
+            notification.setBody(NotificationText.clip(rendered.body(), NotificationText.BODY_MAX));
+            NotificationExtras extras = event.extras() == null ? NotificationExtras.NONE : event.extras();
+            notification.setPersonName(NotificationText.clip(extras.personName(), 100));
+            notification.setTableLabel(NotificationText.clip(extras.tableLabel(), 40));
+            notification.setAudience(extras.floor() ? "FLOOR" : "PERSONAL");
+            notification.setUrgent(extras.urgent());
             notification.setReferenceType(event.referenceType());
             notification.setReferenceId(event.referenceId());
             notification.setCreatedBy(event.actorId());

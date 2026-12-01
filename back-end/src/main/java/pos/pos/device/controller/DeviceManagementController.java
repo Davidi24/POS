@@ -104,6 +104,20 @@ public class DeviceManagementController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Floor notifications on this till or tablet: shown or not, with or without a sound. */
+    public record FloorRequest(@jakarta.validation.constraints.NotNull Boolean showsFloorNotifications,
+                               @jakarta.validation.constraints.NotNull Boolean floorSound) { }
+
+    @org.springframework.web.bind.annotation.PutMapping("/floor-notifications")
+    @PreAuthorize("hasAuthority('DEVICES_MANAGE')")
+    @Operation(summary = "Whether this till or tablet shows floor notifications and plays their sound")
+    public ResponseEntity<Void> floor(@PathVariable UUID restaurantId, @PathVariable UUID deviceId,
+                                      @Valid @RequestBody FloorRequest request, Authentication authentication) {
+        pos.pos.security.rbac.PinSignIn.refuse(authentication, pos.pos.security.rbac.PinSignIn.CHANGE_SYSTEM);
+        deviceManagementService.setFloor(authentication, restaurantId, deviceId, request.showsFloorNotifications(), request.floorSound());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/pairing-tokens/{pairingTokenId}/revoke")
     @PreAuthorize("hasAuthority('DEVICES_MANAGE')")
     @Operation(summary = "Revoke a device pairing token")

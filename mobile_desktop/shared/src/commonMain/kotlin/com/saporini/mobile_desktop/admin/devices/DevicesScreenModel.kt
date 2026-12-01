@@ -606,6 +606,13 @@ class DevicesScreenModel(
     }
 
     /** This device stops being a till (the PIN pad goes; the device itself stays in the list). */
+    /** Floor notifications on a till or tablet: shown or not, with or without a sound (step 6). */
+    fun setFloor(deviceId: String, shows: Boolean, sound: Boolean) {
+        if (!state.value.canEdit) return
+        mutable.update { state -> state.copy(devices = state.devices.map { if (it.id == deviceId) it.copy(showsFloorNotifications = shows, floorSound = sound) else it }) }
+        write(null) { restaurantId -> repository.setFloor(restaurantId, deviceId, shows, sound) }
+    }
+
     fun disconnectThisDevice() {
         val till = com.saporini.mobile_desktop.core.session.TokenStore.till.value ?: return
         disconnect(till.deviceId)

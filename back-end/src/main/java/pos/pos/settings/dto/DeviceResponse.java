@@ -39,6 +39,8 @@ public class DeviceResponse {
     private OffsetDateTime connectedAt;
     // Which device it's connected on ("Linux computer (fedora)", "Linux 6.17"), when it says.
     private String connectedDeviceName;
+    private boolean showsFloorNotifications;
+    private boolean floorSound;
     private String connectedDeviceSystem;
     private OffsetDateTime lastSeenAt;
     private String ipAddress;

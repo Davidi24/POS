@@ -316,6 +316,7 @@ private fun LeftCards(device: DeviceDto, kind: DeviceKind, state: DevicesState, 
     // Who can sign in with their PIN (tills, tablets and screens), then its state: using it on the left, what's known about it
     // on the right, so the two columns come out about as long (user, 2026-11-27: "put the cards in a better order").
     if (kind == DeviceKind.TILL || kind == DeviceKind.TABLET) SignInCard(device, state, model)
+    if (kind == DeviceKind.TILL || kind == DeviceKind.TABLET) FloorCard(device, state, model)
     // A printer: the tills and kitchen stations it prints for, and a real test page (2026-11-27).
     if (kind == DeviceKind.PRINTER) PrinterJobsCard(device, state, model)
     StateCard(device, kind, state, model)
@@ -550,6 +551,37 @@ private fun TerminalLinkCard(device: DeviceDto, state: DevicesState, model: Devi
             letterSpacing = 0.sp, color = if (connected) Kit.Ink else Kit.Amber)
         Text("Test mode: no payment provider is connected yet, so the till asks how the card went.", fontFamily = Inter(), fontSize = 12.sp,
             lineHeight = 16.sp, letterSpacing = 0.sp, color = Kit.Faint)
+    }
+}
+
+/**
+ * Floor notifications on this till or tablet (step 6, decided 2026-11-30): food ready and the like show here for everyone,
+ * on the PIN screen too, with a short sound. A till in a quiet corner can have them off, or silent.
+ */
+@Composable
+private fun FloorCard(device: DeviceDto, state: DevicesState, model: DevicesScreenModel) {
+    Panel("Floor notifications", null, Icons.Outlined.Groups, Kit.Green) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Shows floor notifications", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, letterSpacing = 0.sp, color = Kit.Ink)
+                    Text("Food ready and the like, for everyone here, also while it waits for a PIN.", fontFamily = Inter(), fontSize = 12.sp,
+                        lineHeight = 16.sp, letterSpacing = 0.sp, color = Kit.Muted)
+                }
+                com.saporini.mobile_desktop.core.components.KitSwitch(device.showsFloorNotifications,
+                    if (state.canEdit) ({ on -> model.setFloor(device.id, on, device.floorSound) }) else null)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Sound", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, letterSpacing = 0.sp,
+                        color = if (device.showsFloorNotifications) Kit.Ink else Kit.Faint)
+                    Text("A short sound when one comes in.", fontFamily = Inter(), fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp, color = Kit.Muted)
+                }
+                com.saporini.mobile_desktop.core.components.KitSwitch(device.floorSound,
+                    if (state.canEdit && device.showsFloorNotifications) ({ on -> model.setFloor(device.id, device.showsFloorNotifications, on) }) else null,
+                    enabled = device.showsFloorNotifications)
+            }
+        }
     }
 }
 

@@ -11,6 +11,8 @@ import pos.pos.restaurant.entity.Restaurant;
 import pos.pos.security.rbac.AppRole;
 import pos.pos.security.rbac.RoleHierarchyService;
 import pos.pos.settings.dto.SettingsResponse;
+import pos.pos.settings.dto.UpdateSettingsNotificationsRequest;
+import pos.pos.settings.dto.UpdateSettingsOrderEditingRequest;
 import pos.pos.settings.dto.UpdateRestaurantSettingsRequest;
 import pos.pos.settings.dto.UpdateSettingsBillingRequest;
 import pos.pos.settings.dto.UpdateSettingsInventoryRequest;
@@ -336,6 +338,24 @@ public class SettingsService {
         settings.setPrintBillOnRequest(request.getPrintBillOnRequest());
         settings.setPrintReceiptAfterPayment(request.getPrintReceiptAfterPayment());
         return saveSettingsAndAudit(context, settings, null, "UPDATE_PRINTING", "Updated when things print");
+    }
+
+    @Transactional
+    public SettingsResponse updateNotifications(Authentication authentication, UUID restaurantId, UpdateSettingsNotificationsRequest request) {
+        SettingsContext context = loadSettingsContext(authentication, restaurantId);
+        Settings settings = context.settings();
+        settings.setAccountLockedAlertRoles(request.getAccountLockedAlertRoles().trim());
+        settings.setTillPausedAlertRoles(request.getTillPausedAlertRoles().trim());
+        settings.setOutsideNetworkAlertRoles(request.getOutsideNetworkAlertRoles().trim());
+        return saveSettingsAndAudit(context, settings, null, "UPDATE_NOTIFICATIONS", "Updated who is told about security alerts");
+    }
+
+    @Transactional
+    public SettingsResponse updateOrderEditing(Authentication authentication, UUID restaurantId, UpdateSettingsOrderEditingRequest request) {
+        SettingsContext context = loadSettingsContext(authentication, restaurantId);
+        Settings settings = context.settings();
+        settings.setWaitersChangeOthersOrders(request.getWaitersChangeOthersOrders());
+        return saveSettingsAndAudit(context, settings, null, "UPDATE_ORDER_EDITING", "Updated whether waiters change each other's orders");
     }
 
     @Transactional

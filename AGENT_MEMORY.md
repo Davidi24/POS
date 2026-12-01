@@ -1,3 +1,117 @@
+## 2026-12-01 — Step 6 committed (Claude, `notifications-production`)
+- Second Codex review before the commit found two real things, both fixed: (1) a replaced refresh token could be sent again
+  and again during the grace and keep a sign-in alive forever: `AuthRefreshService` now clears `previous_token_id` once the
+  grace was used (one recovery only; `DeviceAuthIntegrationTest.auth019` checks a second try is 401, not run); (2) a support
+  admin inside a restaurant read only that restaurant's feed: `NotificationCenter` uses `/notifications/mine` for platform
+  admins always. Backend and app rebuilt. Committed as two commits (tools setup; step 6). Not pushed.
+- Next: user pushes (PR to develop), then step 7 on its own branch; hard testing of step 6 waits for the user.
+
+## 2026-11-30 — Bell look tweaks after real data (Claude, `notifications-production`, uncommitted)
+- `notifications/NotificationLook.kt` (user, one at a time): title 15 sp, message 11.5 sp on ONE line with "…"; a click on a
+  cut message opens it whole and another closes it, a click elsewhere on the row opens where it belongs (More/Less link gone);
+  unread urgent rows a little greyer (alpha 0.075, others 0.045); row lines darker (`Line` #E2E4E0, also under day headings),
+  only the line under the chips stays light (`HeadLine` #EDEEEB); the chosen kind chip slides to the middle (`CenterChosen`).
+  Arrival cards still show the message on two lines.
+
+## 2026-11-30 — Demo notifications on every start (Claude, `notifications-production`, uncommitted)
+- User: "put some notifications in the db so I see them every time I run the app". `notification/bootstrap/LocalNotificationSeedRunner`
+  (local profile, @Order 300, no transaction so a failed lookup can't spoil the writes): on every backend start it rewrites 10
+  personal notifications for each active person of Local Demo Bistroo (4 unread incl. 2 urgent security, 6 read), one
+  REQUEST_ASSIGNED for `admin`, and 3 floor ones at Main Branch (last hour, for a till's PIN screen), with times counted back from
+  now; ids are name-based UUIDs ("demo-notification:<person>:<key>"), so they replace themselves and real ones stay. Each points
+  at a real order/table/booking/till/request when the database has one (the Docker `pos` database has none yet, so clicks open
+  the right page without a target). Checked: 74 written for 8 people.
+
+## 2026-11-30 — Step 6 development done, hard-testing list written (Claude, `notifications-production`, uncommitted)
+- User: "Codex reviews, Claude implements; check long text; a click goes to the right page and emphasizes what it came from;
+  fill all the develop tickets; no hard testing". Step file Status set to "Hard testing list ready" (12-point list in
+  `doc/production-ready/06-notifications.md`, not run). AGENTS.md has the whole notifications convention (one long line
+  "Notifications (step 6 …)") and V151; the next free migration is V152.
+- Server: V151 final (the `notification_rules` table of the earlier draft was dropped for `settings.*_alert_roles` columns);
+  `SettingsController` PATCH `/notifications`, `/order-editing`; `notification/service/SecurityAlerts` (hooked optionally into
+  `AuthLoginService` lock + till pause and `DeviceNetworkService` refusals), `kds/service/KdsReadyAlerts` (KDS ticket/item
+  READY), `kds/service/FloorArrivalAlerts` (bill requested from `OrderWorkflowService.setBillRequested`, CHECKED_IN listener),
+  `order/service/OrderEditGuard` (in `OrderItemService` edits, `OrderCommandService.updateOrder/Customer/Table/Reservation`,
+  `OrderWorkflowService.sendToKitchen/cancelOrder`), `admins/RequestAlerts` (+ `AuthMailService.sendTicketAssigned`,
+  `EmailKind.TICKET_ASSIGNED`, `GET /restaurants/{r}/requests/mine`), `notification/controller/MyNotificationController`
+  (`/notifications/mine…`, `/public/devices/{d}/floor-notifications`, tills/tablets only), `notification/push/*` (register /
+  forget, `PushService.afterSaved` from `NotificationDispatchService.broadcast`, `NoPushGateway`), device floor switches
+  (`PUT …/devices/{d}/floor-notifications`). Seating and special-case alerts now carry the table label. Built in Docker
+  (`docker compose -p pos up -d --build backend`, port 18080) and smoke-checked (settings fields, PATCH 200/400, mine,
+  requests/mine, floor 401 without secret); the earlier V150 auth ITs still not run.
+- App: `notifications/NotificationLook.kt` is the real bell (mock gone; `NoteKind.of` mirrors the server's kinds;
+  `sampleNotifications()` only for the gallery), `NotificationRouting.kt` (`targetOf`, `rememberNotificationOpener`,
+  `NotificationJump`, `openProfileOn`), `NotificationArrivals.kt` in `App.kt` (pop-ups everywhere; POS's own queue removed;
+  tray pop-up `core/ui/SystemNotifier` expect/actual; till floor poll → `FloorNotes` → PIN screen `FloorStrip`), PosScreen
+  handles ORDER/TABLE/unpaid as well as RESERVATION, AdminScreen/DevicesScreen/AuditLogScreen/RestaurantRequestsScreen pick
+  up `NotificationJump`, Profile → Notifications + My problems (`account/ui/ProfileNotifications.kt`), SettingsSpec
+  Notifications category (the four older role lists moved there) + "Someone else's order" choice, Devices → FloorCard.
+  `NotificationKind.kt` deleted. `:desktopApp:compileKotlin` OK; Android not compiled here (the Android `SystemNotifier`
+  actual is new). Gallery `NotificationsGalleryTest` (`notifications-looks.png`, `notifications-empty.png`) and
+  `NotificationKindTest` pass.
+- Translations: 103 app rows + 7 server rows (quick-worker; "floor" translated as sala/salón/sallë, the dining room).
+- Codex review: (1) push never sends: on purpose until the user's Firebase project (left); (2) OWN bypassable through other
+  order endpoints: fixed; (3) floor feed for any device: fixed (tills and tablets only, server and app).
+- Open: Firebase project + Android token registration + a real `PushGateway`; old settings pages only say "Who is told … is
+  in Settings → Notifications" (no Change link); commit/push/PR when the user says.
+
+## 2026-11-30 — Step 6 development under way (Claude, `notifications-production`, uncommitted, IN PROGRESS)
+- User: "Codex plans and reviews, Claude implements; check every notification (long text…); a click goes to the right page and
+  emphasizes what it came from; fill all the development; no hard testing". Codex's 15-slice plan was followed (registry,
+  safe text, V151, real bell in the agreed look, live delivery, Settings → Notifications, Profile → Notifications, floor,
+  new events, security alerts, tickets + My problems, desktop pop-up, push plumbing; Firebase credentials = the user's).
+- AGENTS.md: backups rule (Codex fails → Plan / general-purpose agent; never stop).
+- Done so far (server): V151 (`notifications.person_name/table_label/audience/urgent`, `notification_rules`,
+  `devices.shows_floor_notifications/floor_sound`, `push_devices`, `settings.waiters_change_others_orders`),
+  `notification/service/NotificationExtras` + `NotificationText` (clip at whole characters, title 150, body 600), the event
+  record + `publishCustom(..., extras)` overload, dispatch stores them, entity/DTO/mapper fields.
+
+## 2026-11-30 — Step 6 started: branch and all its decisions (Claude, `notifications-production`, uncommitted)
+- Branch `notifications-production` made from `origin/develop` (step 5 was merged as PR #110 on 2026-11-28; the docs still said
+  "merge waiting"). Today's uncommitted work came along (Codex agents, start.ps1, run-desktop.ps1, seed branch, OpenGL, sign-in
+  loading).
+- Step 6 decisions, all written in `doc/production-ready/06-notifications.md` with the user's words: real phone push (Android,
+  Google's push service) + the bell; Profile → Notifications = a person's own phone switches per kind (the bell keeps
+  everything; security alerts can't be muted); Admin Hub → Settings → Notifications = who sees what for every kind (the four
+  role lists move there, old pages keep a link); account locked / till paused / till from another network → Owner, Admin,
+  Manager to start; problem tickets: support admin also by email, reporter app + phone; shared tablets: work notifications go
+  to the floor (every till/tablet, also on the PIN screen, with the waiter's name; per-device switch), each person's bell keeps
+  theirs, the phone is optional; PIN reads, password changes. New kinds: "order ready to pick up", "<waiter> changed your order".
+- Step 14 got its decision: Settings → Orders "Can waiters change each other's orders?" (start: yes, and the waiter is told).
+- First screen, MOCK (user: "show me how a notification looks, fake ones, 3D icons, screen only"): `notifications/NotificationLook.kt`
+  (`MOCK_NOTIFICATIONS = true`, `NoteKind` with 3D pictures, `mockNotes`, `MockNotificationPanel` = the bell's new list with
+  kind chips, day groups, tags for table/waiter/"Everyone on the floor"/Urgent; `MockArrivalCard`, `MockLockedTablet`,
+  `MockPhone`, `NotificationLooks` all together, opened from the panel's "See the other looks ›"); `NotificationBell` shows the
+  mock while the flag is on. Look check `NotificationsGalleryTest` → `notifications-looks.png`. Waiting for the user's word on it.
+- The bell's mock crashed the app (a scrollbar inside the drop-down's intrinsic measure): the list now has a fixed 500 dp
+  height; `NotificationsGalleryTest.inTheBellsDropDown` draws it inside a DropdownMenu.
+- User: "still the same problem with this scale; and if I sign out it just sends me to login, why does it say sign in again?"
+  Scale: Compose on Windows 150% lays out ~1.5× too big right after opening until a resize → `main.kt` `nudgeSize` (+1 px and
+  back at 0.4 s and on graphicsConfiguration changes). Signed out: the app had used a replaced refresh token (a renewal's answer
+  lost when the app was killed), the server answered SIGNED_OUT with no reason → V150 + refresh grace (10 min while the
+  successor is unused; tested live: old token accepted once, refused after the new one is used) and `endedByServer(null)` →
+  sign-in form. `run-desktop.ps1` now closes the app with CloseMainWindow before forcing it. Codex's review: the two ITs
+  expecting instant reuse refusal (`DeviceAuthIntegrationTest.auth019…`, `WebAuthIntegrationTest.auth012RefreshRejectsReused…`)
+  updated to the grace rule.
+- Bell mock, second look (user: better pictures for orders, tables, bookings; only two background colours, red = urgent,
+  green = the rest, edge to edge; a line between notifications; keep the coloured dots, chips and times): kinds now use
+  `workspace_kds`, `settings_tables`, `reservation_desk`; `toneOf(note)` green/red for picture tiles and unread rows; rows
+  full width with `HorizontalDivider` between. The two auth ITs' run (DeviceAuth/WebAuth) was cut off with the session: not
+  yet confirmed passing.
+- Then (user, one change at a time): pictures without a tile behind (40 dp); read state kept while the app runs
+  (`mockState`, the bell's count follows); the person's name on the right beside the time; "Urgent" after the kind tag,
+  pulsing (`UrgentTag`); the footer (Notification settings / See the other looks) and the looks window removed (the gear at
+  the top stays; `NotificationLooks` is only drawn by the gallery test now).
+- Next: agree step 6's other screens with the user (Codex makes the screen list first).
+
+## 2026-11-30 — Who does what: Codex plans and reviews, Opus builds, Sonnet does small jobs (Claude, `devices-and-printing-production`, uncommitted)
+- User: "when I plan, use Codex; when I implement, Opus 5.5; small things someone cheaper like Sonnet; review the code after it's done with Codex too."
+- New `.claude/agents/codex-planner.md` and `codex-reviewer.md` (Haiku relays that run `codex exec -s read-only` / `codex exec review --uncommitted|--base develop|--commit`, return Codex's answer as is) and `quick-worker.md` (Sonnet, small clear jobs only). `.claude/settings.json` `model: claude-opus-5-5`. Rules in AGENTS.md "Who does what".
+- Checked on this Windows machine: Codex CLI 0.172.0 signed in with ChatGPT, read-only exec answers (~20 s), built-in review works (~45 s at low effort); a review target plus a custom prompt is refused by the CLI, so the reviewer sends none.
+- First run on this Windows machine (`start.ps1` with POS_API_PORT=18080 / POS_MAIL_PORT=18025: Apache holds 8080 here): `start.ps1` now calls `.\gradlew.bat` (cmd skipped the current folder because Claude's shell sets NoDefaultCurrentDirectoryInExePath). On the fresh Docker database nobody had a default branch, so POS and KDS were hidden for everyone: `LocalRestaurantSeedRunner.giveMainBranch` now gives seeded owners and demo staff their restaurant's MAIN branch when they have none. This database has only the seeded demo (no sales, shifts, bookings, photos from the Linux machine's data).
+- App: `RestaurantHomeScreen` shows `StartupLoading` (now `internal` in `App.kt`) until it knows there are 2+ branches, so a one-branch owner goes from sign-in straight to the workspaces without the home page flashing (user: "no other pages and confusion"). `main.kt` forces Skiko OpenGL on x64 Windows (DirectX drew 1.5× too big with black bands on the 4K/150%/Intel Arc screen; ARM excluded after Codex's review). New `mobile_desktop/run-desktop.ps1` fast loop (see AGENTS.md App, Windows line): 3.5 s no change, 17 s one file. Backend now runs alone via `start.cmd backend` on 18080.
+- Also fixed outside the repo: Orca's voice input ("Speech model couldn't load") — its install lacked koffi 3.3.6's `src/koffi/src/static.js|cjs`; copied from the npm package. An Orca update may undo it.
+
 ## 2026-11-28 — Step 5 pushed for merge; devices get a second look as step 24 (Claude, `devices-and-printing-production`)
 - User: "I still want to recheck these devices, put it again after the 23 one, before the web; we'll start with notifications;
   commit, push, make the PR, don't merge; make sure devices use real data, not mock data".

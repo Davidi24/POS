@@ -41,6 +41,10 @@ public class OrderCommandService {
     private final OrderSupport orderSupport;
     private final OrderDomainSupport orderDomainSupport;
     private final KdsOrderSyncService kdsOrderSyncService;
+
+    // Someone changing another waiter's order (Settings → Orders; step 14, 2026-11-30).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderEditGuard editGuard;
     // While the branch is closed nobody seats guests or starts orders (user, 2026-11-20). Not in the constructor, so unit
     // tests that build the service by hand leave it out.
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -125,6 +129,9 @@ public class OrderCommandService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed the order");
+        }
 
         UUID actorId = restaurantScopeService.currentUserId(authentication);
         UUID originalBranchId = order.getBranch().getId();
@@ -193,6 +200,9 @@ public class OrderCommandService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed the customer");
+        }
 
         order.setCustomer(orderSupport.resolveCustomer(restaurantId, request.getCustomerId()));
         order.setUpdatedBy(restaurantScopeService.currentUserId(authentication));
@@ -211,6 +221,9 @@ public class OrderCommandService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed the table");
+        }
 
         RestaurantTable table = orderSupport.resolveTableForUpdate(order.getBranch().getId(), request.getTableId());
         if (!Objects.equals(order.getRestaurantTable() == null ? null : order.getRestaurantTable().getId(),
@@ -237,6 +250,9 @@ public class OrderCommandService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed the booking");
+        }
 
         Reservation reservation = orderSupport.resolveReservation(restaurantId, request.getReservationId());
         orderDomainSupport.requireReservationBranch(reservation, order.getBranch());

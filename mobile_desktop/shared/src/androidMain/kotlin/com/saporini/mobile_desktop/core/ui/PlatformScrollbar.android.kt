@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.dp
 actual fun PlatformVerticalScrollbar(state: ScrollState, modifier: Modifier) = Unit
 
 @Composable
+actual fun PlatformSolidScrollbar(state: ScrollState, modifier: Modifier) = Unit
+
+@Composable
 actual fun PlatformVerticalScrollbar(state: LazyListState, modifier: Modifier) = Unit
 
 actual val PlatformScrollbarRoom: Dp = 0.dp

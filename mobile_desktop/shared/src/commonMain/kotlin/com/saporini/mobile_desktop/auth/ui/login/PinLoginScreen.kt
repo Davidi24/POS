@@ -206,6 +206,14 @@ object PinLoginScreen : Screen {
                     Disconnected(isCompact, Modifier.align(Alignment.Center)) { navigator.replaceAll(LoginScreen) }
                 } else {
                     PinPad(state, till?.name, isCompact, model, toPassword, Modifier.align(Alignment.Center))
+                    val floor = com.saporini.mobile_desktop.notifications.FloorNotes.items
+                    if (floor.isNotEmpty()) {
+                        com.saporini.mobile_desktop.notifications.FloorStrip(
+                            if (isCompact) floor.take(2) else floor,
+                            Modifier.align(if (isCompact) Alignment.TopCenter else Alignment.TopStart).padding(20.dp)
+                                .then(Modifier.widthIn(max = 340.dp))
+                        )
+                    }
                 }
             }
         }

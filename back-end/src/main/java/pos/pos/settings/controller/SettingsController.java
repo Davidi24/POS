@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pos.pos.settings.dto.SettingsResponse;
+import pos.pos.settings.dto.UpdateSettingsNotificationsRequest;
+import pos.pos.settings.dto.UpdateSettingsOrderEditingRequest;
 import pos.pos.settings.dto.UpdateRestaurantSettingsRequest;
 import pos.pos.settings.dto.UpdateSettingsBillingRequest;
 import pos.pos.settings.dto.UpdateSettingsInventoryRequest;
@@ -171,6 +173,26 @@ public class SettingsController {
             Authentication authentication
     ) {
         return ResponseEntity.ok(settingsService.updateTables(authentication, restaurantId, request));
+    }
+
+    @PatchMapping("/notifications")
+    @PreAuthorize("hasAuthority('SETTINGS_UPDATE')")
+    public ResponseEntity<SettingsResponse> updateNotifications(
+            @PathVariable UUID restaurantId,
+            @Valid @RequestBody UpdateSettingsNotificationsRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(settingsService.updateNotifications(authentication, restaurantId, request));
+    }
+
+    @PatchMapping("/order-editing")
+    @PreAuthorize("hasAuthority('SETTINGS_UPDATE')")
+    public ResponseEntity<SettingsResponse> updateOrderEditing(
+            @PathVariable UUID restaurantId,
+            @Valid @RequestBody UpdateSettingsOrderEditingRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(settingsService.updateOrderEditing(authentication, restaurantId, request));
     }
 
     @PatchMapping("/till-lock")

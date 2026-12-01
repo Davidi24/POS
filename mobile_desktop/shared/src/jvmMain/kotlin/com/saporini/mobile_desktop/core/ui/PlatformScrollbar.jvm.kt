@@ -14,6 +14,13 @@ actual fun PlatformVerticalScrollbar(state: ScrollState, modifier: Modifier) =
     VerticalScrollbar(adapter = rememberScrollbarAdapter(state), modifier = modifier)
 
 @Composable
+actual fun PlatformSolidScrollbar(state: ScrollState, modifier: Modifier) =
+    VerticalScrollbar(adapter = rememberScrollbarAdapter(state), modifier = modifier,
+        style = androidx.compose.foundation.defaultScrollbarStyle().copy(
+            unhoverColor = androidx.compose.ui.graphics.Color(0xFFB4B7B1),
+            hoverColor = androidx.compose.ui.graphics.Color(0xFF8A8D87)))
+
+@Composable
 actual fun PlatformVerticalScrollbar(state: LazyListState, modifier: Modifier) =
     VerticalScrollbar(adapter = rememberScrollbarAdapter(state), modifier = modifier)
 

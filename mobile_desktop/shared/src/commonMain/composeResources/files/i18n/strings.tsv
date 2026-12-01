@@ -30,14 +30,47 @@ Report a problem	Segnala un problema	Informar de un problema	Raporto një proble
 Use your password	Usa la tua password	Usa tu contraseña	Përdor fjalëkalimin
 Signing out…	Uscita in corso…	Cerrando sesión…	Duke dalë…
 Sign out	Esci	Cerrar sesión	Dil
+Kitchen	Cucina	Cocina	Kuzhina
+Food ready at the pass for your tables.	Cibo pronto al pass per i tuoi tavoli.	Comida lista en el pase para tus mesas.	Ushqim gati te banaku për tavolinat e tua.
+Tables	Tavoli	Mesas	Tavolinat
+Unusual seating, tables nobody acted on.	Posti insoliti, tavoli su cui nessuno è intervenuto.	Asientos inusuales, mesas en las que nadie actuó.	Uljet e pazakonta, tavolina ku askush nuk ka vepruar.
+Bookings	Prenotazioni	Reservas	Rezervimet
+Bookings that need a look, guests arriving.	Prenotazioni da controllare, ospiti in arrivo.	Reservas que hay que revisar, comensales por llegar.	Rezervime që duhen parë, mysafirë që po vijnë.
+Orders and payments	Ordini e pagamenti	Pedidos y pagos	Porositë dhe pagesat
+Orders closed as unpaid, someone changing your order.	Ordini chiusi come non pagati, qualcuno che modifica il tuo ordine.	Pedidos cerrados sin pagar, alguien que cambia tu pedido.	Porosi të mbyllura si të papaguara, dikush që ndryshon porosinë tënde.
+Requests	Richieste	Solicitudes	Kërkesat
+Answers to the problems you reported.	Risposte ai problemi che hai segnalato.	Respuestas a los problemas que informaste.	Përgjigje për problemet që ke raportuar.
+Devices	Dispositivi	Dispositivos	Pajisjet
+A device asking to be connected.	Un dispositivo che chiede di essere collegato.	Un dispositivo que pide conectarse.	Një pajisje që kërkon të lidhet.
+My shift	Il mio turno	Mi turno	Turni im
+Your shifts.	I tuoi turni.	Tus turnos.	Turnet e tua.
+Your choices couldn't be loaded.	Non è stato possibile caricare le tue scelte.	No se pudieron cargar tus opciones.	Zgjedhjet e tua nuk u ngarkuan dot.
+On your phone	Sul tuo telefono	En tu teléfono	Në telefonin tënd
+What reaches your phone, even with the app closed. The bell in the app keeps everything.	Cosa arriva sul tuo telefono, anche con l'app chiusa. La campanella nell'app conserva tutto.	Lo que llega a tu teléfono, incluso con la app cerrada. La campana de la app lo guarda todo.	Çfarë mbërrin në telefonin tënd, edhe me aplikacionin të mbyllur. Zilja në aplikacion i ruan të gjitha.
+Security	Sicurezza	Seguridad	Siguria
+An account locked, a till paused, a device outside the restaurant's network. Always on.	Un account bloccato, una cassa in pausa, un dispositivo fuori dalla rete del ristorante. Sempre attivo.	Una cuenta bloqueada, una caja en pausa, un dispositivo fuera de la red del restaurante. Siempre activo.	Një llogari e kyçur, një arkë në pauzë, një pajisje jashtë rrjetit të restorantit. Gjithmonë aktive.
+That didn't save. Try again.	Non è stato salvato. Riprova.	No se guardó. Inténtalo de nuevo.	Nuk u ruajt. Provo përsëri.
+Phones get these once the restaurant's phone app is connected to Google's push service.	I telefoni li ricevono quando l'app del ristorante è collegata al servizio push di Google.	Los teléfonos los reciben cuando la app del restaurante se conecta al servicio push de Google.	Telefonat i marrin kur aplikacioni i restorantit lidhet me shërbimin push të Google.
+Your problems couldn't be loaded.	Non è stato possibile caricare i tuoi problemi.	No se pudieron cargar tus problemas.	Problemet e tua nuk u ngarkuan dot.
+My problems	I miei problemi	Mis problemas	Problemet e mia
+Report one from the profile menu: Report a problem.	Segnalane uno dal menu del profilo: Segnala un problema.	Infórmalo desde el menú del perfil: Informar de un problema.	Raporto një nga menuja e profilit: Raporto një problem.
+You haven't reported a problem.	Non hai segnalato nessun problema.	No has informado de ningún problema.	Nuk ke raportuar asnjë problem.
+Solved	Risolta	Resuelta	E zgjidhur
+In progress	In corso	En curso	Në vazhdim
+Assigned	Assegnato	Asignado	I caktuar
+Open	Apri	Abrir	Hap
+A problem	Un problema	Un problema	Një problem
+Answer: {}	Risposta: {}	Respuesta: {}	Përgjigje: {}
+{} is on it.	{} se ne sta occupando.	{} se está encargando.	{} po merret me të.
 My details	I miei dati	Mis datos	Të dhënat e mia
 Who you are and where you work.	Chi sei e dove lavori.	Quién eres y dónde trabajas.	Kush je dhe ku punon.
-Security	Sicurezza	Seguridad	Siguria
 Your password, your PIN and who signed in.	La tua password, il tuo PIN e chi ha effettuato l'accesso.	Tu contraseña, tu PIN y quién inició sesión.	Fjalëkalimi, PIN-i yt dhe kush ka hyrë.
-Devices	Dispositivi	Dispositivos	Pajisjet
 Where you're signed in.	Dove hai effettuato l'accesso.	Dónde tienes la sesión iniciada.	Ku je i hyrë.
 Preferences	Preferenze	Preferencias	Preferencat
 How the app works for you.	Come funziona l'app per te.	Cómo funciona la app para ti.	Si punon aplikacioni për ty.
+Notifications	Notifiche	Notificaciones	Njoftimet
+What reaches your phone.	Cosa arriva sul tuo telefono.	Lo que llega a tu teléfono.	Çfarë mbërrin në telefonin tënd.
+What you reported and the answers.	Cosa hai segnalato e le risposte.	Lo que informaste y las respuestas.	Çfarë ke raportuar dhe përgjigjet.
 Back	Indietro	Atrás	Mbrapa
 Use your new PIN?	Usare il tuo nuovo PIN?	¿Usar tu nuevo PIN?	Ta përdorësh PIN-in e ri?
 Leave without it	Esci senza	Salir sin él	Dil pa të
@@ -94,7 +127,6 @@ On this device, only to give you an idea. Payments stay in {}.	Su questo disposi
 Opens first	Si apre prima	Se abre primero	Hapet e para
 What you see after signing in	Cosa vedi dopo l'accesso	Lo que ves al iniciar sesión	Çfarë sheh pasi hyn
 Choose a workspace	Scegli un'area di lavoro	Elige un espacio de trabajo	Zgjidh një hapësirë pune
-Notifications	Notifiche	Notificaciones	Njoftimet
 Which alerts you get	Quali avvisi ricevi	Qué avisos recibes	Cilat njoftime merr
 All	Tutti	Todos	Të gjitha
 Restaurant's currency	Valuta del ristorante	Moneda del restaurante	Monedha e restorantit
@@ -209,8 +241,6 @@ Reset	Reimpostato	Restablecido	Rivendosur
 Changed	Modificato	Cambiado	Ndryshuar
 X-Device-Name	X-Device-Name	X-Device-Name	X-Device-Name
 X-Device-System	X-Device-System	X-Device-System	X-Device-System
-Scanner	Scanner	Escáner	Skaner
-Cash drawer	Cassetto contanti	Cajón de efectivo	Sirtar parash
 Receipt printer	Stampante scontrini	Impresora de recibos	Printer faturash
 Bills and receipts at the till; opens the cash drawer	Conti e scontrini alla cassa; apre il cassetto	Cuentas y recibos en la caja; abre el cajón	Fatura dhe kupona te arka; hap sirtarin e parave
 Kitchen printer	Stampante cucina	Impresora de cocina	Printer kuzhine
@@ -252,6 +282,7 @@ Tablet	Tablet	Tableta	Tablet
 Kitchen screen	Schermo cucina	Pantalla de cocina	Ekran kuzhine
 Guest display	Display per gli ospiti	Pantalla para clientes	Ekran për klientët
 Card terminal	Terminale per carte	Terminal de tarjetas	Terminal kartash
+Cash drawer	Cassetto contanti	Cajón de efectivo	Sirtar parash
 {} was saved	{} è stato salvato	{} se guardó	{} u ruajt
 Plug it into a printer first	Prima collegalo a una stampante	Primero conéctalo a una impresora	Fillimisht lidhe me një printer
 Connect it to a till or tablet first	Prima collegalo a una cassa o a un tablet	Primero conéctalo a una caja o tableta	Fillimisht lidhe me një arkë ose tablet
@@ -275,7 +306,6 @@ Nobody agreed in time. Try again, or ask for a new code.	Nessuno ha accettato in
 The code can no longer be used	Il codice non può più essere usato	El código ya no se puede usar	Kodi nuk mund të përdoret më
 Choose a person or a branch	Scegli una persona o una sede	Elige una persona o una sucursal	Zgjidh një person ose një pikë
 Notes can be at most 1000 characters	Le note possono avere al massimo 1000 caratteri	Las notas pueden tener como máximo 1000 caracteres	Shënimet mund të kenë deri në 1000 shkronja
-Assigned	Assegnato	Asignado	I caktuar
 Ask someone who manages devices to connect this one.	Chiedi a chi gestisce i dispositivi di collegare questo.	Pídele a quien administra los dispositivos que conecte este.	Kërkoji dikujt që menaxhon pajisjet ta lidhë këtë.
 You can only look at devices	Puoi solo visualizzare i dispositivi	Solo puedes ver los dispositivos	Mund vetëm t'i shohësh pajisjet
 Network	Rete	Red	Rrjeti
@@ -488,14 +518,6 @@ Open it from here, like after a cash payment.	Aprilo da qui, come dopo un pagame
 Open it again	Aprilo di nuovo	Abrirlo de nuevo	Hape përsëri
 Open the drawer	Apri il cassetto	Abrir el cajón	Hap sirtarin
 Confirm	Conferma	Confirmar	Konfirmo
-Next you'll check it works and confirm it.	Poi verificherai che funziona e lo confermerai.	Después comprobarás que funciona y lo confirmarás.	Më pas do të kontrollosh që punon dhe do ta konfirmosh.
-Enter a short code	Inserisci un codice breve	Escribe un código corto	Shkruaj një kod të shkurtër
-That code is already used	Quel codice è già in uso	Ese código ya está en uso	Ai kod është përdorur tashmë
-Plugged into the {}.	Collegato a {}.	Conectado a {}.	Lidhur me {}.
-Plugged into	Collegato a	Conectado a	Lidhur me
-The receipt printer opens the drawer after a cash payment.	La stampante scontrini apre il cassetto dopo un pagamento in contanti.	La impresora de recibos abre el cajón tras un pago en efectivo.	Printeri i faturave e hap sirtarin pas një pagese me para në dorë.
-Zebra	Zebra	Zebra	Zebra
-Where it is…	Dov'è…	Dónde está…	Ku ndodhet…
 Set it up on the computer it's plugged into: its printers show there.	Configurala sul computer a cui è collegata: lì si vedono le sue stampanti.	Configúrala en la computadora a la que está conectada: allí se ven sus impresoras.	Konfiguroje në kompjuterin ku është lidhur: printerat e tij duken atje.
 On {}. Change it on the computer it's plugged into.	Su {}. Cambiala sul computer a cui è collegata.	En {}. Cámbiala en la computadora a la que está conectada.	Në {}. Ndryshoje në kompjuterin ku është lidhur.
 Choose a printer	Scegli una stampante	Elige una impresora	Zgjidh një printer
@@ -518,6 +540,7 @@ Let this device use Bluetooth to see the card terminal.	Consenti a questo dispos
 Nothing is paired yet. Pair the terminal in this device's Bluetooth settings, then come back.	Non c'è ancora niente di associato. Associa il terminale nelle impostazioni Bluetooth di questo dispositivo, poi torna qui.	Aún no hay nada vinculado. Vincula el terminal en la configuración Bluetooth de este dispositivo y luego vuelve.	Ende nuk ka asgjë të çiftuar. Çifto terminalin te cilësimet Bluetooth të kësaj pajisjeje, pastaj kthehu.
 Choose the terminal	Scegli il terminale	Elige el terminal	Zgjidh terminalin
 Paired terminal	Terminale associato	Terminal vinculado	Terminali i çiftuar
+Plugged into	Collegato a	Conectado a	Lidhur me
 Add a receipt printer first: the drawer plugs into it.	Aggiungi prima una stampante scontrini: il cassetto si collega a essa.	Agrega primero una impresora de recibos: el cajón se conecta a ella.	Shto fillimisht një printer faturash: sirtari lidhet me të.
 The drawer's cable goes into the printer	Il cavo del cassetto va nella stampante	El cable del cajón va a la impresora	Kabllo e sirtarit futet në printer
 Connect {}	Collega {}	Conectar {}	Lidh {}
@@ -593,6 +616,11 @@ Serial	Seriale	Serie	Numri serial
 Card payments on {} go to it, by {}.	I pagamenti con carta su {} vanno a lui, via {}.	Los pagos con tarjeta en {} van a él, por {}.	Pagesat me kartë në {} shkojnë tek ai, me {}.
 It isn't connected to a till or tablet, so it can't take payments.	Non è collegato a una cassa o a un tablet, quindi non può accettare pagamenti.	No está conectado a una caja o tableta, así que no puede cobrar.	Nuk është lidhur me një arkë ose tablet, ndaj nuk mund të marrë pagesa.
 Test mode: no payment provider is connected yet, so the till asks how the card went.	Modalità test: nessun fornitore di pagamenti è ancora collegato, quindi la cassa chiede com'è andata la carta.	Modo de prueba: aún no hay un proveedor de pagos conectado, así que la caja pregunta cómo fue la tarjeta.	Modalitet prove: ende nuk është lidhur asnjë ofrues pagesash, ndaj arka pyet si shkoi karta.
+Floor notifications	Notifiche di sala	Notificaciones del salón	Njoftimet e sallës
+Shows floor notifications	Mostra le notifiche di sala	Muestra las notificaciones del salón	Shfaq njoftimet e sallës
+Food ready and the like, for everyone here, also while it waits for a PIN.	Cibo pronto e simili, per tutti qui, anche mentre attende un PIN.	Comida lista y similares, para todos aquí, también mientras espera un PIN.	Ushqim gati e të ngjashme, për të gjithë këtu, edhe kur pret një PIN.
+Sound	Suono	Sonido	Zëri
+A short sound when one comes in.	Un breve suono quando ne arriva una.	Un sonido corto cuando llega una.	Një zë i shkurtër kur vjen një njoftim.
 Choose	Scegli	Elegir	Zgjidh
 Plugged into {}. It opens on cash payments at the tills that print there.	Collegato a {}. Si apre con i pagamenti in contanti alle casse che stampano lì.	Conectado a {}. Se abre con los pagos en efectivo en las cajas que imprimen ahí.	I lidhur me {}. Hapet me pagesat në para në dorë te arkat që printojnë aty.
 It isn't plugged into a printer, so it can't open.	Non è collegato a una stampante, quindi non può aprirsi.	No está conectado a una impresora, así que no puede abrirse.	Nuk është lidhur me një printer, ndaj nuk mund të hapet.
@@ -618,12 +646,12 @@ No access to devices	Nessun accesso ai dispositivi	Sin acceso a los dispositivos
 Your role needs “Connect devices” to see devices.	Il tuo ruolo ha bisogno di “Collegare i dispositivi” per vedere i dispositivi.	Tu rol necesita “Conectar dispositivos” para ver los dispositivos.	Roli yt ka nevojë për “Lidh pajisjet” për të parë pajisjet.
 Remove {}?	Rimuovere {}?	¿Eliminar {}?	Ta heqësh {}?
 It disappears from the list and can no longer be used. To stop it for a while, set it to “Switched off” or “Blocked” instead.	Scompare dall'elenco e non può più essere usato. Per fermarlo per un po', impostalo invece su “Disattivato” o “Bloccato”.	Desaparece de la lista y ya no se puede usar. Para detenerlo un tiempo, ponlo en “Desactivado” o “Bloqueado”.	Zhduket nga lista dhe nuk përdoret më. Për ta ndalur për pak kohë, vendose “I çaktivizuar” ose “I bllokuar”.
-It disappears from the list.	Scompare dall'elenco.	Desaparece de la lista.	Zhduket nga lista.
 {} in use · online	{} in uso · online	{} en uso · en línea	{} në përdorim · online
 {} in use · offline	{} in uso · offline	{} en uso · sin conexión	{} në përdorim · offline
 {} not connected	{} non collegati	{} sin conectar	{} të palidhura
 {} switched off	{} spenti	{} apagados	{} të fikura
 Plug it in and scan	Collegalo e scansiona	Conéctalo y escanea	Lidhe dhe skano
+Nothing to set up	Niente da configurare	Nada que configurar	Asgjë për t'u konfiguruar
 None yet	Ancora nessuno	Todavía ninguno	Ende asnjë
 {} in use	{} in uso	{} en uso	{} në përdorim
 {} in repair	{} in riparazione	{} en reparación	{} në riparim
@@ -639,7 +667,6 @@ Nothing matches	Nessun risultato	No hay coincidencias	Asnjë përputhje
 Add one, then connect it.	Aggiungine uno, poi collegalo.	Agrega uno y luego conéctalo.	Shto një, pastaj lidhe.
 Try another name or code.	Prova un altro nome o codice.	Prueba otro nombre o código.	Provo një emër ose kod tjetër.
 Not connected	Non collegato	Sin conectar	I palidhur
-Open	Apri	Abrir	Hap
 You're on it	Sei su questa	Estás en esta	Je në këtë
 Seen now	Visto ora	Visto ahora	Parë tani
 Seen {}	Visto {}	Visto {}	Parë {}
@@ -839,6 +866,7 @@ rosé	rosé	rosé	rosé
 Comes as {}	Arriva come {}	Viene en {}	Vjen si {}
 {}'s price list	Listino prezzi di {}	Lista de precios de {}	Lista e çmimeve e {}
 Use this code	Usa questo codice	Usar este código	Përdor këtë kod
+Scanner	Scanner	Escáner	Skaner
 Camera	Fotocamera	Cámara	Kamera
 Hold the barcode inside the frame. It's read by itself.	Tieni il codice a barre nella cornice. Viene letto da solo.	Mantén el código de barras dentro del marco. Se lee solo.	Mbaje barkodin brenda kornizës. Lexohet vetë.
 Scan the barcode now: the scanner types it in by itself. No scanner? Type the numbers printed under the stripes (or the code saved on the item) and press Enter, or use the camera.	Scansiona ora il codice a barre: lo scanner lo scrive da solo. Niente scanner? Scrivi i numeri stampati sotto le barre (o il codice salvato sull'articolo) e premi Invio, oppure usa la fotocamera.	Escanea el código de barras ahora: el escáner lo escribe solo. ¿Sin escáner? Escribe los números impresos bajo las barras (o el código guardado en el artículo) y presiona Enter, o usa la cámara.	Skano barkodin tani: skaneri e shkruan vetë. Pa skaner? Shkruaj numrat e shtypur nën vija (ose kodin e ruajtur te artikulli) dhe shtyp Enter, ose përdor kamerën.
@@ -1069,7 +1097,6 @@ Supplies	Forniture	Suministros	Furnizime
 Uncategorized	Senza categoria	Sin categoría	Pa kategori
 Own kind	Tipo personalizzato	Tipo propio	Lloj i vetin
 Storeroom	Dispensa	Almacén	Depo
-Kitchen	Cucina	Cocina	Kuzhina
 Bar	Bar	Bar	Bar
 Freezer	Congelatore	Congelador	Ngrirës
 Dry store	Magazzino secco	Almacén seco	Depo e thatë
@@ -1508,7 +1535,6 @@ Suppliers	Fornitori	Proveedores	Furnitorët
 Orders	Ordini	Pedidos	Porositë
 Not active	Non attivo	Inactivo	Joaktiv
 All suppliers	Tutti i fornitori	Todos los proveedores	Të gjithë furnitorët
-In progress	In corso	En curso	Në vazhdim
 No access to suppliers	Nessun accesso ai fornitori	Sin acceso a los proveedores	Pa qasje te furnitorët
 Your role needs “View Suppliers”. Ask the owner.	Il tuo ruolo richiede “Vedi fornitori”. Chiedi al proprietario.	Tu rol necesita “Ver proveedores”. Pídeselo al dueño.	Roli yt ka nevojë për “Shiko furnitorët”. Pyet pronarin.
 Your role needs “View stock” to see suppliers.	Il tuo ruolo deve avere “Vedere il magazzino” per vedere i fornitori.	Tu rol necesita “Ver inventario” para ver los proveedores.	Roli yt duhet të ketë “Shiko stokun” për të parë furnitorët.
@@ -1677,11 +1703,9 @@ Remove the role “{}”?	Rimuovere il ruolo “{}”?	¿Eliminar el rol “{}�
 People who have it lose what it allows. If someone still has it, switch it off instead.	Chi lo ha perde ciò che consente. Se qualcuno lo ha ancora, disattivalo invece.	Quienes lo tienen pierden lo que permite. Si alguien todavía lo tiene, mejor desactívalo.	Ata që e kanë humbasin atë që lejon. Nëse dikush e ka ende, më mirë çaktivizoje.
 Remove role	Rimuovi ruolo	Eliminar rol	Hiq rolin
 Kitchen display	Display cucina	Pantalla de cocina	Ekrani i kuzhinës
-My shift	Il mio turno	Mi turno	Turni im
 Admin Hub	Admin Hub	Admin Hub	Admin Hub
 Statistics	Statistiche	Estadísticas	Statistika
 Fraud Detection	Rilevamento frodi	Detección de fraude	Zbulimi i mashtrimit
-Tables	Tavoli	Mesas	Tavolinat
 Payments	Pagamenti	Pagos	Pagesat
 Reservations	Prenotazioni	Reservas	Rezervimet
 Menu	Menù	Menú	Menu
@@ -1986,8 +2010,7 @@ Hold the table for guests who never confirmed	Tieni il tavolo per gli ospiti che
 After the booking time. 0 means the usual hold	Dopo l'orario della prenotazione. 0 significa l'attesa abituale	Después de la hora de la reserva. 0 significa la espera habitual	Pas orës së rezervimit. 0 do të thotë mbajtja e zakonshme
 Remind the day before at	Ricorda il giorno prima alle	Recordar el día anterior a las	Kujto një ditë më parë në orën
 About bookings not confirmed yet	Sulle prenotazioni non ancora confermate	Sobre las reservas aún sin confirmar	Për rezervimet ende të pakonfirmuara
-Who is told about bookings	Chi viene avvisato delle prenotazioni	Quién recibe avisos de reservas	Kush njoftohet për rezervimet
-The day before, and when a booking needs a look	Il giorno prima e quando una prenotazione va controllata	El día anterior y cuando una reserva necesita revisión	Një ditë më parë dhe kur një rezervim duhet parë
+Who is told about bookings is in Settings → Notifications.	Chi viene avvisato delle prenotazioni è in Impostazioni → Notifiche.	Quién recibe avisos de las reservas está en Configuración → Notificaciones.	Kush njoftohet për rezervimet është te Cilësimet → Njoftimet.
 No-shows	Mancati arrivi	No presentados	Mosparaqitjet
 Warn staff about a guest from	Avvisa il personale di un ospite da	Avisar al personal sobre un cliente desde	Paralajmëro stafin për një mysafir nga
 Their new bookings show a warning. A manager can clear it	Le sue nuove prenotazioni mostrano un avviso. Un responsabile può toglierlo	Sus nuevas reservas muestran un aviso. Un gerente puede quitarlo	Rezervimet e tij të reja tregojnë një paralajmërim. Një menaxher mund ta heqë
@@ -2010,6 +2033,11 @@ Plus per payment	Più per pagamento	Más por pago	Plus për pagesë
 A fixed part of the card fee, e.g. 0.25	Una parte fissa della commissione della carta, es. 0.25	Una parte fija de la comisión de tarjeta, p. ej. 0.25	Një pjesë fikse e komisionit të kartës, p.sh. 0.25
 Send items to the kitchen automatically	Invia automaticamente i piatti in cucina	Enviar los productos a cocina automáticamente	Dërgo artikujt në kuzhinë automatikisht
 Otherwise staff send them	Altrimenti li invia il personale	Si no, los envía el personal	Përndryshe i dërgon stafi
+Someone else's order	L'ordine di un altro	El pedido de otra persona	Porosia e dikujt tjetër
+Waiters change each other's orders	I camerieri modificano gli ordini degli altri	Los meseros cambian los pedidos de otros	Kamerierët ndryshojnë porositë e njëri-tjetrit
+Yes, and the waiter is told	Sì, e il cameriere viene avvisato	Sí, y se avisa al mesero	Po, dhe kamerieri njoftohet
+No, only their own	No, solo i propri	No, solo los propios	Jo, vetëm të tijat
+Managers and up always can. Once a waiter has clocked out, others can change their orders	I responsabili e chi sta sopra possono sempre. Quando un cameriere ha timbrato l'uscita, gli altri possono modificare i suoi ordini	Los gerentes y superiores siempre pueden. Cuando un mesero ficha su salida, los demás pueden cambiar sus pedidos	Menaxherët e më lart gjithmonë mundin. Pasi një kamarier ka shënuar daljen, të tjerët mund t'i ndryshojnë porositë e tij
 Kitchen Status for waiters	Stato cucina per i camerieri	Estado de cocina para meseros	Gjendja e kuzhinës për kamarierët
 An order is taking long after	Un ordine è lento dopo	Un pedido tarda después de	Një porosi po vonon pas
 It turns red on the waiters' Kitchen Status	Diventa rosso nello Stato cucina dei camerieri	Se pone en rojo en el Estado de cocina de los meseros	Bëhet e kuqe te Gjendja e kuzhinës së kamarierëve
@@ -2057,19 +2085,13 @@ Warn before that	Avvisa prima	Avisar antes	Paralajmëro më parë
 The table's note says when, with a Still here button	La nota del tavolo dice quando, con un pulsante Ancora qui	La nota de la mesa dice cuándo, con un botón Siguen aquí	Shënimi i tavolinës thotë kur, me butonin Ende këtu
 Close bookings nobody seated	Chiudi le prenotazioni che nessuno ha fatto accomodare	Cerrar reservas que nadie sentó	Mbyll rezervimet që askush nuk i uli
 As No action taken, never a no-show, when the table was taken or the guests came	Come Nessuna azione, mai come mancato arrivo, quando il tavolo era occupato o gli ospiti sono arrivati	Como Sin acción, nunca como no presentado, cuando la mesa estaba ocupada o los clientes llegaron	Si Asnjë veprim, kurrë si mosparaqitje, kur tavolina ishte e zënë ose mysafirët erdhën
-Who is told when the system acts	Chi viene avvisato quando agisce il sistema	Quién recibe aviso cuando actúa el sistema	Kush njoftohet kur vepron sistemi
-They get a notification right away	Ricevono subito una notifica	Reciben una notificación al instante	Marrin menjëherë një njoftim
-Who is told about unpaid orders	Chi viene avvisato degli ordini non pagati	Quién recibe aviso de pedidos sin pagar	Kush njoftohet për porositë e papaguara
-When someone closes an order as unpaid, they get a notification right away	Quando qualcuno chiude un ordine come non pagato, ricevono subito una notifica	Cuando alguien cierra un pedido como sin pagar, reciben una notificación al instante	Kur dikush mbyll një porosi si të papaguar, marrin menjëherë një njoftim
 Extra guests that are normal	Ospiti in più considerati normali	Comensales extra normales	Mysafirë shtesë që janë normalë
 With 2, up to 6 is normal at a table with 4 seats	Con 2, fino a 6 è normale a un tavolo da 4 posti	Con 2, hasta 6 es normal en una mesa de 4 lugares	Me 2, deri në 6 është normale në një tavolinë me 4 vende
 Most extra guests	Massimo di ospiti in più	Máximo de comensales extra	Më së shumti mysafirë shtesë
 With 4, a table with 4 seats can't take more than 8	Con 4, un tavolo da 4 posti non può avere più di 8 ospiti	Con 4, una mesa de 4 lugares no puede tener más de 8	Me 4, një tavolinë me 4 vende nuk merr më shumë se 8
-Who is told about unusual numbers	Chi viene avvisato dei numeri insoliti	Quién recibe aviso de números inusuales	Kush njoftohet për numra të pazakontë
-Above the normal number, they get a notification right away	Sopra il numero normale, ricevono subito una notifica	Por encima del número normal, reciben una notificación al instante	Mbi numrin normal, marrin menjëherë një njoftim
 Hold the table for a late booking	Tieni il tavolo per una prenotazione in ritardo	Guardar la mesa para una reserva con retraso	Mbaje tavolinën për një rezervim me vonesë
 Show the yellow ring after	Mostra l'anello giallo dopo	Mostrar el anillo amarillo después de	Shfaq unazën e verdhë pas
-Merged tables always need more guests than their biggest table holds.	I tavoli uniti richiedono sempre più ospiti di quanti ne contenga il tavolo più grande.	Las mesas unidas siempre necesitan más comensales de los que caben en su mesa más grande.	Tavolinat e bashkuara duan gjithmonë më shumë mysafirë se sa mban tavolina më e madhe.
+Merged tables always need more guests than their biggest table holds. Who is told about all this is in Settings → Notifications.	I tavoli uniti richiedono sempre più ospiti di quanti ne contenga il tavolo più grande. Chi viene avvisato di tutto questo è in Impostazioni → Notifiche.	Las mesas unidas siempre necesitan más comensales de los que caben en su mesa más grande. Quién recibe avisos de todo esto está en Configuración → Notificaciones.	Tavolinat e bashkuara duan gjithmonë më shumë mysafirë se sa mban tavolina më e madhe. Kush njoftohet për të gjitha këto është te Cilësimet → Njoftimet.
 Tax	Tasse	Impuestos	Taksat
 Tax rate	Aliquota	Tasa de impuesto	Shkalla e taksës
 Menu prices already include tax	I prezzi del menù includono già le tasse	Los precios del menú ya incluyen impuestos	Çmimet e menusë përfshijnë tashmë taksën
@@ -2127,6 +2149,21 @@ Items or whole orders removed	Piatti o ordini interi rimossi	Productos o pedidos
 Cash refunds by one person from	Rimborsi in contanti da parte di una persona da	Reembolsos en efectivo de una persona desde	Rimbursime me para në dorë nga një person nga
 Tips from	Mance da	Propinas desde	Bakshishe nga
 Each check can be switched off in Fraud Detection → Rules.	Ogni controllo può essere disattivato in Rilevamento frodi → Regole.	Cada control se puede desactivar en Detección de fraude → Reglas.	Çdo kontroll mund të çaktivizohet te Zbulimi i mashtrimit → Rregullat.
+An account is locked	Un account è bloccato	Una cuenta está bloqueada	Një llogari është e kyçur
+After too many wrong passwords	Dopo troppe password sbagliate	Después de demasiadas contraseñas incorrectas	Pas shumë fjalëkalimeve të gabuara
+A till stops PIN sign-in	Una cassa blocca l'accesso con PIN	Una caja detiene el inicio de sesión con PIN	Një arkë ndalon hyrjen me PIN
+After too many wrong PINs on it	Dopo troppi PIN sbagliati su di essa	Después de demasiados PIN incorrectos en ella	Pas shumë PIN-eve të gabuar në të
+A device is outside the restaurant's network	Un dispositivo è fuori dalla rete del ristorante	Un dispositivo está fuera de la red del restaurante	Një pajisje është jashtë rrjetit të restorantit
+A till or tablet turned away	Una cassa o un tablet respinto	Una caja o tableta rechazada	Një arkë ose tablet i refuzuar
+Security alerts are urgent and reach the people chosen here even if they muted other notifications.	Gli avvisi di sicurezza sono urgenti e arrivano alle persone scelte qui anche se hanno silenziato le altre notifiche.	Las alertas de seguridad son urgentes y llegan a las personas elegidas aquí aunque hayan silenciado las demás notificaciones.	Njoftimet e sigurisë janë urgjente dhe u mbërrijnë njerëzve të zgjedhur këtu edhe nëse kanë heshtur njoftimet e tjera.
+Unusual numbers at a table	Numeri insoliti a un tavolo	Cantidades inusuales en una mesa	Numra të pazakontë në një tavolinë
+Above the normal number of guests	Oltre il numero normale di ospiti	Por encima del número normal de comensales	Mbi numrin normal të mysafirëve
+The system acts on a table	Il sistema interviene su un tavolo	El sistema actúa sobre una mesa	Sistemi vepron mbi një tavolinë
+A table freed, a booking moved, an order closed	Un tavolo liberato, una prenotazione spostata, un ordine chiuso	Una mesa liberada, una reserva movida, un pedido cerrado	Një tavolinë e liruar, një rezervim i zhvendosur, një porosi e mbyllur
+An order is closed as unpaid	Un ordine viene chiuso come non pagato	Un pedido se cierra sin pagar	Një porosi mbyllet si e papaguar
+Right away, not the person who closed it	Subito, non chi l'ha chiuso	De inmediato, no la persona que lo cerró	Menjëherë, jo personi që e mbylli
+Food ready goes to every till on the floor and to the waiter whose table it is. Someone changing an order tells its waiter.	Il cibo pronto va a ogni cassa in sala e al cameriere del tavolo. Chi modifica un ordine avvisa il suo cameriere.	La comida lista llega a todas las cajas del salón y al mesero de la mesa. Quien cambia un pedido avisa a su mesero.	Ushqimi gati shkon te çdo arkë në sallë dhe te kamarieri i tavolinës. Kush ndryshon një porosi njofton kamarierin e saj.
+The day before, and when a booking needs a look	Il giorno prima e quando una prenotazione va controllata	El día anterior y cuando una reserva necesita revisión	Një ditë më parë dhe kur një rezervim duhet parë
 The smallest booking can't be bigger than the largest.	La prenotazione più piccola non può essere più grande della più grande.	La reserva más pequeña no puede ser mayor que la más grande.	Rezervimi më i vogël nuk mund të jetë më i madh se më i madhi.
 "Hold ends soon" must show before the hold ends.	"Attesa in scadenza" deve comparire prima della fine dell'attesa.	"La espera termina pronto" debe aparecer antes de que termine la espera.	"Mbajtja mbaron së shpejti" duhet të shfaqet para se të mbarojë mbajtja.
 A guest must show as late before the hold ends.	Un ospite deve risultare in ritardo prima della fine dell'attesa.	Un cliente debe aparecer como retrasado antes de que termine la espera.	Një mysafir duhet të shfaqet me vonesë para se të mbarojë mbajtja.
@@ -2364,6 +2401,25 @@ q {} 0 0 {} {} {} cm /Im{} Do Q\n	q {} 0 0 {} {} {} cm /Im{} Do Q\n	q {} 0 0 {} 
 just now	proprio ora	justo ahora	tani
 {} min ago	{} min fa	hace {} min	{} min më parë
 {} h ago	{} h fa	hace {} h	{} orë më parë
+Monday	Lunedì	Lunes	E hënë
+Tuesday	Martedì	Martes	E martë
+Wednesday	Mercoledì	Miércoles	E mërkurë
+Thursday	Giovedì	Jueves	E enjte
+Friday	Venerdì	Viernes	E premte
+Saturday	Sabato	Sábado	E shtunë
+Sunday	Domenica	Domingo	E diel
+January	Gennaio	Enero	Janar
+February	Febbraio	Febrero	Shkurt
+March	Marzo	Marzo	Mars
+April	Aprile	Abril	Prill
+June	Giugno	Junio	Qershor
+July	Luglio	Julio	Korrik
+August	Agosto	Agosto	Gusht
+September	Settembre	Septiembre	Shtator
+October	Ottobre	Octubre	Tetor
+November	Novembre	Noviembre	Nëntor
+December	Dicembre	Diciembre	Dhjetor
+Tomorrow	Domani	Mañana	Nesër
 ≈ {}, just to give you an idea. The payment is in {}.	≈ {}, solo per darti un'idea. Il pagamento si fa in {}.	≈ {}, solo para darte una idea. El pago se hace en {}.	≈ {}, vetëm për të të dhënë një ide. Pagesa bëhet në {}.
 RD$	RD$	RD$	RD$
 Ft	Ft	Ft	Ft
@@ -2893,13 +2949,6 @@ Special day saved	Giorno speciale salvato	Día especial guardado	Dita e veçant�
 Special day removed	Giorno speciale rimosso	Día especial eliminado	Dita e veçantë u hoq
 Open until {}	Aperto fino alle {}	Abierto hasta las {}	Hapur deri në {}
 Closed again	Di nuovo chiuso	Cerrado de nuevo	U mbyll përsëri
-Monday	Lunedì	Lunes	E hënë
-Tuesday	Martedì	Martes	E martë
-Wednesday	Mercoledì	Miércoles	E mërkurë
-Thursday	Giovedì	Jueves	E enjte
-Friday	Venerdì	Viernes	E premte
-Saturday	Sabato	Sábado	E shtunë
-Sunday	Domenica	Domingo	E diel
 All handled	Tutto sistemato	Todo resuelto	Të gjitha u trajtuan
 A booking falls when the branch is closed	Una prenotazione cade quando la sede è chiusa	Una reserva cae cuando la sucursal está cerrada	Një rezervim bie kur dega është e mbyllur
 {} bookings fall when the branch is closed	{} prenotazioni cadono quando la sede è chiusa	{} reservas caen cuando la sucursal está cerrada	{} rezervime bien kur dega është e mbyllur
@@ -3181,14 +3230,19 @@ Booking {}	Prenotazione {}	Reserva {}	Rezervimi {}
 Send to the kitchen now	Invia in cucina ora	Enviar a cocina ahora	Dërgo në kuzhinë tani
 Not used	Non usato	Sin usar	I papërdorur
 Goes to the kitchen at {}	Va in cucina alle {}	Va a cocina a las {}	Shkon në kuzhinë në {}
-{} new	{} nuove	{} nuevas	{} të reja
-Mark all as read	Segna tutto come letto	Marcar todo como leído	Shëno të gjitha si të lexuara
-You're all caught up	Sei in pari	Estás al día	Je në rregull me gjithçka
-No notifications	Nessuna notifica	Sin notificaciones	Asnjë njoftim
-New reservations will show up here.	Le nuove prenotazioni compariranno qui.	Las nuevas reservas aparecerán aquí.	Rezervimet e reja do të shfaqen këtu.
-Dismiss notification	Chiudi notifica	Descartar notificación	Mbyll njoftimin
 Just now	Proprio ora	Justo ahora	Tani
 Notification	Notifica	Notificación	Njoftim
+99+ new	99+ nuove	99+ nuevas	99+ të reja
+{} new	{} nuove	{} nuevas	{} të reja
+Mark all as read	Segna tutto come letto	Marcar todo como leído	Shëno të gjitha si të lexuara
+Notification settings	Impostazioni delle notifiche	Configuración de notificaciones	Cilësimet e njoftimeve
+Notifications aren't on here	Le notifiche non sono attive qui	Las notificaciones no están activadas aquí	Njoftimet nuk janë aktive këtu
+Sign in to a restaurant to get them.	Accedi a un ristorante per riceverle.	Inicia sesión en un restaurante para recibirlas.	Hyr në një restorant për t'i marrë.
+You're all caught up	Sei in pari	Estás al día	Je në rregull me gjithçka
+Urgent	Urgente	Urgente	Urgjente
+Everyone on the floor	Tutti in sala	Todos en el salón	Të gjithë në sallë
+On the floor now	In sala adesso	En el salón ahora	Tani në sallë
+{}'s table	Tavolo di {}	Mesa de {}	Tavolina e {}
 This restaurant or branch is no longer open. Choose another branch or refresh the list.	Questo ristorante o sede non è più aperto. Scegli un'altra sede o aggiorna l'elenco.	Este restaurante o sucursal ya no está abierto. Elige otra sucursal o actualiza la lista.	Ky restorant ose pikë nuk është më e hapur. Zgjidh një pikë tjetër ose rifresko listën.
 {} has a new picture	{} ha una nuova immagine	{} tiene una nueva imagen	{} ka një foto të re
 {}'s picture was removed	L'immagine di {} è stata rimossa	Se quitó la imagen de {}	Fotoja e {} u hoq
@@ -3265,12 +3319,10 @@ Deliveries	Consegne	Entregas	Dorëzimet
 Accounting	Contabilità	Contabilidad	Kontabiliteti
 Apps they can open	App che può aprire	Apps que puede abrir	Aplikacionet që mund të hapë
 Restaurants	Ristoranti	Restaurantes	Restorantet
-Requests	Richieste	Solicitudes	Kërkesat
 Staff and roles	Personale e ruoli	Personal y roles	Stafi dhe rolet
 Shifts and pay	Turni e paga	Turnos y pago	Turnet dhe pagesa
 Menus	Menù	Menús	Menutë
 Payments and refunds	Pagamenti e rimborsi	Pagos y reembolsos	Pagesat dhe rimbursimet
-Bookings	Prenotazioni	Reservas	Rezervimet
 Statistics and fraud	Statistiche e frodi	Estadísticas y fraude	Statistika dhe mashtrimi
 Enter a valid website address without login details	Inserisci un indirizzo web valido senza dati di accesso	Escribe una dirección web válida sin datos de acceso	Shkruaj një adresë të vlefshme interneti pa të dhëna hyrjeje
 Dashes	Trattini	Guiones	Viza
@@ -3955,7 +4007,6 @@ Someone there	Qualcuno del locale	Alguien del local	Dikush atje
 No message.	Nessun messaggio.	Sin mensaje.	Pa mesazh.
 See less	Mostra meno	Ver menos	Shiko më pak
 See more	Vedi altro	Ver más	Shiko më shumë
-Solved	Risolta	Resuelta	E zgjidhur
 Nobody has it yet	Ancora nessuno se ne occupa	Nadie la tiene todavía	Ende askush nuk e ka
 Assign	Affida	Asignar	Cakto
 Handle	Gestisci	Resolver	Trajto
@@ -5214,17 +5265,6 @@ No reservations on {} match the filters on {}.	Nessuna prenotazione su {} corris
 No reservations match the filters on {}.	Nessuna prenotazione corrisponde ai filtri il {}.	Ninguna reserva coincide con los filtros el {}.	Asnjë rezervim nuk përputhet me filtrat më {}.
 No reservations on {} on {}.	Nessuna prenotazione su {} il {}.	No hay reservas en {} el {}.	Asnjë rezervim në {} më {}.
 No reservations on {}.	Nessuna prenotazione il {}.	No hay reservas el {}.	Asnjë rezervim më {}.
-January	Gennaio	Enero	Janar
-February	Febbraio	Febrero	Shkurt
-March	Marzo	Marzo	Mars
-April	Aprile	Abril	Prill
-June	Giugno	Junio	Qershor
-July	Luglio	Julio	Korrik
-August	Agosto	Agosto	Gusht
-September	Settembre	Septiembre	Shtator
-October	Ottobre	Octubre	Tetor
-November	Novembre	Noviembre	Nëntor
-December	Dicembre	Diciembre	Dhjetor
 Later today	Più tardi oggi	Más tarde hoy	Më vonë sot
 Collapse	Comprimi	Contraer	Mbyll
 Expand	Espandi	Expandir	Hap
@@ -5573,7 +5613,6 @@ On duty · {}	In servizio · {}	De servicio · {}	Në detyrë · {}
 Nothing planned	Niente in programma	Nada planeado	Asgjë e planifikuar
 New shifts show up here when your manager plans them.	I nuovi turni compaiono qui quando il tuo responsabile li pianifica.	Los nuevos turnos aparecen aquí cuando tu gerente los planea.	Turnet e reja shfaqen këtu kur menaxheri i planifikon.
 Clock in now	Timbra ora	Fichar ahora	Shëno hyrjen tani
-Tomorrow	Domani	Mañana	Nesër
 In {} days	Tra {} giorni	En {} días	Pas {} ditësh
 Worked and paid	Lavorato e pagato	Trabajado y pagado	Punuar dhe paguar
 this week	questa settimana	esta semana	këtë javë
@@ -6017,6 +6056,7 @@ No floor layout yet	Ancora nessuna pianta del piano	Aún no hay plano del piso	E
 Add a picture of this floor, then put your tables on it.	Aggiungi un'immagine di questo piano, poi posiziona i tuoi tavoli.	Agrega una imagen de este piso y luego coloca tus mesas.	Shto një foto të këtij kati, pastaj vendos tavolinat e tua.
 An administrator has not configured this floor.	Un amministratore non ha ancora configurato questo piano.	Un administrador aún no configuró este piso.	Një administrator nuk e ka konfiguruar këtë kat.
 Add floor layout	Aggiungi pianta del piano	Agregar plano del piso	Shto planin e katit
+Dismiss notification	Chiudi notifica	Descartar notificación	Mbyll njoftimin
 Add a floor or remove one you don't use. You need at least one floor.	Aggiungi un piano o rimuovine uno che non usi. Serve almeno un piano.	Agrega un piso o quita uno que no uses. Necesitas al menos un piso.	Shto një kat ose hiq një që nuk e përdor. Duhet të paktën një kat.
 {} {} · move or delete them to remove this floor	{} {} · spostali o eliminali per rimuovere questo piano	{} {} · muévelas o elimínalas para quitar este piso	{} {} · zhvendosi ose fshiji për ta hequr këtë kat
 No tables · the only floor can't be removed	Nessun tavolo · l'unico piano non si può rimuovere	Sin mesas · el único piso no se puede quitar	Pa tavolina · kati i vetëm nuk mund të hiqet
@@ -6757,6 +6797,7 @@ Only someone who manages devices can connect this one.	Solo chi gestisce i dispo
 Only active or provisioning devices can be paired	Solo i dispositivi attivi o in configurazione possono essere associati	Solo se pueden vincular dispositivos activos o en configuración	Vetëm pajisjet aktive ose në konfigurim mund të lidhen
 Device pairing token not found	Codice di associazione del dispositivo non trovato	Código de vinculación del dispositivo no encontrado	Kodi i lidhjes së pajisjes nuk u gjet
 Only someone who manages devices can disconnect this one.	Solo chi gestisce i dispositivi può scollegare questo.	Solo quien gestiona los dispositivos puede desconectar este.	Vetëm ai që menaxhon pajisjet mund ta shkëpusë këtë.
+Only tills, tablets and screens show floor notifications.	Solo casse, tablet e schermi mostrano le notifiche di sala.	Solo las cajas, tabletas y pantallas muestran las notificaciones del salón.	Vetëm arkat, tabletët dhe ekranet shfaqin njoftimet e sallës.
 Assigned user must belong to the same restaurant as the device	L'utente assegnato deve appartenere allo stesso ristorante del dispositivo	El usuario asignado debe pertenecer al mismo restaurante que el dispositivo	Përdoruesi i caktuar duhet t'i përkasë të njëjtit restorant si pajisja
 Device assignment update violates a data constraint	L'aggiornamento dell'assegnazione viola un vincolo dei dati	La actualización de la asignación infringe una regla de datos	Përditësimi i caktimit shkel një rregull të të dhënave
 Device pairing token update violates a data constraint	L'aggiornamento del codice di associazione viola un vincolo dei dati	La actualización del código de vinculación infringe una regla de datos	Përditësimi i kodit të lidhjes shkel një rregull të të dhënave
@@ -6869,6 +6910,7 @@ Choose one of this restaurant's events	Scegli uno degli eventi di questo ristora
 Authenticated user not found	Utente non trovato	Usuario no encontrado	Përdoruesi nuk u gjet
 Preferences must not be empty	Le preferenze non possono essere vuote	Las preferencias no pueden estar vacías	Preferencat nuk mund të jenë bosh
 Notification not found	Notifica non trovata	Notificación no encontrada	Njoftimi nuk u gjet
+This device isn't connected.	Questo dispositivo non è collegato.	Este dispositivo no está conectado.	Kjo pajisje nuk është e lidhur.
 Only personal notifications can be marked as read	Solo le notifiche personali possono essere segnate come lette	Solo las notificaciones personales se pueden marcar como leídas	Vetëm njoftimet personale mund të shënohen si të lexuara
 Notification cannot be marked as read before it is delivered	La notifica non può essere segnata come letta prima di essere consegnata	La notificación no se puede marcar como leída antes de entregarse	Njoftimi nuk mund të shënohet si i lexuar para se të dorëzohet
 Delivery for {} is not configured; choose IN_APP	La consegna per {} non è configurata; scegli IN_APP	La entrega para {} no está configurada; elige IN_APP	Dërgesa për {} nuk është konfiguruar; zgjidh IN_APP
@@ -6881,6 +6923,7 @@ Order number, currency and opening time are assigned by the server	Numero d'ordi
 Use the dedicated order workflow action to change status	Usa l'azione dedicata dell'ordine per cambiarne lo stato	Usa la acción dedicada del pedido para cambiar el estado	Përdor veprimin e posaçëm të porosisë për të ndryshuar gjendjen
 This order can no longer be modified in its current state	Questo ordine non può più essere modificato nel suo stato attuale	Este pedido ya no se puede modificar en su estado actual	Kjo porosi nuk mund të ndryshohet më në gjendjen aktuale
 This order is open only to take its payment	Questo ordine è aperto solo per incassarne il pagamento	Este pedido está abierto solo para cobrarlo	Kjo porosi është e hapur vetëm për të marrë pagesën
+This is {}'s order. Ask them or a manager to change it.	Questo è l'ordine di {}. Chiedi alla persona o a un responsabile di modificarlo.	Este es el pedido de {}. Pide a esa persona o a un gerente que lo cambie.	Kjo është porosia e {}. Kërkoji këtij personi ose një menaxheri ta ndryshojë.
 A paged order disappeared while building its response	A paged order disappeared while building its response	A paged order disappeared while building its response	A paged order disappeared while building its response
 Use the void endpoint for VOIDED item status changes	Use the void endpoint for VOIDED item status changes	Use the void endpoint for VOIDED item status changes	Use the void endpoint for VOIDED item status changes
 Voiding order items is disabled for this restaurant	Lo storno degli articoli è disattivato per questo ristorante	La anulación de artículos está desactivada en este restaurante	Stornimi i artikujve është çaktivizuar për këtë restorant
@@ -7356,6 +7399,7 @@ Refresh rate-limit attempt limits must be positive	Refresh rate-limit attempt li
 Refresh rate-limit window must be positive and representable	Refresh rate-limit window must be positive and representable	Refresh rate-limit window must be positive and representable	Refresh rate-limit window must be positive and representable
 Failed to hash refresh rate-limit key	Failed to hash refresh rate-limit key	Failed to hash refresh rate-limit key	Failed to hash refresh rate-limit key
 Failed to hash refresh token	Failed to hash refresh token	Failed to hash refresh token	Failed to hash refresh token
+Choose TELL or OWN	Scegli TELL o OWN	Elige TELL o OWN	Zgjidh TELL ose OWN
 A till locks after 10 seconds at the least	Una cassa si blocca dopo almeno 10 secondi	Una caja se bloquea después de 10 segundos como mínimo	Një arkë kyçet pas të paktën 10 sekondash
 A till locks after 30 minutes at the most	Una cassa si blocca dopo 30 minuti al massimo	Una caja se bloquea después de 30 minutos como máximo	Një arkë kyçet pas 30 minutash e shumta
 During important work a till locks after 30 seconds at the least	Durante un lavoro importante una cassa si blocca dopo almeno 30 secondi	Durante un trabajo importante una caja se bloquea después de 30 segundos como mínimo	Gjatë një pune të rëndësishme një arkë kyçet pas të paktën 30 sekondash
@@ -7488,6 +7532,24 @@ Each covers the days chosen at the top.	Ognuno copre i giorni scelti in alto.	Ca
 · Closed	· Chiuso	· Cerrado	· E mbyllur
 · No sales	· Nessuna vendita	· Sin ventas	· Pa shitje
 In	In	En	Në
+Next you'll check it works and confirm it.	Poi verificherai che funziona e lo confermerai.	Después comprobarás que funciona y lo confirmarás.	Më pas do të kontrollosh që punon dhe do ta konfirmosh.
+Enter a short code	Inserisci un codice breve	Escribe un código corto	Shkruaj një kod të shkurtër
+That code is already used	Quel codice è già in uso	Ese código ya está en uso	Ai kod është përdorur tashmë
+Plugged into the {}.	Collegato a {}.	Conectado a {}.	Lidhur me {}.
+The receipt printer opens the drawer after a cash payment.	La stampante scontrini apre il cassetto dopo un pagamento in contanti.	La impresora de recibos abre el cajón tras un pago en efectivo.	Printeri i faturave e hap sirtarin pas një pagese me para në dorë.
+Zebra	Zebra	Zebra	Zebra
+Where it is…	Dov'è…	Dónde está…	Ku ndodhet…
+It disappears from the list.	Scompare dall'elenco.	Desaparece de la lista.	Zhduket nga lista.
+Who is told about bookings	Chi viene avvisato delle prenotazioni	Quién recibe avisos de reservas	Kush njoftohet për rezervimet
+Who is told when the system acts	Chi viene avvisato quando agisce il sistema	Quién recibe aviso cuando actúa el sistema	Kush njoftohet kur vepron sistemi
+They get a notification right away	Ricevono subito una notifica	Reciben una notificación al instante	Marrin menjëherë një njoftim
+Who is told about unpaid orders	Chi viene avvisato degli ordini non pagati	Quién recibe aviso de pedidos sin pagar	Kush njoftohet për porositë e papaguara
+When someone closes an order as unpaid, they get a notification right away	Quando qualcuno chiude un ordine come non pagato, ricevono subito una notifica	Cuando alguien cierra un pedido como sin pagar, reciben una notificación al instante	Kur dikush mbyll një porosi si të papaguar, marrin menjëherë një njoftim
+Who is told about unusual numbers	Chi viene avvisato dei numeri insoliti	Quién recibe aviso de números inusuales	Kush njoftohet për numra të pazakontë
+Above the normal number, they get a notification right away	Sopra il numero normale, ricevono subito una notifica	Por encima del número normal, reciben una notificación al instante	Mbi numrin normal, marrin menjëherë një njoftim
+Merged tables always need more guests than their biggest table holds.	I tavoli uniti richiedono sempre più ospiti di quanti ne contenga il tavolo più grande.	Las mesas unidas siempre necesitan más comensales de los que caben en su mesa más grande.	Tavolinat e bashkuara duan gjithmonë më shumë mysafirë se sa mban tavolina më e madhe.
+No notifications	Nessuna notifica	Sin notificaciones	Asnjë njoftim
+New reservations will show up here.	Le nuove prenotazioni compariranno qui.	Las nuevas reservas aparecerán aquí.	Rezervimet e reja do të shfaqen këtu.
 {} has no printer. Choose one in Settings → Devices & printing.	{} non ha una stampante. Scegline una in Impostazioni → Dispositivi e stampa.	{} no tiene impresora. Elige una en Configuración → Dispositivos e impresión.	{} nuk ka printer. Zgjidh një te Cilësimet → Pajisjet dhe printimi.
 Search on the till or tablet the card terminal is paired with or plugged into. Here you can connect it by hand.	Cerca sulla cassa o sul tablet a cui il terminale è associato o collegato. Qui puoi collegarlo a mano.	Busca en la caja o tableta con la que el terminal está vinculado o conectado. Aquí puedes conectarlo a mano.	Kërko në arkën ose tabletin me të cilin terminali është çiftuar ose lidhur. Këtu mund ta lidhësh me dorë.
 Allow “Nearby devices” to see what's paired with this device.	Consenti “Dispositivi nelle vicinanze” per vedere cosa è associato a questo dispositivo.	Permite “Dispositivos cercanos” para ver qué está vinculado a este dispositivo.	Lejo “Pajisjet në afërsi” për të parë çfarë është çiftuar me këtë pajisje.
@@ -7934,3 +7996,45 @@ Connect it to a till or tablet first.	Prima collegalo a una cassa o a un tablet.
 Couldn't pair with it. Put it in pairing mode, keep it close and try again.	Impossibile associarlo. Mettilo in modalità di associazione, tienilo vicino e riprova.	No se pudo vincular. Ponlo en modo de vinculación, mantenlo cerca e inténtalo de nuevo.	Nuk u çiftua dot. Vëre në modalitet çiftimi, mbaje afër dhe provo përsëri.
 Let this device use Bluetooth first.	Prima consenti a questo dispositivo di usare il Bluetooth.	Primero permite que este dispositivo use Bluetooth.	Fillimisht lejo këtë pajisje të përdorë Bluetooth.
 {} s	{} s	{} s	{} s
+Account locked: {}	Account bloccato: {}	Cuenta bloqueada: {}	Llogaria u kyç: {}
+{}'s account was locked for {} minutes after too many wrong passwords. If it wasn't them, change their password.	L'account di {} è stato bloccato per {} minuti dopo troppe password sbagliate. Se non è stata la persona stessa, cambia la password dell'account.	La cuenta de {} se bloqueó por {} minutos tras demasiadas contraseñas incorrectas. Si no fue esa persona, cambia la contraseña de la cuenta.	Llogaria e {} u kyç për {} minuta pas shumë fjalëkalimeve të gabuara. Nëse nuk ishte vetë personi, ndrysho fjalëkalimin e llogarisë.
+{} stopped PIN sign-in	{} ha bloccato l'accesso con PIN	{} detuvo el inicio de sesión con PIN	{} ndaloi hyrjen me PIN
+Too many wrong PINs on {}. PIN sign-in there is paused for {} minutes.	Troppi PIN sbagliati su {}. L'accesso con PIN lì è in pausa per {} minuti.	Demasiados PIN incorrectos en {}. El inicio de sesión con PIN ahí está en pausa por {} minutos.	Shumë PIN të gabuar në {}. Hyrja me PIN atje është e pauzuar për {} minuta.
+{} was outside the restaurant's network	{} era fuori dalla rete del ristorante	{} estaba fuera de la red del restaurante	{} ishte jashtë rrjetit të restorantit
+A PIN sign-in on {} was refused: it was on another network ({}). If it's yours, add that network in Settings → Devices & printing.	Un accesso con PIN su {} è stato rifiutato: era su un'altra rete ({}). Se è la tua, aggiungi quella rete in Impostazioni → Dispositivi e stampa.	Se rechazó un inicio de sesión con PIN en {}: estaba en otra red ({}). Si es tuya, agrega esa red en Configuración → Dispositivos e impresión.	Një hyrje me PIN në {} u refuzua: ishte në një rrjet tjetër ({}). Nëse është e jotja, shtoje atë rrjet te Cilësimet → Pajisjet dhe printimi.
+Connecting on {} was refused: it was on another network ({}). If it's yours, add that network in Settings → Devices & printing.	Il collegamento su {} è stato rifiutato: era su un'altra rete ({}). Se è la tua, aggiungi quella rete in Impostazioni → Dispositivi e stampa.	Se rechazó la conexión en {}: estaba en otra red ({}). Si es tuya, agrega esa red en Configuración → Dispositivos e impresión.	Lidhja në {} u refuzua: ishte në një rrjet tjetër ({}). Nëse është e jotja, shtoje atë rrjet te Cilësimet → Pajisjet dhe printimi.
+{}: ready to serve	{}: pronto da servire	{}: listo para servir	{}: gati për t'u shërbyer
+Order {}: ready to serve	Ordine {}: pronto da servire	Pedido {}: listo para servir	Porosia {}: gati për t'u shërbyer
+{} ready at the pass for order {}.	{} pronto al pass per l'ordine {}.	{} listo en el pase para el pedido {}.	{} gati te banaku për porosinë {}.
+{} ready at the pass.	{} pronto al pass.	{} listo en el pase.	{} gati te banaku.
+{} changed your order {} ({})	{} ha modificato il tuo ordine {} ({})	{} cambió tu pedido {} ({})	{} ndryshoi porosinë tënde {} ({})
+{} changed your order {}	{} ha modificato il tuo ordine {}	{} cambió tu pedido {}	{} ndryshoi porosinë tënde {}
+{} added a dish on your order {} ({}).	{} ha aggiunto un piatto sul tuo ordine {} ({}).	{} agregó un plato en tu pedido {} ({}).	{} shtoi një pjatë në porosinë tënde {} ({}).
+{} added a dish on your order {}.	{} ha aggiunto un piatto sul tuo ordine {}.	{} agregó un plato en tu pedido {}.	{} shtoi një pjatë në porosinë tënde {}.
+{} changed a dish on your order {} ({}).	{} ha modificato un piatto sul tuo ordine {} ({}).	{} cambió un plato en tu pedido {} ({}).	{} ndryshoi një pjatë në porosinë tënde {} ({}).
+{} changed a dish on your order {}.	{} ha modificato un piatto sul tuo ordine {}.	{} cambió un plato en tu pedido {}.	{} ndryshoi një pjatë në porosinë tënde {}.
+{} changed a quantity on your order {} ({}).	{} ha cambiato una quantità sul tuo ordine {} ({}).	{} cambió una cantidad en tu pedido {} ({}).	{} ndryshoi një sasi në porosinë tënde {} ({}).
+{} changed a quantity on your order {}.	{} ha cambiato una quantità sul tuo ordine {}.	{} cambió una cantidad en tu pedido {}.	{} ndryshoi një sasi në porosinë tënde {}.
+{} changed a note on your order {} ({}).	{} ha modificato una nota sul tuo ordine {} ({}).	{} cambió una nota en tu pedido {} ({}).	{} ndryshoi një shënim në porosinë tënde {} ({}).
+{} changed a note on your order {}.	{} ha modificato una nota sul tuo ordine {}.	{} cambió una nota en tu pedido {}.	{} ndryshoi një shënim në porosinë tënde {}.
+{} took off a dish on your order {} ({}).	{} ha tolto un piatto sul tuo ordine {} ({}).	{} quitó un plato en tu pedido {} ({}).	{} hoqi një pjatë në porosinë tënde {} ({}).
+{} took off a dish on your order {}.	{} ha tolto un piatto sul tuo ordine {}.	{} quitó un plato en tu pedido {}.	{} hoqi një pjatë në porosinë tënde {}.
+{} added an option on your order {} ({}).	{} ha aggiunto un'opzione sul tuo ordine {} ({}).	{} agregó una opción en tu pedido {} ({}).	{} shtoi një opsion në porosinë tënde {} ({}).
+{} added an option on your order {}.	{} ha aggiunto un'opzione sul tuo ordine {}.	{} agregó una opción en tu pedido {}.	{} shtoi një opsion në porosinë tënde {}.
+{} changed an option on your order {} ({}).	{} ha modificato un'opzione sul tuo ordine {} ({}).	{} cambió una opción en tu pedido {} ({}).	{} ndryshoi një opsion në porosinë tënde {} ({}).
+{} changed an option on your order {}.	{} ha modificato un'opzione sul tuo ordine {}.	{} cambió una opción en tu pedido {}.	{} ndryshoi një opsion në porosinë tënde {}.
+{} took off an option on your order {} ({}).	{} ha tolto un'opzione sul tuo ordine {} ({}).	{} quitó una opción en tu pedido {} ({}).	{} hoqi një opsion në porosinë tënde {} ({}).
+{} took off an option on your order {}.	{} ha tolto un'opzione sul tuo ordine {}.	{} quitó una opción en tu pedido {}.	{} hoqi një opsion në porosinë tënde {}.
+{} added a discount on your order {} ({}).	{} ha aggiunto uno sconto sul tuo ordine {} ({}).	{} agregó un descuento en tu pedido {} ({}).	{} shtoi një zbritje në porosinë tënde {} ({}).
+{} added a discount on your order {}.	{} ha aggiunto uno sconto sul tuo ordine {}.	{} agregó un descuento en tu pedido {}.	{} shtoi një zbritje në porosinë tënde {}.
+{} changed a discount on your order {} ({}).	{} ha modificato uno sconto sul tuo ordine {} ({}).	{} cambió un descuento en tu pedido {} ({}).	{} ndryshoi një zbritje në porosinë tënde {} ({}).
+{} changed a discount on your order {}.	{} ha modificato uno sconto sul tuo ordine {}.	{} cambió un descuento en tu pedido {}.	{} ndryshoi një zbritje në porosinë tënde {}.
+{} took off a discount on your order {} ({}).	{} ha tolto uno sconto sul tuo ordine {} ({}).	{} quitó un descuento en tu pedido {} ({}).	{} hoqi një zbritje në porosinë tënde {} ({}).
+{} took off a discount on your order {}.	{} ha tolto uno sconto sul tuo ordine {}.	{} quitó un descuento en tu pedido {}.	{} hoqi një zbritje në porosinë tënde {}.
+A request from {} is yours	Una richiesta di {} è tua	Una solicitud de {} es tuya	Një kërkesë nga {} është e jotja
+{} gave it to you: {}	{} te l'ha assegnata: {}	{} te la asignó: {}	{} ta dha ty: {}
+Your problem was solved	Il tuo problema è stato risolto	Tu problema se resolvió	Problemi yt u zgjidh
+You wrote: {}.	Hai scritto: {}.	Escribiste: {}.	Ke shkruar: {}.
+You wrote: {}. {}	Hai scritto: {}. {}	Escribiste: {}. {}	Ke shkruar: {}. {}
+They need a support admin	Hanno bisogno di un admin di supporto	Necesitan un admin de soporte	Kanë nevojë për një admin mbështetjeje
+Only tills and tablets show floor notifications.	Solo le casse e i tablet mostrano le notifiche di sala.	Solo las cajas y las tabletas muestran las notificaciones del salón.	Vetëm arkat dhe tabletët shfaqin njoftimet e sallës.

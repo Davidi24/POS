@@ -116,6 +116,9 @@ app:
     session:
       # Devices one person can be signed in on (user, 2026-11-18); at the limit the app asks which one to sign out.
       max-active-sessions: 5
+      # A renewed sign-in's replaced token stays good this long while the new one is unused, in case the answer never
+      # reached the device (2026-11-30); 0 = never.
+      refresh-grace-minutes: 10
 
     refresh-token:
       pepper: ${REFRESH_TOKEN_PEPPER}

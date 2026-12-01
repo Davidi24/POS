@@ -295,6 +295,18 @@ public class DeviceManagementService {
         }
     }
 
+    /** Whether a till or tablet shows floor notifications and plays their sound (Devices → the till; step 6, 2026-11-30). */
+    @Transactional
+    public void setFloor(Authentication authentication, UUID restaurantId, UUID deviceId, boolean shows, boolean sound) {
+        Device device = requireManageableDevice(authentication, restaurantId, deviceId);
+        if (device.getDeviceType() != pos.pos.device.enums.DeviceType.POS_TERMINAL && device.getDeviceType() != pos.pos.device.enums.DeviceType.TABLET) {
+            throw new AuthException("Only tills and tablets show floor notifications.", HttpStatus.BAD_REQUEST);
+        }
+        device.setShowsFloorNotifications(shows);
+        device.setFloorSound(sound);
+        deviceRepository.saveAndFlush(device);
+    }
+
     private static boolean hasAuthority(Authentication authentication, String code) {
         return authentication != null && authentication.getAuthorities().stream().anyMatch(a -> code.equals(a.getAuthority()));
     }

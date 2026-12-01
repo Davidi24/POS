@@ -111,6 +111,13 @@ internal fun AuditLogScreen(modifier: Modifier = Modifier) {
     val model = koinInject<AuditLogScreenModel>()
     BindToLifecycle(model::setActive, model::onDispose)
     val state by model.state.collectAsState()
+    // An account locked: that person's lines, found by their name (step 6).
+    val jumpPerson = com.saporini.mobile_desktop.notifications.NotificationJump.auditPerson
+    androidx.compose.runtime.LaunchedEffect(jumpPerson) {
+        val name = jumpPerson ?: return@LaunchedEffect
+        model.search(name)
+        com.saporini.mobile_desktop.notifications.NotificationJump.auditPerson = null
+    }
     AuditLogContent(state, model, modifier)
 }
 

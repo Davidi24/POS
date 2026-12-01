@@ -152,6 +152,14 @@ internal fun DevicesContent(
             else -> model.newDevice(kind.types.first())
         }
     }
+    // A notification about a device (a till paused, outside the network, a connect request) opens its page (step 6).
+    val jumpDevice = com.saporini.mobile_desktop.notifications.NotificationJump.deviceId
+    LaunchedEffect(jumpDevice, all.size) {
+        val id = jumpDevice ?: return@LaunchedEffect
+        val device = byId[id] ?: if (all.isEmpty()) return@LaunchedEffect else null
+        if (device != null) open(device)
+        com.saporini.mobile_desktop.notifications.NotificationJump.deviceId = null
+    }
     // A printer just added: after confirming it, what it prints (user, 2026-11-27).
     var offerUse by remember { mutableStateOf<String?>(null) }
     var useItFor by remember { mutableStateOf<String?>(null) }

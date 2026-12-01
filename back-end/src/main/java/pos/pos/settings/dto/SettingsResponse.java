@@ -99,6 +99,10 @@ public class SettingsResponse {
     private String specialCaseMoreTime;
     private String specialCaseAlertRoles;
     private String unpaidAlertRoles;
+    private String accountLockedAlertRoles;
+    private String tillPausedAlertRoles;
+    private String outsideNetworkAlertRoles;
+    private String waitersChangeOthersOrders;
     private Boolean tipsEnabled;
     private java.util.List<Integer> tipSuggestions;
     private String tipSuggestionsText;

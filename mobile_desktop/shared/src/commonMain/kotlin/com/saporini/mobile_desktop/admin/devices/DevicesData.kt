@@ -44,6 +44,9 @@ data class DeviceDto(
     val connectedAt: String? = null,
     // Which device it's connected on, as that device said ("Linux computer (fedora)", "Linux 6.17").
     val connectedDeviceName: String? = null,
+    // A till or tablet shows floor notifications (food ready…) and plays a sound for them (step 6).
+    val showsFloorNotifications: Boolean = true,
+    val floorSound: Boolean = true,
     val connectedDeviceSystem: String? = null,
     val lastSeenAt: String? = null,
     val ipAddress: String? = null,
@@ -216,6 +219,7 @@ interface DevicesRepository {
         throw UnsupportedOperationException("Not here")
     /** The device stops being connected: where it was connected it stops working, and it can be connected again. */
     suspend fun disconnect(restaurantId: String, deviceId: String): Unit = throw UnsupportedOperationException("Not here")
+    suspend fun setFloor(restaurantId: String, deviceId: String, shows: Boolean, sound: Boolean): Unit = throw UnsupportedOperationException("Not here")
     suspend fun printerJobs(restaurantId: String, printerId: String): PrinterJobsDto = throw UnsupportedOperationException("Not here")
     suspend fun setPrinterJobs(restaurantId: String, printerId: String, body: SetPrinterJobsBody): PrinterJobsDto =
         throw UnsupportedOperationException("Not here")
@@ -256,6 +260,13 @@ class DevicesApi(
 
     override suspend fun setSignIn(restaurantId: String, deviceId: String, roleIds: List<String>, userIds: List<String>): DeviceSignInView =
         client.put("${device(restaurantId, deviceId)}/sign-in") { contentType(ContentType.Application.Json); setBody(SetDeviceSignInBody(roleIds, userIds)) }.body()
+
+    override suspend fun setFloor(restaurantId: String, deviceId: String, shows: Boolean, sound: Boolean) {
+        client.put("${device(restaurantId, deviceId)}/floor-notifications") {
+            contentType(io.ktor.http.ContentType.Application.Json)
+            setBody(FloorBody(shows, sound))
+        }
+    }
 
     override suspend fun disconnect(restaurantId: String, deviceId: String) {
         client.post("${device(restaurantId, deviceId)}/disconnect")
@@ -309,3 +320,6 @@ class DevicesApi(
     override suspend fun unassign(restaurantId: String, deviceId: String, assignmentId: String): DeviceAssignmentDto =
         client.post("${device(restaurantId, deviceId)}/assignments/${id(assignmentId)}/unassign").body()
 }
+
+@kotlinx.serialization.Serializable
+data class FloorBody(val showsFloorNotifications: Boolean, val floorSound: Boolean)

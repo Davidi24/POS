@@ -220,6 +220,8 @@ fun App() {
                     com.saporini.mobile_desktop.core.printing.PrintingPanel()
                     // A barcode scanned anywhere while signed in: what it is (2026-11-27).
                     com.saporini.mobile_desktop.core.scan.ScanWindow(navigator)
+                    // Notifications arriving while the app is open, wherever the person is; a till's floor ones (step 6).
+                    com.saporini.mobile_desktop.notifications.NotificationArrivals(signedIn = isAuthenticated)
                 }
             }
         }
@@ -227,9 +229,12 @@ fun App() {
     }
 }
 
-/** While the saved sign-in is checked: white, the small corner of the sign-in screens and three dots breathing in turn. */
+/**
+ * While the saved sign-in is checked, or where someone lands after signing in isn't known yet: white, the small corner of
+ * the sign-in screens and three dots breathing in turn.
+ */
 @Composable
-private fun StartupLoading() {
+internal fun StartupLoading() {
     val pulse = androidx.compose.animation.core.rememberInfiniteTransition()
     val phase by pulse.animateFloat(0f, 3f, androidx.compose.animation.core.infiniteRepeatable(
         androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.LinearEasing)))

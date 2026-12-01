@@ -357,17 +357,10 @@ internal fun PickerTopBar(
             scope?.let { BranchScopeButton(it, compact = true) }
             com.saporini.mobile_desktop.pos.ui.shell.OnlineStatus(textColor = Ink, showLabel = !compact)
             if (!compact) com.saporini.mobile_desktop.pos.ui.shell.LanguageSelector()
-            val navigator = LocalNavigator.currentOrThrow
-            val center = org.koin.compose.getKoin().getOrNull<com.saporini.mobile_desktop.notifications.NotificationCenter>()
             com.saporini.mobile_desktop.notifications.NotificationBell(
                 tint = Ink,
                 buttonSize = if (slim) 36.dp else 42.dp,
-                iconSize = if (slim) 22.dp else 26.dp,
-                onOpen = { notification ->
-                    // Open POS on the reservation the notification points at.
-                    center?.requestOpen(notification)
-                    if (user?.let { Workspace.POS in accessibleWorkspaces(it) } == true) navigator.push(com.saporini.mobile_desktop.pos.ui.PosScreen)
-                }
+                iconSize = if (slim) 22.dp else 26.dp
             )
             // One menu behind the person's name in every top bar: who they are, Profile, Sign out (user, 2026-11-18).
             com.saporini.mobile_desktop.account.ui.AccountMenu(onLogout, withName = !compact, small = slim, loggingOut = loggingOut)

@@ -15,6 +15,14 @@ Status: Not started (Not started → Screens → Development → Hard testing li
 
 ## Decisions to take
 - Must a waiter be clocked in to open an order (with Shifts)?
+- [x] Can a waiter change another waiter's order? Decided 2026-11-30 (during step 6; user: "go with C", then "I'll go with your
+  suggestion"): today anyone with Edit orders can change any open order (the server checks only that it's open). From now on:
+  one restaurant setting in Admin Hub → Settings → Orders, "Can waiters change each other's orders?", changed only by the owner
+  or a manager: "Yes, and the waiter is told" (the start value: the order shows "Sara changed Marco's order" and Marco gets a
+  notification on the floor tablets and in his bell, e.g. "Sara added 2 drinks to T07") or "No, only their own" (others see
+  it but can't change it). Either way managers, admins and owners change any order, a waiter hands an order on with Move to
+  another waiter (ORDER_TRANSFER), and an order whose waiter has clocked out is open to the others. No private button per
+  order (it would leave tables stuck when its waiter is busy or gone).
 
 ## PIN or password (check here)
 Rule (user, 2026-11-25): a PIN does the job, a password changes the system (server `security/rbac/PinSignIn.PASSWORD_ONLY`,
