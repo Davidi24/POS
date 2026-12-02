@@ -1,3 +1,13 @@
+## 2026-12-02 — PR #111's backend check fixed; no reviews while still on screens (Claude, `notifications-production`)
+- CI failed on one test: `AuthRefreshServiceConcurrencyTest` expected the second of two refreshes with the same token to be
+  refused, but V150's refresh grace (decided 2026-11-30) lets it through as the replaced token's one recovery. The test now
+  runs with `app.security.session.refresh-grace-minutes=0` (strict rotation, what it checks); `DeviceAuthIntegrationTest`
+  covers the grace. Both pass locally (1 + 7); Codex review: no issues.
+- User (2026-12-02): Codex plans and reviews, Claude builds (already in "Who does what"); new: no reviews while the user is
+  still looking at screens, only once they're agreed and the user says production ready. Added there.
+- `.claude/agents/codex-planner.md` and `codex-reviewer.md` run Codex in `C:/Users/zaimi/Documents/David/POS`, so they
+  don't work on the Linux computer; Codex was called by hand there. Not changed yet.
+
 ## 2026-12-01 — Hard testing and outside set-ups move to the end (Claude, `notifications-production`)
 - User: hard testing for all steps, and set-ups like Google Firebase, happen once at the end. README.md has "How every step
   goes" updated and a new list "At the end, before the first launch" (hard testing, Firebase, card payment provider, DGII,
