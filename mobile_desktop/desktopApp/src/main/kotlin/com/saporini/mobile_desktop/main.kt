@@ -26,6 +26,7 @@ import javax.swing.SwingUtilities
  */
 private object ScreenScale {
     val linux = System.getProperty("os.name", "").lowercase().startsWith("linux")
+    val windows = System.getProperty("os.name", "").lowercase().startsWith("windows")
 
     /** A scale given at launch (`-Dsun.java2d.uiScale=2`, older launchers): used only when the desktop says nothing. */
     private val launchScale = System.getProperty("sun.java2d.uiScale")?.toFloatOrNull()?.takeIf { it > 0f }
@@ -35,6 +36,13 @@ private object ScreenScale {
     /** Before anything of AWT starts: Java draws 1:1 on Linux; the app does the scaling. */
     fun prepare() {
         if (linux) System.setProperty("sun.java2d.uiScale", "1")
+        // Windows draws with OpenGL: DirectX left the picture 1.5× too big with black bands on a 4K screen at 150% with
+        // Intel Arc graphics (2026-11-30). A -Dskiko.renderApi given at launch still wins. Not on ARM Windows, where Skiko
+        // has no OpenGL and the app wouldn't open.
+        val x64 = System.getProperty("os.arch", "").lowercase() in setOf("amd64", "x86_64")
+        if (System.getProperty("os.name", "").lowercase().startsWith("windows") && x64 && System.getProperty("skiko.renderApi") == null) {
+            System.setProperty("skiko.renderApi", "OPENGL")
+        }
     }
 
     fun start() {
@@ -74,6 +82,14 @@ private object ScreenScale {
     }.getOrNull()
 }
 
+// One pixel wider and back: makes Compose measure the window again (see the Windows note in main()).
+private fun nudgeSize(frame: java.awt.Window) {
+    if (!frame.isShowing || (frame as? java.awt.Frame)?.extendedState?.and(java.awt.Frame.MAXIMIZED_BOTH) == java.awt.Frame.MAXIMIZED_BOTH) return
+    val size = frame.size
+    frame.setSize(size.width + 1, size.height)
+    SwingUtilities.invokeLater { frame.setSize(size.width, size.height) }
+}
+
 fun main() {
     ScreenScale.prepare()
     initKoin()
@@ -102,6 +118,21 @@ fun main() {
                 height = minOf(800f * startScale, screen.height.toFloat()).dp
             )
         ) {
+            // Windows with display scaling (150% here): right after the window opens, Compose lays the app out for a window
+            // about 1.5× too big, cut off on the right and top, until the window's size changes once (2026-11-30). So the
+            // app changes it by a pixel and back when it opens, and again when it moves to a screen with another scale.
+            if (ScreenScale.windows) {
+                val frame = window
+                androidx.compose.runtime.LaunchedEffect(frame) {
+                    kotlinx.coroutines.delay(400)
+                    nudgeSize(frame)
+                }
+                androidx.compose.runtime.DisposableEffect(frame) {
+                    val moved = java.beans.PropertyChangeListener { SwingUtilities.invokeLater { nudgeSize(frame) } }
+                    frame.addPropertyChangeListener("graphicsConfiguration", moved)
+                    onDispose { frame.removePropertyChangeListener("graphicsConfiguration", moved) }
+                }
+            }
             val scale by ScreenScale.value
             val base = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(base.density * scale, base.fontScale)) {

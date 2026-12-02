@@ -37,6 +37,16 @@ public interface UserSessionRepository extends JpaRepository<UserSession, UUID> 
     """)
     Optional<UserSession> findByTokenIdAndRevokedFalseForUpdate(UUID tokenId);
 
+    // The session whose last renewal replaced this token (its answer may never have reached the device), locked like above.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT s
+        FROM UserSession s
+        WHERE s.previousTokenId = :tokenId
+          AND s.revoked = false
+    """)
+    Optional<UserSession> findByPreviousTokenIdAndRevokedFalseForUpdate(UUID tokenId);
+
 
     @Modifying
     @Query("""

@@ -347,6 +347,19 @@ public class Settings extends AbstractAuditedEntity {
     @Column(name = "special_case_more_time", nullable = false, length = 30)
     private String specialCaseMoreTime = "10,15,30";
 
+    // Who is told about the security alerts (V151; Settings → Notifications), and whether waiters change each other's orders.
+    @Column(name = "account_locked_alert_roles", nullable = false, length = 500)
+    private String accountLockedAlertRoles = "OWNER,ADMIN,MANAGER";
+
+    @Column(name = "till_paused_alert_roles", nullable = false, length = 500)
+    private String tillPausedAlertRoles = "OWNER,ADMIN,MANAGER";
+
+    @Column(name = "outside_network_alert_roles", nullable = false, length = 500)
+    private String outsideNetworkAlertRoles = "OWNER,ADMIN,MANAGER";
+
+    @Column(name = "waiters_change_others_orders", nullable = false, length = 10)
+    private String waitersChangeOthersOrders = "TELL";
+
     @Column(name = "special_case_alert_roles", nullable = false, length = 500)
     private String specialCaseAlertRoles = "OWNER,MANAGER";
 

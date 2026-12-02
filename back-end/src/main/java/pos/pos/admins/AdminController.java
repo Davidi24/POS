@@ -60,6 +60,12 @@ public class AdminController {
         return adminService.ask(auth, restaurantId, request);
     }
 
+    @GetMapping("/restaurants/{restaurantId}/requests/mine")
+    @PreAuthorize("isAuthenticated()")
+    public List<AdminDtos.PlatformRequest> myRequests(@PathVariable UUID restaurantId, Authentication authentication) {
+        return adminService.myRequests(authentication, restaurantId);
+    }
+
     @GetMapping("/restaurants/{restaurantId}/requests")
     @PreAuthorize("hasAuthority('USERS_READ')")
     @Operation(summary = "What this restaurant asked the Super Admin")

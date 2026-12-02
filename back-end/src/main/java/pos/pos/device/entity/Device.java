@@ -126,6 +126,13 @@ public class Device extends AbstractAuditedEntity {
     @Column(name = "connected_device_system", length = 80)
     private String connectedDeviceSystem;
 
+    // A till or tablet shows floor notifications (food ready…) and plays a sound for them (V151; step 6, 2026-11-30).
+    @Column(name = "shows_floor_notifications", nullable = false)
+    private boolean showsFloorNotifications = true;
+
+    @Column(name = "floor_sound", nullable = false)
+    private boolean floorSound = true;
+
     // Last time the device contacted the backend.
     @Column(name = "last_seen_at", columnDefinition = "timestamptz")
     private OffsetDateTime lastSeenAt;

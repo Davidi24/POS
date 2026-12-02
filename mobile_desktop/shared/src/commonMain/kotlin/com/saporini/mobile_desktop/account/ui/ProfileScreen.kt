@@ -123,8 +123,13 @@ object ProfileScreen : Screen {
         // A PIN sign-in doesn't see or change the account's security: that needs the password (user, 2026-11-25).
         val pin = com.saporini.mobile_desktop.core.session.signedInWithPin(LocalAccount.current.user)
         LaunchedEffect(Unit) { model.loadProfile(); if (!pin) { model.loadDevices(); model.loadPin() } }
+        val start = remember {
+            val wanted = com.saporini.mobile_desktop.notifications.NotificationJump.profileSection
+            com.saporini.mobile_desktop.notifications.NotificationJump.profileSection = null
+            ProfileSection.entries.firstOrNull { it.name == wanted } ?: ProfileSection.DETAILS
+        }
         ProfileContent(LocalAccount.current, state, model, onBack = { if (navigator.canPop) navigator.pop() },
-            onUsePassword = { com.saporini.mobile_desktop.core.session.usePasswordInstead(session) })
+            start = start, onUsePassword = { com.saporini.mobile_desktop.core.session.usePasswordInstead(session) })
     }
 }
 
@@ -133,7 +138,10 @@ internal enum class ProfileSection(val label: String, val icon: ImageVector, val
     DETAILS("My details", Icons.Outlined.Badge, "Who you are and where you work."),
     SECURITY("Security", Icons.Outlined.Shield, "Your password, your PIN and who signed in."),
     DEVICES("Devices", Icons.Outlined.Devices, "Where you're signed in."),
-    PREFERENCES("Preferences", Icons.Outlined.Tune, "How the app works for you.")
+    PREFERENCES("Preferences", Icons.Outlined.Tune, "How the app works for you."),
+    // Step 6 (2026-11-30): what reaches your phone, and the problems you reported with their answers.
+    NOTIFICATIONS("Notifications", Icons.Outlined.NotificationsNone, "What reaches your phone."),
+    PROBLEMS("My problems", Icons.Outlined.History, "What you reported and the answers.")
 }
 
 @Composable
@@ -288,7 +296,8 @@ private fun SectionHeader(section: ProfileSection, phone: Boolean) {
 private fun SectionBody(section: ProfileSection, account: AccountInfo, state: ProfileState, model: ProfileScreenModel?, phone: Boolean, wide: Boolean,
                         onSignOutEverywhere: () -> Unit, pin: Boolean = false, onUsePassword: (() -> Unit)? = null) {
     // Signed in with a PIN: your details only to look at, your security and devices behind the password (user, 2026-11-25).
-    if (pin && section != ProfileSection.PREFERENCES) PasswordNeededCard(onUsePassword)
+    // Notifications and problems read on a PIN; changing the phone switches needs the password (step 6).
+    if (pin && section != ProfileSection.PREFERENCES && section != ProfileSection.PROBLEMS) PasswordNeededCard(onUsePassword)
     if (pin && (section == ProfileSection.SECURITY || section == ProfileSection.DEVICES)) return
     when (section) {
         ProfileSection.DETAILS -> ProfileDetailsCard(account, state, model, phone, locked = pin)
@@ -306,6 +315,8 @@ private fun SectionBody(section: ProfileSection, account: AccountInfo, state: Pr
         }
         ProfileSection.DEVICES -> DevicesCard(state, model, phone, onSignOutEverywhere)
         ProfileSection.PREFERENCES -> PreferencesCard(account, state, model)
+        ProfileSection.NOTIFICATIONS -> PhoneNotificationsCard(locked = pin)
+        ProfileSection.PROBLEMS -> MyProblemsCard(account.user?.restaurantId)
     }
 }
 
@@ -727,7 +738,7 @@ private fun HeroFact(icon: ImageVector, text: String) {
 
 /** A white card with a title, an icon tile and its content. */
 @Composable
-private fun ProfileCard(title: String, icon: ImageVector, modifier: Modifier = Modifier, note: String? = null, trailing: (@Composable () -> Unit)? = null,
+internal fun ProfileCard(title: String, icon: ImageVector, modifier: Modifier = Modifier, note: String? = null, trailing: (@Composable () -> Unit)? = null,
                         content: @Composable ColumnScope.() -> Unit) {
     Surface(modifier, shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.dp, Kit.Border)) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {

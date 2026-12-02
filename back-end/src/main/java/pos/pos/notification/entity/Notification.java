@@ -139,6 +139,20 @@ public class Notification extends AbstractAuditedEntity {
     @Column(name = "failure_reason", length = 255)
     private String failureReason;
 
+    // V151: whose table or order it is (or who did it), the table, every till and tablet on the floor (FLOOR) or one person,
+    // and urgent (security alerts, never muted on the phone).
+    @Column(name = "person_name", length = 100)
+    private String personName;
+
+    @Column(name = "table_label", length = 40)
+    private String tableLabel;
+
+    @Column(name = "audience", nullable = false, length = 10)
+    private String audience = "PERSONAL";
+
+    @Column(name = "urgent", nullable = false)
+    private boolean urgent = false;
+
     @Column(name = "attempt_count", nullable = false)
     private int attemptCount = 0;
 

@@ -310,7 +310,8 @@ public class SpecialCaseService {
             action.setDetail(table.getTableNumber() + " set free · " + money(owed, currency) + " to pay");
         }
         actionRepository.save(action);
-        tell(settings, table.getBranch().getName(), "No action taken at " + table.getTableNumber(), action.getSummary() + " · " + action.getDetail() + ".", "TABLE", tableId);
+        tell(settings, table.getBranch().getName(), "No action taken at " + table.getTableNumber(), action.getSummary() + " · " + action.getDetail() + ".", "TABLE", tableId,
+                table.getTableNumber());
         layoutNotifier.notifyBranchChanged(table.getRestaurant().getId(), table.getBranch().getId());
     }
 
@@ -443,7 +444,8 @@ public class SpecialCaseService {
             reserve(booking, null);
         }
         actionRepository.save(action);
-        tell(settings, booking.getBranch().getName(), "Next booking at " + takenTable.getTableNumber(), action.getSummary() + " · " + action.getDetail() + ".", "RESERVATION", reservationId);
+        tell(settings, booking.getBranch().getName(), "Next booking at " + takenTable.getTableNumber(), action.getSummary() + " · " + action.getDetail() + ".", "RESERVATION", reservationId,
+                takenTable.getTableNumber());
         layoutNotifier.notifyBranchChanged(booking.getRestaurant().getId(), booking.getBranch().getId());
     }
 
@@ -524,7 +526,7 @@ public class SpecialCaseService {
         action.setSummary(bookingName(booking) + " closed");
         action.setDetail("Nobody seated them" + (where.isEmpty() ? "" : " · " + where));
         actionRepository.save(action);
-        tell(settings, booking.getBranch().getName(), "No action taken on a booking", action.getSummary() + " · " + action.getDetail() + ".", "RESERVATION", reservationId);
+        tell(settings, booking.getBranch().getName(), "No action taken on a booking", action.getSummary() + " · " + action.getDetail() + ".", "RESERVATION", reservationId, null);
         layoutNotifier.notifyBranchChanged(booking.getRestaurant().getId(), booking.getBranch().getId());
     }
 
@@ -588,7 +590,7 @@ public class SpecialCaseService {
         return action;
     }
 
-    private void tell(Settings settings, String branchName, String subject, String body, String referenceType, UUID referenceId) {
+    private void tell(Settings settings, String branchName, String subject, String body, String referenceType, UUID referenceId, String table) {
         Set<String> roles = Arrays.stream(settings.getSpecialCaseAlertRoles().split(","))
                 .map(String::trim).filter(code -> !code.isEmpty()).collect(Collectors.toSet());
         if (roles.isEmpty()) {
@@ -599,7 +601,7 @@ public class SpecialCaseService {
         for (UUID recipient : userRepository.findActiveStaffIdsWithRoles(restaurantId, null, roles)) {
             notifications.publishCustom(NotificationTopic.TABLE, NotificationMutationType.STATE_CHANGE, NotificationChannel.IN_APP,
                     NotificationPriority.HIGH, EVENT_CODE, restaurantId, null, recipient, referenceType, referenceId, null, subject,
-                    body + " (" + branchName + ")");
+                    body + " (" + branchName + ")", pos.pos.notification.service.NotificationExtras.of(null, table));
         }
     }
 

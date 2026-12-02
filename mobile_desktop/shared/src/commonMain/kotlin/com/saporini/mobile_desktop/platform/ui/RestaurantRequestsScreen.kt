@@ -164,6 +164,18 @@ object RestaurantRequestsScreen : Screen {
             }
         }
         var reload by remember { mutableStateOf(0) }
+        // A notification about a request opened the board: that ticket opens and its card lights up (step 6).
+        val jumpTo = com.saporini.mobile_desktop.notifications.NotificationJump.requestId
+        LaunchedEffect(jumpTo, list) {
+            val id = jumpTo ?: return@LaunchedEffect
+            val found = list?.any { it.id == id } ?: return@LaunchedEffect
+            if (found) {
+                flashId = id
+                flashTick++
+                openId = id
+            }
+            com.saporini.mobile_desktop.notifications.NotificationJump.requestId = null
+        }
         // Every request at once (the server keeps the last 200); the four columns come from it.
         LaunchedEffect(reload) {
             loading = true

@@ -187,6 +187,23 @@ public class AuthMailService {
         deliver(EmailKind.EMAIL_CHANGE, user.getEmail(), Words.t(lang, "Your POS email is being changed"), body, user.getId(), user.getRestaurantId(), null);
     }
 
+    /** To a support admin when a restaurant's request is given to them (step 6, 2026-11-30). */
+    public void sendTicketAssigned(User admin, String restaurantName, String message, String givenBy) {
+        if (admin.getEmail() == null || admin.getEmail().isBlank()) return;
+        String lang = admin.getLanguage();
+        String body = Words.t(lang, """
+                Hello {},
+
+                {} gave you a request from {}:
+
+                {}
+
+                Open the POS, Restaurant list → Requests, to start on it.
+                """, name(lang, admin.getFirstName()), givenBy, restaurantName,
+                pos.pos.notification.service.NotificationText.clip(message, 1000));
+        deliver(EmailKind.TICKET_ASSIGNED, admin.getEmail(), Words.t(lang, "A request from {} is yours", restaurantName), body, admin.getId(), null, null);
+    }
+
     /** "Forgot password?" reached today's limit, so no more links come today (user, 2026-11-17). */
     public void sendResetLinkLimitEmail(User user, int limit) {
         String lang = user.getLanguage();

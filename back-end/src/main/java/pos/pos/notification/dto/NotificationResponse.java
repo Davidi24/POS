@@ -39,4 +39,8 @@ public class NotificationResponse {
     private UUID updatedBy;
     private boolean personal;
     private boolean markReadAllowed;
+    private String personName;
+    private String tableLabel;
+    private String audience;
+    private boolean urgent;
 }

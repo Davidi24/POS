@@ -8,14 +8,28 @@ How every step goes (user, 2026-11-16):
 3. **Hard testing list**: write in the step's file what must be tested hard. The hard testing itself runs later, when the user says
    (once they have the subscription for it), not during the step.
 
+Hard testing and outside set-ups wait until the end, for every step at once (user, 2026-12-01: "hard testing will be done
+completely at the end for all the services, and set-ups like Google Firebase too"). A step is finished with its development and
+its hard testing list; what it needs from outside goes on the list "At the end, before the first launch" below, and the next
+step starts.
+
 Each step has its own branch, named like its file without the number plus `-production` (`sign-in-and-accounts-production`, `users-and-roles-production`, …), started from `develop`; when a step is finished it's pushed and merged before the next step's branch starts (user, 2026-11-17).
 
 Read the step's file before working on it, keep its sections and "Done" up to date, and change its Status only as the user agrees
 (Not started → Screens → Development → Hard testing list ready → Done).
 
+## At the end, before the first launch (user, 2026-12-01)
+Done once, after the last step's development, not inside the steps:
+- [ ] Hard testing of every step, from each step's hard testing list.
+- [ ] Google Firebase project for phone push (step 6): made with your Google account; Claude guides you, then connects it.
+- [ ] A card payment provider (step 5: card terminals ask "how did the card go?" until then).
+- [ ] DGII for real fiscal numbers on receipts (step 5).
+- [ ] Phone confirmation by SMS, real email on the deployed server, and the phone app's server address once there's a domain (step 1).
+- [ ] Android: build and try the phone app with everything in it.
+
 ## Where we are
 
-**Now: step 6 ([Notifications](06-notifications.md)). Step 5 (Devices & printing) is built and its pull request waits for your merge; you look at devices again in step 24, before Web. Every branch together comes after the first launch (step 26).** Keep this list up to date as each part is finished (user, 2026-11-18:
+**Now: step 6 ([Notifications](06-notifications.md)). Step 6 is built and committed, waiting to be pushed; step 5 (Devices & printing) is merged, and you look at devices again in step 24, before Web. Every branch together comes after the first launch (step 26).** Keep this list up to date as each part is finished (user, 2026-11-18:
 "check boxes so I know what I have left and where I am").
 
 - [x] 1. [Sign-in & accounts](01-sign-in-and-accounts.md): built and merged (#100, #101); its hard testing list is written.
@@ -54,16 +68,17 @@ Read the step's file before working on it, keep its sections and "Done" up to da
   - [x] Screens (gone through with you, 2026-11-24 – 28)
   - [x] Development
   - [x] Hard testing list written
-  - [ ] Merged (pull request waiting for you, 2026-11-28)
+  - [x] Merged (pull request #110)
   - [ ] Second look at the devices (step 24, before Web)
   - [ ] Waiting on outside things: a card payment provider (card terminals ask "how did the card go?" until then), DGII for real fiscal numbers on receipts
   - [ ] Hard testing (later, when you say)
 - [ ] 6. [Notifications](06-notifications.md) ← **now**
-  - [ ] Decisions
-  - [ ] Screens
-  - [ ] Development
-  - [ ] Hard testing list written
-  - [ ] Merged
+  - [x] Decisions
+  - [x] Screens
+  - [x] Development
+  - [x] Hard testing list written
+  - [ ] Merged (committed 2026-12-01, to push)
+  - [ ] Waiting on outside things: a Google Firebase project for phone push
   - [ ] Hard testing (later, when you say)
 - [ ] 7. [Shifts](07-shifts.md)
 - [ ] 8. [Inventory](08-inventory.md)

@@ -45,8 +45,8 @@ class SessionManager {
 
     /**
      * Why the server ended this sign-in (user, 2026-11-18: show the Signed out screen with the reason): a session revocation
-     * reason (PASSWORD_CHANGED, LOGOUT_ALL, SESSION_LIMIT, EXPIRED…), "UNKNOWN" when it didn't say, null when the person
-     * signed out themselves or is signed in.
+     * reason (PASSWORD_CHANGED, LOGOUT_ALL, SESSION_LIMIT, EXPIRED…); null when it didn't say, when the person signed out
+     * themselves or is signed in (then the sign-in form shows).
      */
     val signedOutReason: StateFlow<String?> = _signedOutReason.asStateFlow()
     fun clearSignedOutReason() { _signedOutReason.value = null }
@@ -186,10 +186,14 @@ class SessionManager {
         endLocally()
     }
 
-    /** The server ended this sign-in (refresh refused): the app shows Signed out with [reason]. */
+    /**
+     * The server ended this sign-in (refresh refused): the app shows Signed out with [reason]. Without a reason there is
+     * nothing to explain, so it goes straight to the sign-in form (user, 2026-11-30: "it should just send me to the login,
+     * why does it say sign in again?").
+     */
     fun endedByServer(reason: String?) {
         if (signedIn.value == null && TokenStore.refreshToken.value == null) return
-        _signedOutReason.value = reason ?: "UNKNOWN"
+        _signedOutReason.value = reason
         endLocally()
     }
 

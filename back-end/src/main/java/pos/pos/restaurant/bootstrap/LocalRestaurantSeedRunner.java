@@ -84,6 +84,8 @@ public class LocalRestaurantSeedRunner implements CommandLineRunner {
                 .map(spec -> seedRestaurant(spec, ownerRole))
                 .toList();
         List<User> demoUsers = seedDemoRoleUsers(DEMO_BISTRO_ID);
+        restaurants.forEach(seed -> giveMainBranch(seed.owner()));
+        demoUsers.forEach(this::giveMainBranch);
 
         logger.info("Local sample restaurants ready. Use these ids for menu-related development data:");
         restaurants.forEach(seed -> logger.info(
@@ -95,6 +97,23 @@ public class LocalRestaurantSeedRunner implements CommandLineRunner {
                 seed.owner().getUsername()
         ));
         logger.info("Local demo role accounts ready: {}", demoUsers.stream().map(User::getUsername).toList());
+    }
+
+    // A demo person without a branch gets their restaurant's MAIN branch, or the POS and KDS stay hidden for them on a fresh
+    // database. One chosen in the app is kept.
+    private void giveMainBranch(User user) {
+        if (user.getDefaultBranchId() != null || user.getRestaurantId() == null) {
+            return;
+        }
+        List<Branch> branches = branchRepository.findAllByRestaurantIdAndDeletedAtIsNull(user.getRestaurantId());
+        branches.stream()
+                .filter(branch -> "MAIN".equals(branch.getCode()))
+                .findFirst()
+                .or(() -> branches.stream().findFirst())
+                .ifPresent(branch -> {
+                    user.setDefaultBranchId(branch.getId());
+                    userRepository.save(user);
+                });
     }
 
     private SeededRestaurant seedRestaurant(SampleRestaurantSpec spec, Role ownerRole) {

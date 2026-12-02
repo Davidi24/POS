@@ -30,6 +30,7 @@ public class KdsTicketWorkflowService {
     private final KdsSupport kdsSupport;
     private final KdsOrderSyncService kdsOrderSyncService;
     private final InventorySaleConsumptionService inventorySaleConsumptionService;
+    private final KdsReadyAlerts readyAlerts;
 
     @Transactional
     public KdsTicketResponse fireTicket(
@@ -241,7 +242,11 @@ public class KdsTicketWorkflowService {
             changed |= applyLineItemStatus(order, ticketItem.getOrderLineItem(), targetStatus, actorId);
         }
 
-        return saveAndSync(order, authentication, branchId, ticketId, request, fallbackNote, changed);
+        KdsTicketResponse answer = saveAndSync(order, authentication, branchId, ticketId, request, fallbackNote, changed);
+        if (changed && targetStatus == OrderLineItemStatus.READY) {
+            readyAlerts.ready(order, ticket, null, actorId);
+        }
+        return answer;
     }
 
     private KdsTicketResponse changeTicketItemStatus(
@@ -262,7 +267,11 @@ public class KdsTicketWorkflowService {
 
         KdsTicketItem ticketItem = kdsSupport.requireTicketItem(ticket, ticketItemId);
         boolean changed = applyLineItemStatus(order, ticketItem.getOrderLineItem(), targetStatus, actorId);
-        return saveAndSync(order, authentication, branchId, ticketId, request, fallbackNote, changed);
+        KdsTicketResponse answer = saveAndSync(order, authentication, branchId, ticketId, request, fallbackNote, changed);
+        if (changed && targetStatus == OrderLineItemStatus.READY) {
+            readyAlerts.ready(order, ticket, ticketItem, actorId);
+        }
+        return answer;
     }
 
     private KdsTicketResponse saveAndSync(

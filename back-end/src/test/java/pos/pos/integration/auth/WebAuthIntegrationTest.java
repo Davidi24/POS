@@ -412,6 +412,9 @@ class WebAuthIntegrationTest {
                 status().isOk()
         );
         String rotatedRefreshToken = extractCookieValue(rotatedResult, REFRESH_COOKIE_NAME);
+        // The replaced token stays good for a few minutes only while its successor is unused (V150): using the new one
+        // first makes the old one a reuse.
+        webRefresh(rotatedRefreshToken, ip, "AUTH-012-reused-next", status().isOk());
 
         MvcResult reusedResult = webRefresh(
                 firstRefreshToken,

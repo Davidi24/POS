@@ -39,6 +39,10 @@ public class AuthRefreshService {
     private static final String TOKEN_TYPE = "Bearer";
 
     private final UserSessionRepository userSessionRepository;
+
+    // How long a renewed sign-in's replaced token stays good while the new one is unused (0 = never).
+    @org.springframework.beans.factory.annotation.Value("${app.security.session.refresh-grace-minutes:10}")
+    private long refreshGraceMinutes;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
@@ -61,9 +65,23 @@ public class AuthRefreshService {
 
         // Fetches the active session by tokenId and locks the database row, orUpdate => (SELECT FOR UPDATE)
         // to prevent concurrent access or reuse of the same refresh token
-        UserSession session = userSessionRepository.findByTokenIdAndRevokedFalseForUpdate(validatedRefreshToken.tokenId())
-                .orElseThrow(() -> signedOut(userSessionRepository.findByTokenId(validatedRefreshToken.tokenId())
-                        .map(UserSession::getRevokedReason).orElse(null)));
+        UserSession found = userSessionRepository.findByTokenIdAndRevokedFalseForUpdate(validatedRefreshToken.tokenId()).orElse(null);
+        // The token the last renewal replaced: its answer may never have reached the device (the app closed, the Wi-Fi
+        // dropped), so it stays good for a few minutes while its successor hasn't been used (V150). Using the successor
+        // moves this on, so an old token never works again after that.
+        boolean replacedToken = false;
+        if (found == null && refreshGraceMinutes > 0) {
+            found = userSessionRepository.findByPreviousTokenIdAndRevokedFalseForUpdate(validatedRefreshToken.tokenId())
+                    .filter(s -> s.getRotatedAt() != null && s.getRotatedAt().plusMinutes(refreshGraceMinutes).isAfter(now))
+                    .orElse(null);
+            replacedToken = found != null;
+        }
+        if (found == null) {
+            throw signedOut(userSessionRepository.findByTokenId(validatedRefreshToken.tokenId())
+                    .map(UserSession::getRevokedReason).orElse(null));
+        }
+        UserSession session = found;
+        String presentedHash = replacedToken ? session.getPreviousRefreshTokenHash() : session.getRefreshTokenHash();
 
         // Not used for 30 days (the refresh lifetime, renewed by every refresh): signed out
         if (session.getExpiresAt() == null || !session.getExpiresAt().isAfter(now)) {
@@ -79,7 +97,7 @@ public class AuthRefreshService {
         }
 
         // Verifies the provided refresh token matches the stored hash to detect reuse or tampering (unauthorized modification or falsification of a token)
-        if (!refreshTokenSecurityService.matchesHash(validatedRefreshToken, session.getRefreshTokenHash())) {
+        if (presentedHash == null || !refreshTokenSecurityService.matchesHash(validatedRefreshToken, presentedHash)) {
             revokeSession(session, now, SessionRevocationReason.REUSE_DETECTED);
             accountAudit.about(session.getUserId(), null, "SIGNED_OUT", name -> name + " was signed out on "
                     + AccountAudit.deviceOf(session.getDeviceName()) + " for safety: an old sign-in was used again");
@@ -110,6 +128,17 @@ public class AuthRefreshService {
         String newAccessToken = jwtService.generateAccessToken(user.getId(), roleCodes, newTokenId);
         String newRefreshToken = jwtService.generateRefreshToken(user.getId(), newTokenId);
 
+        // The token just sent stays good for a few minutes, in case this answer doesn't reach the device either. A replaced
+        // token gets that one recovery only: used, it's forgotten, so it can't be sent again and again to keep a sign-in alive.
+        if (replacedToken) {
+            session.setPreviousTokenId(null);
+            session.setPreviousRefreshTokenHash(null);
+            session.setRotatedAt(null);
+        } else {
+            session.setPreviousTokenId(validatedRefreshToken.tokenId());
+            session.setPreviousRefreshTokenHash(presentedHash);
+            session.setRotatedAt(now);
+        }
         session.setTokenId(newTokenId);
         session.setRefreshTokenHash(refreshTokenSecurityService.hash(newRefreshToken));
         session.setLastUsedAt(now);

@@ -51,6 +51,27 @@ public class NotificationOperationalPublisher {
             String subject,
             String body
     ) {
+        publishCustom(topic, mutationType, channel, priority, eventCode, restaurantId, branchId, recipientUserId, referenceType,
+                referenceId, actorId, subject, body, NotificationExtras.NONE);
+    }
+
+    /** The same, with what the notification shows besides its words (V151: person, table, floor, urgent). */
+    public void publishCustom(
+            NotificationTopic topic,
+            NotificationMutationType mutationType,
+            NotificationChannel channel,
+            NotificationPriority priority,
+            String eventCode,
+            UUID restaurantId,
+            UUID branchId,
+            UUID recipientUserId,
+            String referenceType,
+            UUID referenceId,
+            UUID actorId,
+            String subject,
+            String body,
+            NotificationExtras extras
+    ) {
         if (restaurantId == null) {
             return;
         }
@@ -68,7 +89,8 @@ public class NotificationOperationalPublisher {
                 referenceId,
                 actorId,
                 subject,
-                body
+                body,
+                extras == null ? NotificationExtras.NONE : extras
         );
         queue(event);
     }

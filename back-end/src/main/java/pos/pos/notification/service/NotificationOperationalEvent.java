@@ -20,8 +20,16 @@ record NotificationOperationalEvent(
         UUID referenceId,
         UUID actorId,
         String subject,
-        String body
+        String body,
+        NotificationExtras extras
 ) {
+
+    NotificationOperationalEvent(NotificationTopic topic, NotificationMutationType mutationType, NotificationChannel channel,
+            NotificationPriority priority, String eventCode, UUID restaurantId, UUID branchId, UUID recipientUserId,
+            String referenceType, UUID referenceId, UUID actorId, String subject, String body) {
+        this(topic, mutationType, channel, priority, eventCode, restaurantId, branchId, recipientUserId, referenceType, referenceId,
+                actorId, subject, body, NotificationExtras.NONE);
+    }
 
     String dedupeKey() {
         return topic + "|" + mutationType + "|" + channel + "|" + eventCode + "|" + restaurantId + "|" + branchId + "|"

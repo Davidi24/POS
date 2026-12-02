@@ -354,7 +354,8 @@ function Use-Java {
 # ----------------------------------------------------------------------------------------------------- Desktop app
 
 function Invoke-Gradle([string[]]$Tasks) {
-    $gradle = @('/d', '/c', 'gradlew.bat', '--no-daemon', '--warning-mode=none',
+    # .\ because cmd skips the current folder when NoDefaultCurrentDirectoryInExePath is set
+    $gradle = @('/d', '/c', '.\gradlew.bat', '--no-daemon', '--warning-mode=none',
         '-Pkotlin.compiler.execution.strategy=in-process') + @($Tasks)
     return (Invoke-Program $env:ComSpec $gradle (Join-Path $Root 'mobile_desktop'))
 }

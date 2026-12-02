@@ -25,7 +25,12 @@ data class StaffNotification(
     val referenceId: String?,
     val createdAt: String?,
     val read: Boolean,
-    val markReadAllowed: Boolean = true
+    val markReadAllowed: Boolean = true,
+    val personName: String? = null,
+    val tableLabel: String? = null,
+    val floor: Boolean = false,
+    val urgent: Boolean = false,
+    val restaurantId: String? = null
 ) {
     val canMarkRead: Boolean get() = !read && markReadAllowed
 }
@@ -66,6 +71,15 @@ class NotificationCenter(
                 seenIds = null
                 val restaurantId = user?.restaurantId?.takeIf(String::isNotBlank)
                 val branchId = user?.defaultBranchId?.takeIf(String::isNotBlank)
+                // The Super Admin and support admins: always their own notifications from every restaurant, also while inside
+                // one (a request from another restaurant must still reach them; step 6).
+                if (user != null && com.saporini.mobile_desktop.core.session.isPlatformAdmin(user)) {
+                    _state.value = NotificationsState(loading = true, available = true)
+                    while (true) {
+                        refreshMine()
+                        delay(60_000)
+                    }
+                }
                 if (restaurantId == null || branchId == null) {
                     _state.value = NotificationsState()
                     return@collectLatest
@@ -86,18 +100,41 @@ class NotificationCenter(
             val page = api.latest(restaurantId, branchId)
             val unread = api.unreadCount(restaurantId, branchId)
             page.items.map { it.toModel() } to unread
-        }.onSuccess { (items, unread) ->
-            val known = seenIds
-            if (known != null) items.filter { !it.read && it.id !in known }.forEach { _arrivals.tryEmit(it) }
-            seenIds = items.map { it.id }.toSet() + (known ?: emptySet())
-            _state.update { it.copy(items = items, unreadCount = unread.toInt(), loading = false) }
+        }.onSuccess { (items, unread) -> apply(items, unread)
         }.onFailure {
             _state.update { it.copy(loading = false) }
         }
     }
 
+    private suspend fun refreshMine() {
+        runCatching { api.mine().items.map { it.toModel() } to api.mineUnread() }
+            .onSuccess { (items, unread) -> apply(items, unread) }
+            .onFailure { _state.update { it.copy(loading = false) } }
+    }
+
+    private fun apply(items: List<StaffNotification>, unread: Long) {
+        val known = seenIds
+        if (known != null) items.filter { !it.read && it.id !in known }.forEach { _arrivals.tryEmit(it) }
+        seenIds = items.map { it.id }.toSet() + (known ?: emptySet())
+        _state.update { it.copy(items = items, unreadCount = unread.toInt(), loading = false) }
+    }
+
+    /** A platform admin's bell reads their own feed from every restaurant, so it marks through that feed too. */
+    private fun outside(): Boolean = sessionManager.currentUser.value?.let {
+        com.saporini.mobile_desktop.core.session.isPlatformAdmin(it) || it.restaurantId.isNullOrBlank() || it.defaultBranchId.isNullOrBlank()
+    } == true
+
     fun markRead(notification: StaffNotification) {
         if (!notification.canMarkRead) return
+        // Shown read at once; the server follows.
+        _state.update { state ->
+            state.copy(items = state.items.map { if (it.id == notification.id) it.copy(read = true) else it },
+                unreadCount = (state.unreadCount - 1).coerceAtLeast(0))
+        }
+        if (outside()) {
+            scope.launch { runCatching { api.markMineRead(notification.id) }; refreshMine() }
+            return
+        }
         val user = sessionManager.currentUser.value ?: return
         val restaurantId = user.restaurantId ?: return
         val branchId = user.defaultBranchId ?: return
@@ -112,6 +149,11 @@ class NotificationCenter(
     }
 
     fun markAllRead() {
+        _state.update { state -> state.copy(items = state.items.map { it.copy(read = true) }, unreadCount = 0) }
+        if (outside()) {
+            scope.launch { runCatching { api.markAllMineRead() }; refreshMine() }
+            return
+        }
         val user = sessionManager.currentUser.value ?: return
         val restaurantId = user.restaurantId ?: return
         val branchId = user.defaultBranchId ?: return
@@ -135,5 +177,12 @@ private fun NotificationDto.toModel() = StaffNotification(
     referenceId = referenceId,
     createdAt = createdAt,
     read = readAt != null,
-    markReadAllowed = markReadAllowed
+    markReadAllowed = markReadAllowed,
+    personName = personName?.takeIf(String::isNotBlank),
+    tableLabel = tableLabel?.takeIf(String::isNotBlank),
+    floor = audience == "FLOOR",
+    urgent = urgent,
+    restaurantId = restaurantId
 )
+
+internal fun NotificationDto.toStaffNotification() = toModel()

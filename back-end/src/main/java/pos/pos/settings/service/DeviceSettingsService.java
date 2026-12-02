@@ -667,6 +667,8 @@ public class DeviceSettingsService {
                 .connected(org.springframework.util.StringUtils.hasText(device.getAuthSecretHash()))
                 .connectedAt(device.getAuthSecretRotatedAt())
                 .connectedDeviceName(device.getConnectedDeviceName())
+                .showsFloorNotifications(device.isShowsFloorNotifications())
+                .floorSound(device.isFloorSound())
                 .connectedDeviceSystem(device.getConnectedDeviceSystem())
                 .lastSeenAt(device.getLastSeenAt())
                 .ipAddress(device.getIpAddress())

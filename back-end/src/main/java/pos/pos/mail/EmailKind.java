@@ -15,5 +15,7 @@ public enum EmailKind {
     RESTAURANT_APPLICATION,
     // To a former owner after the Super Admin gave their restaurant to someone else.
     OWNERSHIP_TRANSFERRED,
+    // To a support admin when a request is given to them (step 6, 2026-11-30).
+    TICKET_ASSIGNED,
     TEST
 }

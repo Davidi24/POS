@@ -40,6 +40,10 @@ public class OrderItemService {
     private final KdsOrderSyncService kdsOrderSyncService;
     private final InventorySaleConsumptionService inventorySaleConsumptionService;
 
+    // Someone changing another waiter's order (Settings → Orders; step 14, 2026-11-30).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private OrderEditGuard editGuard;
+
     @Transactional
     public OrderLineItemResponse addItem(
             Authentication authentication,
@@ -50,6 +54,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "added a dish");
+        }
 
         OrderLineItem lineItem = orderSupport.buildLineItem(order, request);
         order.addLineItem(lineItem);
@@ -78,6 +85,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed a dish");
+        }
 
         OrderLineItem lineItem = orderSupport.requireLineItem(order, lineItemId);
         orderSupport.assertLineItemNotSaleConsumed(lineItem);
@@ -105,6 +115,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed a quantity");
+        }
 
         OrderLineItem lineItem = orderSupport.requireLineItem(order, lineItemId);
         orderSupport.assertLineItemNotSaleConsumed(lineItem);
@@ -132,6 +145,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed a note");
+        }
 
         OrderLineItem lineItem = orderSupport.requireLineItem(order, lineItemId);
         lineItem.setNotes(request.getNotes());
@@ -222,6 +238,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "took off a dish");
+        }
         if (!orderSupport.loadOrderRules(order.getRestaurant()).isAllowItemVoid()) {
             throw new AuthException("Voiding order items is disabled for this restaurant", HttpStatus.BAD_REQUEST);
         }
@@ -256,6 +275,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "added an option");
+        }
 
         OrderLineItem lineItem = orderSupport.requireLineItem(order, lineItemId);
         orderSupport.assertLineItemNotSaleConsumed(lineItem);
@@ -286,6 +308,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed an option");
+        }
 
         OrderLineItem lineItem = orderSupport.requireLineItem(order, lineItemId);
         orderSupport.assertLineItemNotSaleConsumed(lineItem);
@@ -323,6 +348,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "took off an option");
+        }
 
         OrderLineItem lineItem = orderSupport.requireLineItem(order, lineItemId);
         orderSupport.assertLineItemNotSaleConsumed(lineItem);
@@ -345,6 +373,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "added a discount");
+        }
 
         OrderDiscount discount = orderSupport.buildDiscount(order, request, restaurantScopeService.currentUserId(authentication));
         order.addDiscount(discount);
@@ -370,6 +401,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "changed a discount");
+        }
 
         OrderDiscount discount = orderSupport.requireDiscount(order, discountId);
         orderSupport.applyDiscountRequest(order, discount, request, restaurantScopeService.currentUserId(authentication));
@@ -394,6 +428,9 @@ public class OrderItemService {
         restaurantScopeService.requireManageableRestaurant(authentication, restaurantId);
         Order order = orderSupport.requireOrder(restaurantId, orderId);
         orderDomainSupport.assertOrderEditable(order);
+        if (editGuard != null) {
+            editGuard.beforeChange(authentication, order, "took off a discount");
+        }
 
         orderSupport.assertCanManageDiscounts(order.getRestaurant());
         order.removeDiscount(orderSupport.requireDiscount(order, discountId));

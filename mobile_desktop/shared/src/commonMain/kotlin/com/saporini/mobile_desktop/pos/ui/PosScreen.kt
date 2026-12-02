@@ -66,23 +66,36 @@ object PosScreen : Screen {
         // Kitchen Status → "Go to order": the order Orders opens with.
         var focusOrderId by remember { mutableStateOf<String?>(null) }
         val notificationCenter = org.koin.compose.getKoin().getOrNull<com.saporini.mobile_desktop.notifications.NotificationCenter>()
-        // A clicked notification that points at a reservation opens it in Reservations.
+        // A clicked notification opens what it's about and marks it (step 6): a booking opened in Reservations, an order
+        // opened and flashing in Orders (an unpaid one in History), a table pulsing with its pill on Tables.
         val openRequest = notificationCenter?.openRequest?.collectAsState()?.value
         LaunchedEffect(openRequest) {
             val request = openRequest ?: return@LaunchedEffect
-            if (request.referenceType == "RESERVATION") {
-                selected = PosSection.RESERVATIONS
-                showPaymentScreen = false
-                focusReservationId = request.referenceId
+            when (request.referenceType?.uppercase()) {
+                "RESERVATION" -> {
+                    selected = PosSection.RESERVATIONS
+                    showPaymentScreen = false
+                    focusReservationId = request.referenceId
+                }
+                "ORDER" -> {
+                    showPaymentScreen = false
+                    if (request.eventCode == "ORDER_CLOSED_UNPAID") {
+                        historyOrderId = request.referenceId
+                        selected = PosSection.HISTORY
+                    } else {
+                        focusOrderId = request.referenceId
+                        selected = PosSection.ORDERS
+                    }
+                }
+                "TABLE" -> {
+                    showPaymentScreen = false
+                    // "T04" or "T04 + T05": the first table of a group.
+                    focusTableNumber = request.tableLabel?.split('+', ',', ' ')?.firstOrNull { it.isNotBlank() }?.trim()
+                    focusTableNote = request.title
+                    selected = PosSection.TABLES
+                }
             }
             notificationCenter.openHandled()
-        }
-        // New notifications that arrive while the app is open pop up briefly in the bottom-left corner.
-        var arrivals by remember { mutableStateOf<List<com.saporini.mobile_desktop.notifications.StaffNotification>>(emptyList()) }
-        LaunchedEffect(notificationCenter) {
-            notificationCenter?.arrivals?.collect { notification ->
-                arrivals = (arrivals.filterNot { it.id == notification.id } + notification).takeLast(3)
-            }
         }
         val sessionManager = koinInject<SessionManager>()
         val currentUser by sessionManager.currentUser.collectAsState()
@@ -272,13 +285,6 @@ object PosScreen : Screen {
                 }
             }
 
-            if (arrivals.isNotEmpty()) {
-                com.saporini.mobile_desktop.notifications.NotificationArrivalQueue(
-                    notifications = arrivals,
-                    onDismiss = { id -> arrivals = arrivals.filterNot { it.id == id } },
-                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 28.dp, bottom = if (isPhoneLayout) 96.dp else 28.dp)
-                )
-            }
 
         }
     }

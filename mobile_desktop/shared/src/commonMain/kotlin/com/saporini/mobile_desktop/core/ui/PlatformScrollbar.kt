@@ -10,6 +10,10 @@ import androidx.compose.ui.unit.Dp
 @Composable
 expect fun PlatformVerticalScrollbar(state: ScrollState, modifier: Modifier = Modifier)
 
+/** The same, drawn solid instead of see-through (the bell's list, user 2026-11-30). */
+@Composable
+expect fun PlatformSolidScrollbar(state: ScrollState, modifier: Modifier = Modifier)
+
 @Composable
 expect fun PlatformVerticalScrollbar(state: LazyListState, modifier: Modifier = Modifier)
 

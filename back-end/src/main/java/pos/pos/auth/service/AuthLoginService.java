@@ -96,6 +96,10 @@ public class AuthLoginService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private pos.pos.settings.repository.SettingsRepository settingsRepository;
 
+    // Security alerts to the roles chosen in Settings → Notifications (step 6, 2026-11-30).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private pos.pos.notification.service.SecurityAlerts securityAlerts;
+
     @Value("${app.security.login.max-wrong-per-device:50}")
     private int maxWrongPerDevice;
 
@@ -214,6 +218,9 @@ public class AuthLoginService {
             if (nowPaused != null) {
                 accountAudit.inRestaurant(device.restaurantId(), device.deviceId(), null, "TILL_PAUSED",
                         AccountAudit.deviceOf(device.name()) + " stopped PIN sign-in for " + pauseMinutes + " minutes after " + pinsBeforePause + " wrong PINs");
+                if (securityAlerts != null) {
+                    securityAlerts.tillPaused(device.restaurantId(), device.branchId(), device.deviceId(), AccountAudit.deviceOf(device.name()), pauseMinutes);
+                }
                 throw new LoginRefusedException(LoginRefusedException.Reason.PIN_PAUSED, "Too many wrong PINs on this till.", HttpStatus.TOO_MANY_REQUESTS, nowPaused);
             }
             throw new LoginRefusedException(LoginRefusedException.Reason.WRONG_PIN, "Wrong PIN.", HttpStatus.UNAUTHORIZED, null);
@@ -338,6 +345,9 @@ public class AuthLoginService {
         if (user.getLockedUntil() != null) {
             accountAudit.about(user, null, "ACCOUNT_LOCKED", AccountAudit.nameOf(user) + "'s account was locked for " + lockDurationMinutes
                     + " minutes after " + maxFailedAttempts + " wrong passwords");
+            if (securityAlerts != null) {
+                securityAlerts.accountLocked(user.getRestaurantId(), user.getDefaultBranchId(), user.getId(), AccountAudit.nameOf(user), lockDurationMinutes);
+            }
         }
     }
 

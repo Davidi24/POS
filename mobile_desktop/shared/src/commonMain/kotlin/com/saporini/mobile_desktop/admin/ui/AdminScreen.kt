@@ -37,6 +37,13 @@ object AdminScreen : Screen {
         val here = com.saporini.mobile_desktop.core.session.BranchScope.branch(currentUser?.defaultBranchId)
         var selected by remember { mutableStateOf(allowed.firstOrNull() ?: AdminSection.SHIFTS) }
         androidx.compose.runtime.LaunchedEffect(allowed, selected) { if (selected !in allowed && allowed.isNotEmpty()) selected = allowed.first() }
+        // A clicked notification about a device or an account opens Devices or the Audit log (step 6).
+        val jumpSection = com.saporini.mobile_desktop.notifications.NotificationJump.adminSection
+        LaunchedEffect(jumpSection, allowed) {
+            val wanted = jumpSection?.let { name -> AdminSection.entries.firstOrNull { it.name == name } } ?: return@LaunchedEffect
+            if (wanted in allowed) selected = wanted
+            com.saporini.mobile_desktop.notifications.NotificationJump.adminSection = null
+        }
         val navigator = LocalNavigator.current
         val backToWorkspaces: (() -> Unit)? =
             if ((currentUser?.let { accessibleWorkspaces(it) }?.size ?: 0) > 1) {

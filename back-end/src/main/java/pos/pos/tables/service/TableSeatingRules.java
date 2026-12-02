@@ -200,7 +200,8 @@ public class TableSeatingRules {
                     event.tableId(),
                     event.actorId(),
                     "Unusual seating at " + event.tables(),
-                    body
+                    body,
+                    pos.pos.notification.service.NotificationExtras.of(null, event.tables())
             );
         }
     }

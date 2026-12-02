@@ -130,6 +130,14 @@ data class RestaurantHomeScreen(val restaurantId: String) : Screen {
         var comingSoon by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
         val everywhere = Workspace.entries.filter { it.globalLevel != null && user?.let { u -> it in accessibleWorkspaces(u) } == true }
 
+        // Loading until it's clear there are branches to choose from, so one branch goes straight on to the workspaces
+        // without this page showing first (user, 2026-11-30: "no other pages and confusion, it looks bad").
+        val choosing = state.canRead && state.loaded && state.allBranches > 1 && state.restaurantId == restaurantId
+        if (!choosing && state.error == null) {
+            com.saporini.mobile_desktop.StartupLoading()
+            return
+        }
+
         BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFFFCFCFB))) {
             val narrow = maxWidth < 760.dp
             val columns = when {

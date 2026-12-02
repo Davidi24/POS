@@ -87,6 +87,9 @@ internal val SaveGroups: List<SaveGroup> = listOf(
     patchGroup("/tables", "seatingExtraGuests", "seatingMostExtraGuests", "seatingAlertRoles", "nextBookingWarningMinutes", "joinBookingWarningMinutes", "bookingComingMinutes",
         "specialCasePaidMinutes", "specialCaseSeatedMinutes", "specialCaseOrderMinutes", "specialCaseWarningMinutes", "specialCaseAutoMove",
         "specialCaseBookingNoAction", "specialCaseMoreTime", "specialCaseAlertRoles"),
+    // Who is told about the security alerts, and whether waiters change each other's orders (step 6, 2026-11-30).
+    patchGroup("/notifications", "accountLockedAlertRoles", "tillPausedAlertRoles", "outsideNetworkAlertRoles"),
+    patchGroup("/order-editing", "waitersChangeOthersOrders"),
     patchGroup("/payments", "tipsEnabled", "tipSuggestionsText", "maxTipPercent", "autoClosePaidOrders", "refundWindowDays", "unpaidAlertRoles"),
     patchGroup(
         "/fraud-checks", "fraudDiscountPercent", "fraudRefundAmount", "fraudVoidsPerDay", "fraudTipPercent",
@@ -239,9 +242,9 @@ internal fun SettingsCategory.sections(): List<SettingsSection> = when (this) {
                 NumberField(G, "sameDayConfirmMinutes", "Same-day bookings: confirm at least", "min before", 0, 1440, 15),
                 NumberField(G, "attendanceCallMinutes", "Still no reply: ask staff to call", "min before", 0, 1440, 15, "Bookings are never cancelled for not replying"),
                 NumberField(G, "unconfirmedHoldMinutes", "Hold the table for guests who never confirmed", "min", 0, 240, 5, "After the booking time. 0 means the usual hold"),
-                TimeField(G, "confirmReminderTime", "Remind the day before at", "About bookings not confirmed yet"),
-                RolesField(G, "bookingAlertRoles", "Who is told about bookings", "The day before, and when a booking needs a look")
-            )
+                TimeField(G, "confirmReminderTime", "Remind the day before at", "About bookings not confirmed yet")
+            ),
+            note = "Who is told about bookings is in Settings → Notifications."
         ),
         SettingsSection(
             "No-shows", listOf(
@@ -274,6 +277,15 @@ internal fun SettingsCategory.sections(): List<SettingsSection> = when (this) {
         SettingsSection(
             "Kitchen", listOf(
                 ToggleField(OR, "autoFireToKitchen", "Send items to the kitchen automatically", "Otherwise staff send them")
+            )
+        ),
+        // Step 14's decision (2026-11-30): managers and up always may; a waiter who clocked out leaves their orders open.
+        SettingsSection(
+            "Someone else's order", listOf(
+                ChoiceField(G, "waitersChangeOthersOrders", "Waiters change each other's orders", listOf(
+                    "TELL" to "Yes, and the waiter is told",
+                    "OWN" to "No, only their own"
+                ), "Managers and up always can. Once a waiter has clocked out, others can change their orders")
             )
         ),
         SettingsSection(
@@ -332,16 +344,13 @@ internal fun SettingsCategory.sections(): List<SettingsSection> = when (this) {
                 NumberField(G, "specialCaseOrderMinutes", "Close an unpaid order after", "minutes", 0, 1440, 15, "Closed as unpaid, No action taken, table set free. 0 means never"),
                 NumberField(G, "specialCaseWarningMinutes", "Warn before that", "minutes", 0, 240, 5, "The table's note says when, with a Still here button"),
                 ToggleField(G, "specialCaseBookingNoAction", "Close bookings nobody seated", "As No action taken, never a no-show, when the table was taken or the guests came"),
-                RolesField(G, "specialCaseAlertRoles", "Who is told when the system acts", "They get a notification right away"),
-                RolesField(G, "unpaidAlertRoles", "Who is told about unpaid orders", "When someone closes an order as unpaid, they get a notification right away"),
                 // 2 and 4 by default: a table with 4 seats takes 6 as normal and 8 at most (user, 2026-10-31).
                 NumberField(G, "seatingExtraGuests", "Extra guests that are normal", "guests", 0, 20, 1, "With 2, up to 6 is normal at a table with 4 seats"),
                 NumberField(G, "seatingMostExtraGuests", "Most extra guests", "guests", 0, 50, 1, "With 4, a table with 4 seats can't take more than 8"),
-                RolesField(G, "seatingAlertRoles", "Who is told about unusual numbers", "Above the normal number, they get a notification right away"),
                 NumberField(G, "holdMinutes", "Hold the table for a late booking", "min", 5, 240, 5, "After the booking time. Then it becomes a no-show"),
                 NumberField(G, "holdWarningMinutes", "Show the yellow ring after", "min", 0, 240, 5, "After the booking time")
             ),
-            note = "Merged tables always need more guests than their biggest table holds."
+            note = "Merged tables always need more guests than their biggest table holds. Who is told about all this is in Settings → Notifications."
         )
     )
     SettingsCategory.PAYMENTS -> listOf(
@@ -435,7 +444,36 @@ internal fun SettingsCategory.sections(): List<SettingsSection> = when (this) {
             note = "Each check can be switched off in Fraud Detection → Rules."
         )
     )
-    SettingsCategory.DEVICES, SettingsCategory.NOTIFICATIONS, SettingsCategory.ONLINE_BOOKING -> emptyList()
+    // Who is told about what (decided 2026-11-30): the security alerts, then the lists that were on each page before.
+    // Everyone's own phone choices are in their Profile → Notifications; the bell in the app always keeps everything.
+    SettingsCategory.NOTIFICATIONS -> listOf(
+        SettingsSection(
+            "Security", listOf(
+                RolesField(G, "accountLockedAlertRoles", "An account is locked", "After too many wrong passwords"),
+                RolesField(G, "tillPausedAlertRoles", "A till stops PIN sign-in", "After too many wrong PINs on it"),
+                RolesField(G, "outsideNetworkAlertRoles", "A device is outside the restaurant's network", "A till or tablet turned away")
+            ),
+            note = "Security alerts are urgent and reach the people chosen here even if they muted other notifications."
+        ),
+        SettingsSection(
+            "Tables", listOf(
+                RolesField(G, "seatingAlertRoles", "Unusual numbers at a table", "Above the normal number of guests"),
+                RolesField(G, "specialCaseAlertRoles", "The system acts on a table", "A table freed, a booking moved, an order closed")
+            )
+        ),
+        SettingsSection(
+            "Orders and payments", listOf(
+                RolesField(G, "unpaidAlertRoles", "An order is closed as unpaid", "Right away, not the person who closed it")
+            ),
+            note = "Food ready goes to every till on the floor and to the waiter whose table it is. Someone changing an order tells its waiter."
+        ),
+        SettingsSection(
+            "Bookings", listOf(
+                RolesField(G, "bookingAlertRoles", "Bookings", "The day before, and when a booking needs a look")
+            )
+        )
+    )
+    SettingsCategory.DEVICES, SettingsCategory.ONLINE_BOOKING -> emptyList()
 }
 
 // What must be fixed before a page can be saved, or null when it's fine.

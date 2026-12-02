@@ -76,6 +76,10 @@ public class DeviceNetworkService {
     private final SettingsAuditService settingsAudit;
     private final AccountAudit accountAudit;
 
+    // Security alerts to the roles chosen in Settings → Notifications (step 6, 2026-11-30).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private pos.pos.notification.service.SecurityAlerts securityAlerts;
+
     // ---- Settings → Devices & printing ----
 
     @Transactional(readOnly = true)
@@ -217,6 +221,9 @@ public class DeviceNetworkService {
         accountAudit.inRestaurant(device.getRestaurant().getId(), device.getId(), codeMadeBy, "OUTSIDE_NETWORK",
                 AccountAudit.deviceOf(device.getName()) + " couldn't be connected: it was outside the restaurant's network ("
                         + (network == null ? "unknown" : network) + ")");
+        if (securityAlerts != null) {
+            securityAlerts.outsideNetwork(device.getRestaurant().getId(), branchId, device.getId(), AccountAudit.deviceOf(device.getName()), "Connecting", network);
+        }
         throw new OutsideNetworkException("Connect this device from the restaurant's Wi-Fi.");
     }
 
@@ -240,6 +247,9 @@ public class DeviceNetworkService {
         accountAudit.inRestaurant(device.restaurantId(), device.deviceId(), null, "OUTSIDE_NETWORK",
                 "A PIN sign-in on " + AccountAudit.deviceOf(device.name()) + " was refused: it was outside the restaurant's network ("
                         + (network == null ? "unknown" : network) + ")");
+        if (securityAlerts != null) {
+            securityAlerts.outsideNetwork(device.restaurantId(), device.branchId(), device.deviceId(), AccountAudit.deviceOf(device.name()), "A PIN sign-in", network);
+        }
         throw new LoginRefusedException(LoginRefusedException.Reason.OUTSIDE_NETWORK,
                 "This till works only on the restaurant's Wi-Fi.", HttpStatus.FORBIDDEN, null);
     }

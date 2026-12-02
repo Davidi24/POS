@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pos.pos.auth.dto.AuthenticationResponse;
@@ -48,6 +49,9 @@ import static org.mockito.BDDMockito.given;
 
 @DataJpaTest
 @ActiveProfiles("test")
+// Strict rotation: without the refresh grace (V150), only one of two refreshes with the same token may win.
+// With the grace on, the second one is the replaced token's one recovery (DeviceAuthIntegrationTest covers that).
+@TestPropertySource(properties = "app.security.session.refresh-grace-minutes=0")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({AuthRefreshService.class, JwtService.class, RefreshTokenSecurityService.class, CurrentUserMapper.class})
