@@ -1306,14 +1306,18 @@ fun TablesScreen(
                     onDismiss = { selectedTables = emptyList() },
                     onSeatGuests = { guestCount, expected ->
                         val label = selectedTables.firstOrNull()?.label
-                        (primaryTableId ?: selectedTables.firstOrNull()?.id)?.let { tableId ->
-                            screenModel.seatGuests(
-                                tableId, guestCount, expected,
-                                onSuccess = {
-                                    actionToastMessage = "${label ?: "Table"} seated"
-                                    selectedTables = emptyList()
-                                }
-                            )
+                        val target = primaryTableId ?: selectedTables.firstOrNull()?.id
+                        // MOCK (step 7): seating is work, so it asks to clock in first (decisions 1 and 2).
+                        com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("seat the table") {
+                            target?.let { tableId ->
+                                screenModel.seatGuests(
+                                    tableId, guestCount, expected,
+                                    onSuccess = {
+                                        actionToastMessage = "${label ?: "Table"} seated"
+                                        selectedTables = emptyList()
+                                    }
+                                )
+                            }
                         }
                     },
                     onUpdateGuestCount = { guestCount, expected ->

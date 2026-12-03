@@ -333,6 +333,12 @@ internal fun TicketsSection(
     }
     fun drop(d: Dragging) {
         val target = motion.lanes.entries.firstOrNull { it.value.contains(d.pointer) }?.key
+        // MOCK (step 7): not clocked in, the ticket goes back and the clock-in window asks; then it can be dragged again.
+        if (waiter == null && target != null && target != d.from && com.saporini.mobile_desktop.pos.shifts.ClockInGate.wouldAsk()) {
+            motion.cards[d.ticket.id]?.let { home -> motion.fly(scope, d.ticket, d.from, Rect(d.pointer - d.grab, d.size), home.topLeft, leaving = false, null) }
+            com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("move the ticket") {}
+            return
+        }
         val steps = target?.let { dropSteps(d.ticket, d.from, it) }
         val ghost = Rect(d.pointer - d.grab, d.size)
         if (target != null && steps != null) {
@@ -348,10 +354,12 @@ internal fun TicketsSection(
         }
     }
     val hooks = if (waiter != null) CardHooks(photos, { _, _, _ -> }, {}, {}, onGoToOrder = { waiter.onGoToOrder(it.orderId) })
-        else CardHooks(photos, onAction = { t, a, i -> step(t, a, i) }, onOpen = { model.selectTicket(it.id) },
+        // MOCK (step 7): moving a ticket is work, so it asks to clock in first (decisions 1 and 2).
+        else CardHooks(photos, onAction = { t, a, i -> com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("move the ticket") { step(t, a, i) } },
+            onOpen = { model.selectTicket(it.id) },
             // The ticket again on its station's printer (2026-11-27).
             onPrint = { ticket -> com.saporini.mobile_desktop.core.printing.PrintHooks.reprint(ticket) },
-            onStartDishes = { t, ids -> startDishes(t, ids) })
+            onStartDishes = { t, ids -> com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("start the dishes") { startDishes(t, ids) } })
     val idle = remember(photos) { CardHooks(photos, { _, _, _ -> }, {}, {}) }
 
     Box(Modifier.fillMaxSize().onGloballyPositioned { motion.origin = it.positionInRoot() }) {

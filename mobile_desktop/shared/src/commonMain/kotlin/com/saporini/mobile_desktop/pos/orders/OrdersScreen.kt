@@ -325,7 +325,7 @@ fun OrdersContent(
                             title = if(state.searchQuery.isNotBlank() || mineOnly || kitchen != null || orderStatus != null) "No matching orders" else if(state.filter.mode == OrderListMode.OPEN) "No active orders" else if(state.filter.unpaidOnly) "No unpaid orders" else "No order history",
                             showCreate = showEmptyCreate,
                             modifier = Modifier.weight(if(compact) 1f else 1.65f).fillMaxHeight(),
-                            onCreate = { creating = true }
+                            onCreate = { com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("start the order") { creating = true } }
                         )
                     } else if (visible.isEmpty()) {
                         // First load: the list's cards as pulsing grey shapes.
@@ -380,7 +380,7 @@ fun OrdersContent(
                 (maxHeight - 84.dp).coerceAtLeast(0.dp).toPx()
             }
             NewOrderEdgeButton(
-                onClick = { creating = true },
+                onClick = { com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("start the order") { creating = true } },
                 enabled = !state.isSaving && !state.needsReconciliation,
                 modifier = Modifier.align(Alignment.TopStart)
                     .offset { IntOffset(0, (orderButtonPosition * maxButtonOffset).roundToInt()) }
@@ -1442,7 +1442,7 @@ private fun OrderAddItemDetails(item: OrderCatalogItem?, onClose: () -> Unit, ca
             }
         }
         Box(Modifier.fillMaxWidth()) {
-            Button(onClick = onAdd, enabled = enabled && choices != null, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = OrderGreen,
+            Button(onClick = { com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("add the dish") { onAdd() } }, enabled = enabled && choices != null, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = OrderGreen,
                 disabledContainerColor = if (isAdding) OrderGreen else OrderGreen.copy(alpha = .45f)), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp)) {
                 if (isAdding) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                 else {
