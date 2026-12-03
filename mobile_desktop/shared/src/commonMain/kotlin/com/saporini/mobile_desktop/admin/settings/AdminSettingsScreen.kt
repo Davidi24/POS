@@ -106,6 +106,11 @@ private const val UPDATE_PERMISSION = "SETTINGS_UPDATE"
 @Composable
 internal fun AdminSettings(modifier: Modifier = Modifier, startCategory: SettingsCategory? = null) {
     var open by remember { mutableStateOf(startCategory) }
+    // MOCK (step 7): Preview cases opens Settings → Shifts straight away.
+    val jumpToShifts = com.saporini.mobile_desktop.pos.shifts.ShiftMock.openSettingsShifts
+    LaunchedEffect(jumpToShifts) {
+        if (jumpToShifts) { open = SettingsCategory.SHIFTS; com.saporini.mobile_desktop.pos.shifts.ShiftMock.openSettingsShifts = false }
+    }
     Box(modifier.background(PageBg)) {
         val category = open
         if (category == null) SettingsGrid(onOpen = { open = it }, modifier = Modifier.fillMaxSize())
@@ -360,6 +365,8 @@ private fun SettingsPageRealMoney(category: SettingsCategory, onBack: () -> Unit
                             if (savedNote) InfoBanner("Saved.")
                             // Occasions and event nights have their own lists and save on their own.
                             if (category == SettingsCategory.RESERVATIONS) OccasionsAndEventsSettings(scope.restaurantId, canEdit)
+                            // MOCK (step 7): the parts the twelve shift decisions added; they save on their own.
+                            if (category == SettingsCategory.SHIFTS) com.saporini.mobile_desktop.admin.settings.ShiftRulesSettings(user?.roles.orEmpty(), canEdit, phone)
                         }
                     }
                 }

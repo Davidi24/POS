@@ -312,6 +312,9 @@ internal fun UsersContent(
                 Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     RemoveLine(Icons.AutoMirrored.Outlined.Logout, "Signed out of every device at once.", ends = true)
                     RemoveLine(Icons.Outlined.EventBusy, "Their planned shifts that haven't started are removed.", ends = true)
+                    // Step 7, decision 11 (agreed 2026-12-02).
+                    RemoveLine(Icons.Outlined.NotificationsActive, "The managers are told which shifts are now empty.", ends = true)
+                    RemoveLine(Icons.Outlined.Schedule, "Clocked in now? The shift ends now and the hours worked count.", ends = false)
                     RemoveLine(Icons.Outlined.History, "Their orders, worked shifts and pay stay, marked as removed.", ends = false)
                     RemoveLine(Icons.AutoMirrored.Outlined.ReceiptLong, "Orders they have open stay open for the team.", ends = false)
                 }
