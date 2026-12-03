@@ -461,13 +461,25 @@ private fun ShiftSection(title: String, detail: String, count: Int, add: (@Compo
 private fun AddToShiftButton(shift: String, times: String, people: List<ShiftStaff>, onShift: Set<String>, busyAt: Map<String, String>,
                              elsewhere: Map<String, String> = emptyMap(), onPick: (ShiftStaff) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
     Box {
-        AddButton("Add someone to $shift") { open = true; query = "" }
-        DropdownMenu(open, { open = false }, offset = DpOffset(0.dp, 6.dp), shape = RoundedCornerShape(12.dp), containerColor = Color.White, shadowElevation = 8.dp,
+        AddButton("Add someone to $shift") { open = true }
+        AddPersonMenu(open, { open = false }, "Add to $shift · $times", people, onShift, busyAt, elsewhere, onPick)
+    }
+}
+
+/**
+ * Who can be put on a shift, to pick one: people already on it left out, those working elsewhere then greyed, those working
+ * another time that day last with when. Shared by the day window's + and the week's.
+ */
+@Composable
+internal fun AddPersonMenu(open: Boolean, onDismiss: () -> Unit, title: String, people: List<ShiftStaff>, onShift: Set<String>, busyAt: Map<String, String>,
+                           elsewhere: Map<String, String> = emptyMap(), onPick: (ShiftStaff) -> Unit) {
+    var query by remember(open) { mutableStateOf("") }
+    run {
+        DropdownMenu(open, onDismiss, offset = DpOffset(0.dp, 6.dp), shape = RoundedCornerShape(12.dp), containerColor = Color.White, shadowElevation = 8.dp,
             modifier = Modifier.width(290.dp)) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Add to $shift · $times", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
+                Text(title, fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
                 if (people.size > 6) SearchField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = "Find someone", height = 38.dp)
             }
@@ -481,7 +493,7 @@ private fun AddToShiftButton(shift: String, times: String, people: List<ShiftSta
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 6.dp).alpha(if (away != null) 0.55f else 1f).clip(RoundedCornerShape(8.dp)).clickable {
                         if (away != null) ShiftMock.say("${person.name.substringBefore(' ')} works at $away. Nobody works in two places at once.", warning = true)
-                        else { open = false; onPick(person) }
+                        else { onDismiss(); onPick(person) }
                     }.padding(horizontal = 8.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
                 ) {

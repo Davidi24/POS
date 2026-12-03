@@ -1,3 +1,27 @@
+## 2026-12-02 — Step 7 Shifts: Week | Month in Admin Hub → Shifts (Claude; `shifts-production`, nothing committed)
+- User: "make calendar that I can see for a week and for a month like it is now". Month is unchanged and stays the default.
+- `ShiftAdminCalendar.kt`: `ShiftSchedule` keeps `weekView` (rememberSaveable) and loads the week through
+  `model.date(date, monthView = false)` (admin `weekSpan` 6 = Mon–Sun). ‹ › move 7 days, the date button reads
+  "30 Nov – 6 Dec". `CalendarBar(weekView, onView)` shows a Week | Month `OverviewTabs` before the date (phones: second
+  row beside it).
+- Redone twice the same day. The rota (people down the side) was turned down too (user: "like inside the day: who works in
+  the morning, who in the afternoon; the hours on the left; the people who work are there and you can add another person;
+  manage it by week or by month"). Now `pos/shifts/ShiftWeekView.kt` `WeekSchedule` is a time grid: hours down the left
+  (58 dp, "W49" on top; from the week's first shift to its last, past midnight too, at least 8 h, 64 dp an hour), the
+  seven days across (each at least 150 dp, sliding sideways with the hours fixed when they don't fit, opening on today).
+  Day heads as before (click = day window). In each day, a card per shift at its times (`slotsOf`: shifts with the same
+  hours together, named after the usual shift with those times, else Morning/Afternoon/Evening), side by side when they
+  overlap (calendar lanes): tinted in its part-of-day colour with a bar, name + icon, hours, a count, a line per person
+  (face, name (first name when narrow, face only when tiny), green dot + pulse on now, a mark for break / late / no
+  clock-in / missed / first fact), "+N more" (day window) when the card is short, and "+ Add" =
+  `AddPersonMenu` (taken out of the day window's `AddToShiftButton`, shared) → `addAt(person, day, start, end)`. Usual
+  shifts running that day with nobody on them show dashed with "Nobody yet" (only with no filter or search on). Today:
+  tint, green edges, a red line at the moment now. Past days faded; empty space in a day opens the day window.
+- Not done: the same Week view for POS → My shift → Team (TeamMonth), only if the user asks.
+- Committed 2026-12-03 at the user's ask, five commits on `shifts-production` (not pushed): docs (plan, decisions), every
+  case with made-up data, the clock-in window before working, Settings → Shifts rules + removing a person, Week | Month.
+  Left out on purpose: `.vscode/`, `res-closed.png` and VS Code's copy `desktopApp/bin/main/…/main.kt`.
+
 ## 2026-12-02 — Step 7 Shifts: every case as screens with made-up data (Claude; `shifts-production`, nothing committed)
 - User: "build a screen first, no connection with back-end, mock data … build all the cases we discussed; then I'll inspect
   each case". No tests, no Codex review (screens phase). 07-shifts.md Status → Screens, with a note under 1. Screens.

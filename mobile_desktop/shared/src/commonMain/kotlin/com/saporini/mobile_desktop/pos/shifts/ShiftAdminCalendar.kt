@@ -124,7 +124,9 @@ private data class PlanRequest(val date: LocalDate, val template: String? = null
 internal fun ShiftSchedule(
     state: ShiftState, model: ShiftScreenModel, size: ScreenSize, modifier: Modifier = Modifier, side: Dp = 22.dp, openDay: LocalDate? = null
 ) {
-    LaunchedEffect(Unit) { if (!state.monthView) model.date(state.date, true) }
+    // Week or month (user, 2026-12-02: "a calendar I can see for a week and for a month"); the month as before by default.
+    var weekView by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(weekView) { if (state.monthView == weekView) model.date(state.date, !weekView) }
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf<String?>(null) }
     var show by remember { mutableStateOf(ShiftShow.ALL) }
@@ -149,7 +151,8 @@ internal fun ShiftSchedule(
     val monthDays = (0..41).map { monthFirst.weekStart().plus(DatePeriod(days = it)) }.let { days ->
         days.take((days.indexOfLast { it.month == anchor.month } / 7 + 1) * 7)
     }
-    val periodDays = monthDays.filter { it.month == anchor.month }
+    val weekDays = (0..6).map { state.weekStart.plus(DatePeriod(days = it)) }
+    val periodDays = if (weekView) weekDays else monthDays.filter { it.month == anchor.month }
     var selectedDay by remember { mutableStateOf(today) }
     LaunchedEffect(periodDays.first(), periodDays.last()) {
         if (selectedDay !in periodDays) selectedDay = if (today in periodDays) today else periodDays.first()
@@ -178,7 +181,7 @@ internal fun ShiftSchedule(
     val roster = board?.staff.orEmpty().map { it.id }.toSet() + mockStaff.filterNot { it.name.contains("(removed)") }.map { it.id }
     val addable = knownStaff.filter { it.id in roster }
 
-    fun go(date: LocalDate) = model.date(date, true)
+    fun go(date: LocalDate) = model.date(date, !weekView)
     fun openPlan(date: LocalDate = if (today in periodDays) today else periodDays.first(), template: String? = null) {
         model.clearError(); selectedItem = null; plan = PlanRequest(date, template)
     }
@@ -216,16 +219,22 @@ internal fun ShiftSchedule(
         Surface(m, shape = RoundedCornerShape(12.dp), color = Color.White, border = BorderStroke(1.dp, Kit.Border)) {
             Column {
                 CalendarBar(
-                    size, label = monthLabel(anchor),
+                    size, label = if (weekView) "${weekDays.first().shortDay()} – ${weekDays.last().shortDay()}" else monthLabel(anchor),
                     anchor = anchor, showToday = today !in periodDays,
-                    onPrevious = { go(anchor.minus(DatePeriod(months = 1))) }, onNext = { go(anchor.plus(DatePeriod(months = 1))) },
+                    onPrevious = { go(if (weekView) anchor.minus(DatePeriod(days = 7)) else anchor.minus(DatePeriod(months = 1))) },
+                    onNext = { go(if (weekView) anchor.plus(DatePeriod(days = 7)) else anchor.plus(DatePeriod(months = 1))) },
+                    weekView = weekView, onView = { weekView = it },
                     onToday = { go(today); selectedDay = today }, onPick = { go(it); selectedDay = it },
                     query = query, onQuery = { query = it }, loading = state.loading, onRefresh = { model.clearError(); model.refresh() },
                     filters = filterCount, canPlanTimes = state.canManage, onTimes = { editTimes = true }, options = options,
                     onPlan = null
                 )
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
-                MonthGrid(phone, anchor, monthDays, shown, zone, today, now, canAdd, glide, onDay = { dayOpen = it }) { openPlan(it) }
+                if (weekView) WeekSchedule(
+                    weekDays, shown, all, addable, planning = show == ShiftShow.ALL && query.isBlank() && group == null,
+                    zone, today, now, canAdd, phone, onDay = { dayOpen = it }, onOpen = { selectedItem = it }
+                ) { person, day, start, end -> addAt(person, day, start, end) }
+                else MonthGrid(phone, anchor, monthDays, shown, zone, today, now, canAdd, glide, onDay = { dayOpen = it }) { openPlan(it) }
             }
         }
     }
@@ -345,16 +354,21 @@ private fun CalendarBar(
     query: String, onQuery: (String) -> Unit, loading: Boolean, onRefresh: () -> Unit, filters: Int, canPlanTimes: Boolean, onTimes: () -> Unit,
     options: @Composable ColumnScope.(close: () -> Unit) -> Unit, onPlan: (() -> Unit)? = null,
     // POS → My shift → Team: only these months can be shown; the date button lists them instead of a date picker.
-    months: List<LocalDate>? = null
+    months: List<LocalDate>? = null,
+    // Admin Hub → Shifts: Week | Month.
+    weekView: Boolean = false, onView: ((Boolean) -> Unit)? = null
 ) {
+    val viewSwitch: @Composable (Modifier) -> Unit = { m ->
+        if (onView != null) OverviewTabs(listOf("Week", "Month"), if (weekView) "Week" else "Month", { onView(it == "Week") }, m, height = PhoneControlHeight)
+    }
     val first = months == null || LocalDate(anchor.year, anchor.month, 1) > months.first()
     val last = months == null || LocalDate(anchor.year, anchor.month, 1) < months.last()
     val month: @Composable (Modifier) -> Unit = { m ->
         Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             // No Today button: the date picker has Today (user, 2026-10-31).
-            BarSquare(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Previous month", onPrevious, enabled = first)
+            BarSquare(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, if (weekView) "Previous week" else "Previous month", onPrevious, enabled = first)
             DateButton(label, anchor, when { size.isPhone -> Modifier.weight(1f); size.isDesktop -> Modifier.width(186.dp); else -> Modifier.width(178.dp) }, onPick, months)
-            BarSquare(Icons.AutoMirrored.Outlined.KeyboardArrowRight, "Next month", onNext, enabled = last)
+            BarSquare(Icons.AutoMirrored.Outlined.KeyboardArrowRight, if (weekView) "Next week" else "Next month", onNext, enabled = last)
         }
     }
     val search: @Composable (Modifier) -> Unit = { m -> SearchField(query, onQuery, m, placeholder = "Search staff", height = PhoneControlHeight) }
@@ -366,11 +380,14 @@ private fun CalendarBar(
                 search(Modifier.weight(1f)); filterButton()
                 onPlan?.let { PlanButton(it) }
             }
-            month(Modifier.fillMaxWidth())
+            if (onView != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                viewSwitch(Modifier.width(132.dp)); month(Modifier.weight(1f))
+            } else month(Modifier.fillMaxWidth())
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // The search takes the room on the left (up to 320 dp); everything else stays against the right edge.
             Box(Modifier.weight(1f)) { search(Modifier.widthIn(max = 320.dp).fillMaxWidth()) }
             Spacer(Modifier.width(8.dp))
+            viewSwitch(Modifier.width(150.dp))
             month(Modifier)
             Spacer(Modifier.width(4.dp))
             filterButton()

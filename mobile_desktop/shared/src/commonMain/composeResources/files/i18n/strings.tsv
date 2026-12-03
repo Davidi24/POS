@@ -6199,6 +6199,9 @@ Your break has started.	La tua pausa è iniziata.	Tu descanso empezó.	Pushimi y
 Shift saved.	Turno salvato.	Turno guardado.	Turni u ruajt.
 Attendance corrected. The change has been recorded.	Presenza corretta. La modifica è stata registrata.	Asistencia corregida. El cambio quedó registrado.	Pjesëmarrja u korrigjua. Ndryshimi u regjistrua.
 Couldn't connect to shifts. Check your connection and try again.	Impossibile collegarsi ai turni. Controlla la connessione e riprova.	No se pudo conectar con los turnos. Revisa tu conexión e inténtalo de nuevo.	Lidhja me turnet dështoi. Kontrollo lidhjen dhe provo përsëri.
+Nobody	Nessuno	Nadie	Askush
+{} working	{} al lavoro	{} trabajando	{} në punë
+Add someone	Aggiungi qualcuno	Agregar a alguien	Shto dikë
 Sunday 18:00 – 23:00	Domenica 18:00 – 23:00	Domingo 18:00 – 23:00	E diel 18:00 – 23:00
 Friday 12:00 – 18:00	Venerdì 12:00 – 18:00	Viernes 12:00 – 18:00	E premte 12:00 – 18:00
 Monday 18:00 – 23:00	Lunedì 18:00 – 23:00	Lunes 18:00 – 23:00	E hënë 18:00 – 23:00
@@ -7950,6 +7953,11 @@ Each covers the days chosen at the top.	Ognuno copre i giorni scelti in alto.	Ca
 · Closed	· Chiuso	· Cerrado	· E mbyllur
 · No sales	· Nessuna vendita	· Sin ventas	· Pa shitje
 In	In	En	Në
+Nobody this week	Nessuno questa settimana	Nadie esta semana	Askush këtë javë
+Worked · {}	Lavorato · {}	Trabajado · {}	Punuar · {}
+Not on this week	Non in turno questa settimana	Sin turno esta semana	Pa turn këtë javë
+No shifts this week	Nessun turno questa settimana	Ningún turno esta semana	Asnjë turn këtë javë
+Plan shifts puts people on these days.	Pianifica turni mette le persone in questi giorni.	Planear turnos pone a las personas en estos días.	Planifiko turnet vendos njerëzit në këto ditë.
 Only tills, tablets and screens show floor notifications.	Solo casse, tablet e schermi mostrano le notifiche di sala.	Solo las cajas, tabletas y pantallas muestran las notificaciones del salón.	Vetëm arkat, tabletët dhe ekranet shfaqin njoftimet e sallës.
 Next you'll check it works and confirm it.	Poi verificherai che funziona e lo confermerai.	Después comprobarás que funciona y lo confirmarás.	Më pas do të kontrollosh që punon dhe do ta konfirmosh.
 Enter a short code	Inserisci un codice breve	Escribe un código corto	Shkruaj një kod të shkurtër
