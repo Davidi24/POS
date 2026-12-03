@@ -153,6 +153,14 @@ the end"). Each one has what it is, the suggestion, and the step it belongs to. 
    Many kitchen printers print in two colours or allow very large letters.
    Suggestion: a kitchen ticket look (letter size, notes in red) per station, set in Where things print.
 
+## Step 7 — Shifts
+
+1. **Who decides whether a break is paid (only when the owner turns breaks on).**
+   Built for now as B: the owner makes kinds of break ("Break, unpaid" to start; e.g. "Meal break, 30 min, unpaid" and
+   "Short break, 10 min, paid"), the person taps Break and picks the kind; never the person choosing paid or unpaid.
+   Other choices: A) one choice for the whole restaurant (all paid or all unpaid); C) the manager decides each break.
+   User, 2026-12-02: "go with your suggestion, but mark it as needs a review, I'm not sure what I'll choose here."
+
 ## Step 19 — Statistics
 
 1. ~~**See the sales in a currency you know**~~ Built in step 2 (user, 2026-11-19: "do it now"), for the whole app, chosen beside

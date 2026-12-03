@@ -1,3 +1,26 @@
+## 2026-12-02 — Step 7 Shifts: all 12 decisions taken (Claude with the user; `shifts-production`, nothing built)
+- Each decision's final rules are in `doc/production-ready/07-shifts.md` → Decisions to take (all ticked). In short:
+  clock in on the spot at the first work action ("Clock in as <name>", one button, reminders only for a real reason);
+  clock in on restaurant devices + own phone only on the restaurant's Wi-Fi; forgotten clock-outs (six rules, permission
+  "Fix worked hours" given by the owner, nobody fixes their own, "I'll work more"); late never refused, early time counts
+  only with a yes (per role, on by default), staying longer per role off by default; breaks a setting, off by default
+  (kinds of break = needs a review, in decide-later.md); swaps with the other person's and the manager's yes; a midnight
+  shift belongs to the day it started, hours recorded by kind; several branches never at once; after a shift: times,
+  breaks, add a forgotten shift, "not worked", never the plan, still fixable after pay; notifications = changes (grouped)
+  + one reminder (owner picks Off/1 h/1 day/2 days, 1 day to start); removed person: managers told of emptied shifts, an
+  open shift ends at removal; only people who get paid are put on shifts.
+- Sent to step 17 (`17-salary.md` Decisions): extra time pay, extra pay rules by kind, hours fixed after a paid month
+  (difference to the next pay), paid / not paid per person (decided: yes, build there).
+- Admin is above Manager in "someone above them" rules (memory `project-admin-above-manager`).
+- Next: PIN or password list for step 7, then the screens (no Codex review while on screens).
+
+## 2026-12-02 — Step 7 Shifts: plan with checkboxes (Codex plans, Claude writes it; `shifts-production`)
+- #111 merged; `shifts-production` started from develop (3f09373). README: step 6 merged, step 7 now with its checkboxes.
+- Codex (`codex exec -s read-only`, called by hand: `.claude/agents/codex-*.md` point at a Windows folder) read the code and
+  wrote the plan; `07-shifts.md` now has How it is now (corrected: SHIFT_TEAM, not the old setting; early clock-in is already
+  `settings.clock_in_early_minutes`), This step, 12 decisions with options and suggestions, PIN or password, Screens,
+  Development (server/app/translations/docs), hard testing headings. Nothing built. Next: the decisions, one at a time.
+
 ## 2026-12-02 — PR #111's backend check fixed; no reviews while still on screens (Claude, `notifications-production`)
 - CI failed on one test: `AuthRefreshServiceConcurrencyTest` expected the second of two refreshes with the same token to be
   refused, but V150's refresh grace (decided 2026-11-30) lets it through as the replaced token's one recovery. The test now
