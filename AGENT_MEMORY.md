@@ -1,3 +1,30 @@
+## 2026-12-02 — Step 7 Shifts: every case as screens with made-up data (Claude; `shifts-production`, nothing committed)
+- User: "build a screen first, no connection with back-end, mock data … build all the cases we discussed; then I'll inspect
+  each case". No tests, no Codex review (screens phase). 07-shifts.md Status → Screens, with a note under 1. Screens.
+- Store: `pos/shifts/ShiftMock.kt` (`ShiftMock.on` = the switch; made-up team `mock-p-*`, shifts `mock-a-*` (Admin Hub) and
+  `mock-m-*` (the signed-in person), facts per shift: late, early + answer, extra time, not planned, from Blloku, past
+  midnight with night hours, forgot to clock out, not worked, removed, paid month, changes, swaps; 11 managers' questions;
+  `ShiftRules` = the new settings with the agreed defaults). The "story" day runs 18:00–23:00 so times agree.
+- Windows over every screen: `ShiftPreviewHost(navigator)` in `App.kt` (after NotificationArrivals) draws the clock-in
+  window (`ClockInGate.before(what) { … }`), the strip while not clocked in, `ShiftMock.window/over`, toasts.
+- Clock-in window hooked on: Tables seat, Start order, New order, Add to Order, payments (PosScreen), KDS step / start
+  dishes / drag (drag sends the ticket back and asks). Never in the Admin Hub, Inventory or Statistics.
+- My shift: `MockNowCard` replaces NowCard while `ShiftMock.on` (every TodayCase), made-up shifts merged into `mine`,
+  Preview cases in the header. Shift details (`ShiftDetails`) show fact pills, hours by kind, swap steps, change history,
+  and `MockShiftActions` (Fix worked hours, Mark as not worked, Count early time, Ask someone / Swap, Take back).
+  "Correct attendance" is hidden while the mock is on.
+- Admin Hub → Shifts: made-up team merged into the calendar and roster, title row has Preview cases, To answer (badge),
+  Add worked hours; day window rows show fact pills and Fix; timeline uses `barEnd` for not-planned shifts; tomorrow Luan is
+  "at Blloku" and greyed in + / Add now (`busyElsewhere`). `ShiftMock.openTodayInCalendar/openDayOffset` open a day.
+- Settings → Shifts: `ShiftRulesSettings` under the existing section (phones, reminders, forgotten clock-out, early/extra per
+  role with a lock above your rank, breaks + kinds dialog, swaps, shift reminders, who fixes hours, who is on shifts);
+  saves on its own ("Saved." toast). `ShiftMock.openSettingsShifts` opens it from Preview cases.
+- Bell: `NotificationCenter.showLocal` (device-only notes), kind TEAM_SHIFTS, MOCK_SHIFT routing (`ShiftMock.openFromNote`:
+  ANSWERS / FIX:<id> / HISTORY:<id> / MY_SHIFT / TABLES). Users → remove person window says what happens to shifts.
+- Translations: 415 new rows (quick-worker, `i18n.py add`), app table 7951 of 7951. Albanian "You can't {}" reads "you don't have permission to {}".
+- Backend rebuilt (jar was from 28 Nov) and running locally with the scratchpad script; desktop app rebuilt and open.
+- Next: the user inspects each case; changes as they say; then development (server) for real, and the mock removed.
+
 ## 2026-12-02 — Step 7 Shifts: all 12 decisions taken (Claude with the user; `shifts-production`, nothing built)
 - Each decision's final rules are in `doc/production-ready/07-shifts.md` → Decisions to take (all ticked). In short:
   clock in on the spot at the first work action ("Clock in as <name>", one button, reminders only for a real reason);

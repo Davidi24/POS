@@ -103,6 +103,8 @@ internal enum class NoteKind(val label: String, val accent: Color, val picture: 
     REQUESTS("Requests", Color(0xFFC026D3), Res.drawable.shifts_needs_review),
     DEVICES("Devices", Color(0xFF475569), Res.drawable.role_security),
     SHIFT("My shift", Color(0xFF0F766E), Res.drawable.shifts_planned),
+    // Questions and news about other people's shifts, for the managers (step 7).
+    TEAM_SHIFTS("Team shifts", Color(0xFF0E7490), Res.drawable.shifts_needs_review),
     OTHER("Other", Color(0xFF6F736E), Res.drawable.settings_notifications);
 
     companion object {
@@ -117,6 +119,7 @@ internal enum class NoteKind(val label: String, val accent: Color, val picture: 
                 code.startsWith("PAYMENT") || code.startsWith("ORDER") -> PAYMENTS
                 code.startsWith("REQUEST") -> REQUESTS
                 code.startsWith("DEVICE") -> DEVICES
+                code.startsWith("SHIFT_TEAM") -> TEAM_SHIFTS
                 code.startsWith("SHIFT") -> SHIFT
                 else -> OTHER
             }

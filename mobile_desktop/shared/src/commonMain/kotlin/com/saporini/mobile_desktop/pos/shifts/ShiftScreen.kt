@@ -191,6 +191,14 @@ private fun ShiftPage(title: String?, subtitle: String?, modifier: Modifier,
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        // MOCK (step 7): what a made-up shift shows beyond its times: late, early, extra, night hours, a swap, changes.
+        val facts = item.facts()
+        if (facts != null) {
+            FactPills(facts)
+            if (facts.nightMinutes > 0 || facts.holidayMinutes > 0 || facts.extraMinutes > 0) HoursByKind(facts, item.workedMinutes)
+            facts.swap?.let { SwapSteps(it, mine = item.userId == state.userId) }
+            if (facts.changes.isNotEmpty()) ChangeHistory(facts.changes)
+        }
         if (item.breaks.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Breaks", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = FormInk)
@@ -210,14 +218,16 @@ private fun ShiftPage(title: String?, subtitle: String?, modifier: Modifier,
                 Text(item.notes, fontFamily = Inter(), fontSize = 13.sp, lineHeight = 18.sp, color = FormInk)
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (ShiftMock.on) MockShiftActions(item, facts, state, now, onDismiss)
+        if (!ShiftMock.isMock(item)) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (item.userId == state.userId && state.canSelf && item.status == "SCHEDULED" && state.board?.current == null && canClockIn(item, now, state.board?.clockInEarlyMinutes ?: 120)) ShiftButton("Clock in", Icons.Outlined.PlayArrow, enabled = !state.busy) { onAction("clock-in") }
             if (state.canManage && item.status == "SCHEDULED") {
                 ShiftButton("Edit shift", Icons.Outlined.Edit, enabled = !state.busy, onClick = onEdit)
                 ShiftButton("Cancel shift", Icons.Outlined.Cancel, primary = false, enabled = !state.busy) { onAction("cancel") }
                 if (item.scheduledEnd?.let { Instant.parse(it) < now } == true) ShiftButton("Mark missed", Icons.Outlined.PersonOff, primary = false, enabled = !state.busy) { onAction("missed") }
             }
-            if (state.canManage && (item.status == "CLOSED" || item.status == "MISSED" || (item.status == "SCHEDULED" && item.scheduledEnd?.let { Instant.parse(it) < now } == true))) ShiftButton(if (item.status == "CLOSED") "Correct attendance" else "Record attendance", Icons.Outlined.Edit, enabled = !state.busy, onClick = onCorrect)
+            // Fixing worked hours is the new window while the screens are looked at (decision 9).
+            if (!ShiftMock.on && state.canManage && (item.status == "CLOSED" || item.status == "MISSED" || (item.status == "SCHEDULED" && item.scheduledEnd?.let { Instant.parse(it) < now } == true))) ShiftButton(if (item.status == "CLOSED") "Correct attendance" else "Record attendance", Icons.Outlined.Edit, enabled = !state.busy, onClick = onCorrect)
             if (item.active && (state.canManage || (state.canSelf && state.userId == item.userId))) ShiftButton("End shift", Icons.Outlined.StopCircle, primary = false, enabled = !state.busy) { onAction("close") }
         }
     }

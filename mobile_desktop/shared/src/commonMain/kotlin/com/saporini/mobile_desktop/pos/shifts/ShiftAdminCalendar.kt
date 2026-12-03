@@ -156,8 +156,12 @@ internal fun ShiftSchedule(
     }
 
     // Everyone this person may see: themselves and people at their level or below.
-    val rawItems = board?.items.orEmpty()
-    val knownStaff = (board?.staff.orEmpty() + rawItems.map { ShiftStaff(it.userId, it.userName) }).distinctBy { it.id }
+    // MOCK (step 7): a made-up team beside the real one, with every case of the twelve decisions on today and the days around it.
+    SideEffect { ShiftMock.zone = zone }
+    val mockOn = ShiftMock.on && board != null
+    val rawItems = board?.items.orEmpty() + if (mockOn) ShiftMock.adminItems(zone) else emptyList()
+    val mockStaff = if (mockOn) ShiftMock.staff else emptyList()
+    val knownStaff = (board?.staff.orEmpty() + mockStaff + rawItems.map { ShiftStaff(it.userId, it.userName) }).distinctBy { it.id }
         .filter { it.id == state.userId || ShiftVisibility.canSee(state.viewerRank, it.roles) }
     val visibleIds = knownStaff.mapTo(HashSet()) { it.id }
     val all = rawItems.filter { it.userId in visibleIds }
@@ -171,7 +175,7 @@ internal fun ShiftSchedule(
     val shown = all.filter { it.userId in peopleIds && show.matches(lookOf(it, now)) }
     val canAdd = state.canManage && !state.busy
     // Who can be put on a shift: the branch's roster the person may see.
-    val roster = board?.staff.orEmpty().map { it.id }.toSet()
+    val roster = board?.staff.orEmpty().map { it.id }.toSet() + mockStaff.filterNot { it.name.contains("(removed)") }.map { it.id }
     val addable = knownStaff.filter { it.id in roster }
 
     fun go(date: LocalDate) = model.date(date, true)
@@ -234,8 +238,27 @@ internal fun ShiftSchedule(
             Text("Shifts", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = if (phone) 19.sp else 20.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1)
             Text("Who works when, and who's on now", fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        // MOCK (step 7): the questions waiting for an answer, hours worked without clocking in, and every case to look at.
+        if (ShiftMock.on && board != null) {
+            if (!phone) PreviewCasesButton(height = 40.dp)
+            if (state.canManage) {
+                ToAnswerButton(height = 40.dp, compact = phone)
+                if (!phone) KitButton("Add worked hours", { ShiftMock.open(ShiftWindow.AddWorked()) }, style = ButtonStyle.SECONDARY,
+                    icon = Icons.Outlined.AddTask)
+            }
+        }
         if (canAdd && board != null) KitButton(if (phone) "Plan" else "Plan shifts", { openPlan() }, if (phone) Modifier.height(40.dp) else Modifier,
             icon = Icons.Outlined.EditCalendar, enabled = !state.busy)
+    }
+    // Preview cases → "Open today's day window".
+    val jumpToday = ShiftMock.openTodayInCalendar
+    LaunchedEffect(jumpToday, board != null) {
+        if (!jumpToday || board == null) return@LaunchedEffect
+        ShiftMock.openTodayInCalendar = false
+        val target = today.plus(DatePeriod(days = ShiftMock.openDayOffset))
+        ShiftMock.openDayOffset = 0
+        if (target !in periodDays) go(target)
+        dayOpen = target
     }
     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
         when {
@@ -431,9 +454,12 @@ internal fun TeamMonth(state: ShiftState, model: ShiftScreenModel, size: ScreenS
     }
     val periodDays = monthDays.filter { it.month == anchor.month }
     val board = state.team
-    val rawItems = board?.items.orEmpty()
+    // MOCK (step 7): the made-up team shows here too.
+    val mockOn = ShiftMock.on && board != null
+    val rawItems = board?.items.orEmpty() + if (mockOn) ShiftMock.adminItems(state.zone) else emptyList()
     // The server decides who shows here (Admin Hub → Settings → Shifts).
-    val knownStaff = (board?.staff.orEmpty() + rawItems.map { ShiftStaff(it.userId, it.userName) }).distinctBy { it.id }
+    val knownStaff = (board?.staff.orEmpty() + (if (mockOn) ShiftMock.staff else emptyList()) + rawItems.map { ShiftStaff(it.userId, it.userName) })
+        .distinctBy { it.id }
     val all = rawItems
     val groups = knownStaff.groupBy { staffGroupOf(it.roles) }.toList().sortedWith(compareBy({ it.first.order }, { it.first.label }))
     val peopleIds = knownStaff.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }

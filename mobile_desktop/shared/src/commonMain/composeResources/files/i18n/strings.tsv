@@ -1804,6 +1804,8 @@ Your role needs “View users” to see staff accounts.	Il tuo ruolo deve avere 
 They leave the staff list and can't sign in any more.	Esce dalla lista del personale e non può più accedere.	Sale de la lista del personal y ya no puede iniciar sesión.	Del nga lista e stafit dhe nuk mund të hyjë më.
 Signed out of every device at once.	Disconnesso subito da ogni dispositivo.	Se cierra su sesión en todos los dispositivos de inmediato.	Del menjëherë nga çdo pajisje.
 Their planned shifts that haven't started are removed.	I turni pianificati non ancora iniziati vengono eliminati.	Sus turnos planificados que aún no empezaron se eliminan.	Turnet e planifikuara që nuk kanë filluar fshihen.
+The managers are told which shifts are now empty.	I responsabili vengono avvisati di quali turni sono ora vuoti.	Se avisa a los gerentes de qué turnos quedaron vacíos.	Menaxherët njoftohen se cilat turne mbetën bosh.
+Clocked in now? The shift ends now and the hours worked count.	Hai già timbrato l'entrata? Il turno finisce ora e le ore lavorate contano.	¿Ya fichaste entrada? El turno termina ahora y cuentan las horas trabajadas.	Ke shënuar hyrjen tani? Turni mbaron tani dhe orët e punuara llogariten.
 Their orders, worked shifts and pay stay, marked as removed.	Ordini, turni lavorati e paga restano, segnati come rimossi.	Sus pedidos, turnos trabajados y pagos se quedan, marcados como eliminados.	Porositë, turnet e punuara dhe pagesa mbeten, të shënuara si të hequra.
 Orders they have open stay open for the team.	Gli ordini che ha aperti restano aperti per il team.	Los pedidos que tiene abiertos siguen abiertos para el equipo.	Porositë që ka të hapura mbeten të hapura për ekipin.
 You changed what {} can do and didn't save it.	Hai cambiato cosa può fare {} e non l'hai salvato.	Cambiaste lo que puede hacer {} y no lo guardaste.	Ndryshove çfarë mund të bëjë {} dhe nuk e ruajte.
@@ -2179,6 +2181,64 @@ Valuable stock must start between 0 and 1,000,000.	La merce di valore deve parti
 Count frequency must be between 1 and 24.	La frequenza degli inventari deve essere tra 1 e 24.	La frecuencia de conteo debe estar entre 1 y 24.	Shpeshtësia e numërimit duhet të jetë ndërmjet 1 dhe 24.
 A weekly schedule can have up to 7 counts per place.	Una pianificazione settimanale può avere fino a 7 inventari per luogo.	Una programación semanal puede tener hasta 7 conteos por lugar.	Një plan javor mund të ketë deri në 7 numërime për vend.
 The refund amount must be between 0 and 1,000,000.	L'importo del rimborso deve essere tra 0 e 1.000.000.	El importe del reembolso debe estar entre 0 y 1.000.000.	Shuma e rimbursimit duhet të jetë ndërmjet 0 dhe 1.000.000.
+Staff clock in at the first thing they do in the POS or on the kitchen display.	Il personale timbra l'entrata alla prima azione nel POS o sul display cucina.	El personal ficha entrada con lo primero que hace en el POS o en la pantalla de cocina.	Stafi shënon hyrjen me gjënë e parë që bën në POS ose në ekranin e kuzhinës.
+Phones can clock in	I telefoni possono timbrare l'entrata	Los teléfonos pueden fichar entrada	Telefonat mund të shënojnë hyrjen
+Only on the restaurant's Wi-Fi. Off: tills, tablets and kitchen screens only.	Solo con il Wi-Fi del ristorante. Disattivato: solo casse, tablet e schermi cucina.	Solo con el Wi-Fi del restaurante. Desactivado: solo cajas, tabletas y pantallas de cocina.	Vetëm me Wi-Fi-n e restorantit. Joaktiv: vetëm arkat, tabletët dhe ekranet e kuzhinës.
+Remind someone who isn't clocked in	Ricorda a chi non ha timbrato l'entrata	Recordar a quien no ha fichado entrada	Kujtoji dikujt që nuk ka shënuar hyrjen
+While they work without being clocked in.	Mentre lavorano senza aver timbrato l'entrata.	Mientras trabajan sin haber fichado entrada.	Ndërsa punojnë pa shënuar hyrjen.
+every {} min	ogni {} min	cada {} min	çdo {} min
+Tell the managers someone isn't in	Avvisa i responsabili che qualcuno non è arrivato	Avisar a los gerentes que alguien no ha llegado	Njofto menaxherët që dikush nuk ka ardhur
+After the shift has started.	Dopo l'inizio del turno.	Después de que empiece el turno.	Pasi të ketë filluar turni.
+after {} min	dopo {} min	después de {} min	pas {} min
+Clocking out	Timbratura dell'uscita	Fichar la salida	Shënimi i daljes
+Someone who forgets is asked when they left; a manager sets the time.	A chi dimentica viene chiesto quando è uscito; un responsabile imposta l'orario.	A quien se olvida se le pregunta cuándo salió; un gerente fija la hora.	Kujt i harron i pyetet kur ka dalë; një menaxher vendos orën.
+Ask about a forgotten clock-out	Chiedi di un'uscita dimenticata	Preguntar por una salida olvidada	Pyet për një dalje të harruar
+Counted from the end of the shift.	Contato dalla fine del turno.	Se cuenta desde el final del turno.	Llogaritet nga fundi i turnit.
+after {}	dopo {}	después de {}	pas {}
+A shift that wasn't planned	Un turno non pianificato	Un turno que no estaba planificado	Një turn që nuk ishte i planifikuar
+It has no end, so it's asked about after this long.	Non ha una fine, quindi viene chiesto dopo questo tempo.	No tiene final, así que se pregunta después de este tiempo.	Nuk ka fund, prandaj pyetet pas kësaj kohe.
+after {} h	dopo {} h	después de {} h	pas {} h
+Early and extra time	Anticipo e tempo extra	Tiempo anticipado y extra	Koha e hershme dhe shtesë
+Someone above a role decides for it: the owner for managers, a manager for waiters.	Decide chi sta sopra un ruolo: il titolare per i responsabili, un responsabile per i camerieri.	Decide alguien por encima del rol: el propietario para los gerentes, un gerente para los meseros.	Vendos dikush mbi rolin: pronari për menaxherët, një menaxher për kamarierët.
+Coming a little early	Arrivare un po' prima	Llegar un poco antes	Të vish pak më herët
+This early or less is never asked about: their time starts with the shift.	Fino a questo anticipo non si chiede mai nulla: il loro tempo parte con il turno.	Con esta anticipación o menos nunca se pregunta: su tiempo empieza con el turno.	Për këtë kohë ose më pak nuk pyetet kurrë: koha e tyre fillon me turnin.
+{} min	{} min	{} min	{} min
+Early time that isn't counted, and extra time that needs a yes but doesn't get one, are still worked: they're just not paid.	Il tempo in anticipo non contato e il tempo extra che richiede un sì ma non lo ottiene sono comunque lavorati: semplicemente non vengono pagati.	El tiempo anticipado que no se cuenta y el tiempo extra que necesita un sí pero no lo recibe se trabajaron igual: simplemente no se pagan.	Koha e hershme që nuk llogaritet dhe koha shtesë që kërkon një po por nuk e merr, janë përsëri të punuara: thjesht nuk paguhen.
+Swaps	Scambi	Intercambios	Këmbimet
+Staff ask someone with the same role to take a shift or to swap one.	Il personale chiede a una persona con lo stesso ruolo di prendere un turno o di scambiarlo.	El personal le pide a alguien con el mismo rol que tome un turno o que lo intercambie.	Stafi i kërkon dikujt me të njëjtin rol të marrë një turn ose ta këmbejë.
+A manager says yes too	Dice sì anche un responsabile	Un gerente también dice que sí	Edhe një menaxher thotë po
+After the other person. Off: the other person's yes is enough.	Dopo l'altra persona. Disattivato: basta il sì dell'altra persona.	Después de la otra persona. Desactivado: basta el sí de la otra persona.	Pas personit tjetër. Joaktiv: mjafton po-ja e personit tjetër.
+Shift reminders	Promemoria dei turni	Recordatorios de turnos	Kujtesat e turneve
+A new, moved or cancelled shift is always told at once.	Un turno nuovo, spostato o annullato viene sempre comunicato subito.	Un turno nuevo, movido o cancelado siempre se avisa de inmediato.	Një turn i ri, i zhvendosur ose i anuluar njoftohet gjithmonë menjëherë.
+Remind staff of their next shift	Ricorda al personale il prossimo turno	Recordar al personal su próximo turno	Kujtoji stafit turnin e radhës
+Each person can switch reminders off in Profile → Notifications.	Ognuno può disattivare i promemoria in Profilo → Notifiche.	Cada persona puede desactivar los recordatorios en Perfil → Notificaciones.	Secili mund t'i çaktivizojë kujtesat te Profili → Njoftimet.
+Who fixes worked hours	Chi corregge le ore lavorate	Quién corrige las horas trabajadas	Kush korrigjon orët e punuara
+Changing someone's clock-in or clock-out afterwards.	Modificare dopo l'entrata o l'uscita di qualcuno.	Cambiar después la entrada o la salida de alguien.	Ndryshimi i hyrjes ose daljes së dikujt më pas.
+The owner always can. Anyone else only when the owner gives them “Fix worked hours”.	Il titolare può sempre. Gli altri solo se il titolare dà loro “Correggi le ore lavorate”.	El propietario siempre puede. Los demás solo cuando el propietario les da “Corregir las horas trabajadas”.	Pronari gjithmonë mundet. Të tjerët vetëm kur pronari u jep “Korrigjo orët e punuara”.
+Nobody fixes their own hours, and it always needs the password.	Nessuno corregge le proprie ore e serve sempre la password.	Nadie corrige sus propias horas y siempre se necesita la contraseña.	Askush nuk korrigjon orët e veta dhe kërkohet gjithmonë fjalëkalimi.
+The plan stays as it was. Each change keeps who, when and why, and the person sees it.	Il piano resta com'era. Ogni modifica conserva chi, quando e perché, e la persona la vede.	El plan queda como estaba. Cada cambio guarda quién, cuándo y por qué, y la persona lo ve.	Plani mbetet siç ishte. Çdo ndryshim ruan kush, kur dhe pse, dhe personi e sheh.
+Give it in Users	Assegnalo in Utenti	Dalo en Usuarios	Jepe te Përdoruesit
+Who is put on shifts	Chi viene messo nei turni	Quién se pone en los turnos	Kush vihet në turne
+Only people who get paid. The owner decides that in Users → a role → Pay.	Solo le persone pagate. Lo decide il titolare in Utenti → un ruolo → Paga.	Solo las personas que cobran. Lo decide el propietario en Usuarios → un rol → Pagar.	Vetëm njerëzit që paguhen. Këtë e vendos pronari te Përdoruesit → një rol → Paguaj.
+An owner who works some days gets a working role too, like Waiter.	Un titolare che lavora alcuni giorni riceve anche un ruolo operativo, come Cameriere.	Un propietario que trabaja algunos días también recibe un rol de trabajo, como Mesero.	Një pronar që punon disa ditë merr edhe një rol pune, si Kamarier.
+Someone who helps for free gets pay 0: their hours are kept, nothing is paid.	Chi aiuta gratis ha paga 0: le sue ore vengono registrate, ma non si paga nulla.	Quien ayuda gratis tiene pago 0: se guardan sus horas, no se paga nada.	Kush ndihmon falas ka pagë 0: orët e tij ruhen, nuk paguhet asgjë.
+You signed in with your PIN. Sign in with your password to change these.	Hai effettuato l'accesso con il PIN. Accedi con la password per cambiarli.	Iniciaste sesión con tu PIN. Inicia sesión con tu contraseña para cambiarlos.	Hyre me PIN-in. Hyr me fjalëkalimin për t'i ndryshuar këto.
+COMING EARLY	ARRIVO IN ANTICIPO	LLEGADA ANTICIPADA	VJEN HERËT
+is counted only with a yes	conta solo con un sì	se cuenta solo con un sí	llogaritet vetëm me një po
+STAYING LONGER	RESTARE PIÙ A LUNGO	QUEDARSE MÁS TIEMPO	QËNDRIM MË I GJATË
+Coming early needs a yes	Arrivare in anticipo richiede un sì	Llegar antes necesita un sí	Të vish herët kërkon një po
+Staying longer needs a yes	Restare più a lungo richiede un sì	Quedarse más tiempo necesita un sí	Të qëndrosh më gjatë kërkon një po
+Someone above {} decides	Decide chi sta sopra {}	Decide alguien por encima de {}	Vendos dikush mbi {}
+Breaks	Pause	Descansos	Pushime
+Staff tap Break in My shift and pick which one.	Il personale tocca Pausa in Il mio turno e sceglie quale.	El personal toca Descanso en Mi turno y elige cuál.	Stafi prek Pushim te Turni im dhe zgjedh cilin.
+Off: no Break button. Hours count from clock-in to clock-out.	Disattivato: niente pulsante Pausa. Le ore contano dall'entrata all'uscita.	Desactivado: no hay botón Descanso. Las horas cuentan desde la entrada hasta la salida.	Joaktiv: pa butonin Pushim. Orët llogariten nga hyrja te dalja.
+Add a kind of break	Aggiungi un tipo di pausa	Agregar un tipo de descanso	Shto një lloj pushimi
+A break longer than its time is asked about, like a forgotten clock-out.	Una pausa più lunga del suo tempo viene chiesta, come un'uscita dimenticata.	Un descanso más largo que su tiempo se pregunta, como una salida olvidada.	Një pushim më i gjatë se koha e tij pyetet, si një dalje e harruar.
+Change the break	Modifica la pausa	Cambiar el descanso	Ndrysho pushimin
+e.g. Lunch	es. Pranzo	p. ej. Almuerzo	p.sh. Dreka
+How long	Per quanto	Cuánto tiempo	Sa gjatë
+Paid	Pagato	Pagado	E paguar
+Off: the break's time is taken out of the hours.	Disattivato: il tempo della pausa viene tolto dalle ore.	Desactivado: el tiempo del descanso se resta de las horas.	Joaktiv: koha e pushimit hiqet nga orët.
 Till lock	Blocco della cassa	Bloqueo de la caja	Kyçja e arkës
 A till goes back to the PIN screen when nobody touches it.	Una cassa torna alla schermata del PIN quando nessuno la tocca.	Una caja vuelve a la pantalla del PIN cuando nadie la toca.	Një arkë kthehet te ekrani i PIN-it kur askush nuk e prek.
 Locks after	Si blocca dopo	Se bloquea después de	Kyçet pas
@@ -2189,7 +2249,6 @@ Wrong PINs before a pause	PIN sbagliati prima di una pausa	PIN incorrectos antes
 On one till, within the pause time.	Su una cassa, entro il tempo della pausa.	En una caja, dentro del tiempo de la pausa.	Në një arkë, brenda kohës së pauzës.
 Pause	Pausa	Pausa	Pauza
 PIN sign-in stops on that till; passwords still work.	L'accesso con PIN si ferma su quella cassa; le password funzionano ancora.	El inicio con PIN se detiene en esa caja; las contraseñas siguen funcionando.	Hyrja me PIN ndalet në atë arkë; fjalëkalimet punojnë ende.
-{} min	{} min	{} min	{} min
 {} min {} s	{} min {} s	{} min {} s	{} min {} s
 Staff	Personale	Personal	Stafi
 Branches	Sedi	Sucursales	Pikat
@@ -2401,25 +2460,6 @@ q {} 0 0 {} {} {} cm /Im{} Do Q\n	q {} 0 0 {} {} {} cm /Im{} Do Q\n	q {} 0 0 {} 
 just now	proprio ora	justo ahora	tani
 {} min ago	{} min fa	hace {} min	{} min më parë
 {} h ago	{} h fa	hace {} h	{} orë më parë
-Monday	Lunedì	Lunes	E hënë
-Tuesday	Martedì	Martes	E martë
-Wednesday	Mercoledì	Miércoles	E mërkurë
-Thursday	Giovedì	Jueves	E enjte
-Friday	Venerdì	Viernes	E premte
-Saturday	Sabato	Sábado	E shtunë
-Sunday	Domenica	Domingo	E diel
-January	Gennaio	Enero	Janar
-February	Febbraio	Febrero	Shkurt
-March	Marzo	Marzo	Mars
-April	Aprile	Abril	Prill
-June	Giugno	Junio	Qershor
-July	Luglio	Julio	Korrik
-August	Agosto	Agosto	Gusht
-September	Settembre	Septiembre	Shtator
-October	Ottobre	Octubre	Tetor
-November	Novembre	Noviembre	Nëntor
-December	Dicembre	Diciembre	Dhjetor
-Tomorrow	Domani	Mañana	Nesër
 ≈ {}, just to give you an idea. The payment is in {}.	≈ {}, solo per darti un'idea. Il pagamento si fa in {}.	≈ {}, solo para darte una idea. El pago se hace en {}.	≈ {}, vetëm për të të dhënë një ide. Pagesa bëhet në {}.
 RD$	RD$	RD$	RD$
 Ft	Ft	Ft	Ft
@@ -2586,7 +2626,6 @@ The last three months, all on time.	Gli ultimi tre mesi, tutto in tempo.	Los úl
 Filed	Presentata	Presentada	Dorëzuar
 Mark as filed	Segna come presentata	Marcar como presentada	Shëno si të dorëzuar
 Marked as filed	Segnata come presentata	Marcada como presentada	U shënua si e dorëzuar
-Paid	Pagato	Pagado	E paguar
 Mark as paid	Segna come pagato	Marcar como pagado	Shëno si të paguar
 Marked as paid	Segnata come pagata	Marcada como pagada	U shënua si e paguar
 {} · everything to file, ready	{} · tutto da presentare, pronto	{} · todo para presentar, listo	{} · gjithçka për t'u dorëzuar, gati
@@ -2949,6 +2988,13 @@ Special day saved	Giorno speciale salvato	Día especial guardado	Dita e veçant�
 Special day removed	Giorno speciale rimosso	Día especial eliminado	Dita e veçantë u hoq
 Open until {}	Aperto fino alle {}	Abierto hasta las {}	Hapur deri në {}
 Closed again	Di nuovo chiuso	Cerrado de nuevo	U mbyll përsëri
+Monday	Lunedì	Lunes	E hënë
+Tuesday	Martedì	Martes	E martë
+Wednesday	Mercoledì	Miércoles	E mërkurë
+Thursday	Giovedì	Jueves	E enjte
+Friday	Venerdì	Viernes	E premte
+Saturday	Sabato	Sábado	E shtunë
+Sunday	Domenica	Domingo	E diel
 All handled	Tutto sistemato	Todo resuelto	Të gjitha u trajtuan
 A booking falls when the branch is closed	Una prenotazione cade quando la sede è chiusa	Una reserva cae cuando la sucursal está cerrada	Një rezervim bie kur dega është e mbyllur
 {} bookings fall when the branch is closed	{} prenotazioni cadono quando la sede è chiusa	{} reservas caen cuando la sucursal está cerrada	{} rezervime bien kur dega është e mbyllur
@@ -3167,8 +3213,10 @@ waiting for you	ti aspetta	te espera	të pret
 waiting for the waiter	aspetta il cameriere	espera al mesero	pret kamarierin
 Late only	Solo in ritardo	Solo atrasados	Vetëm me vonesë
 Rush and VIP	Urgenti e VIP	Urgentes y VIP	Urgjente dhe VIP
+move the ticket	spostare il ticket	mover el ticket	zhvendosur biletën
 You can't put it here. Start cooking it first.	Non puoi metterlo qui. Prima inizia a cucinarlo.	No puedes ponerlo aquí. Primero empieza a cocinarlo.	Nuk mund ta vendosësh këtu. Nis ta gatuash më parë.
 You can't put it here.	Non puoi metterlo qui.	No puedes ponerlo aquí.	Nuk mund ta vendosësh këtu.
+start the dishes	iniziare i piatti	empezar los platos	filluar pjatat
 You can't put it here	Non puoi metterlo qui	No puedes ponerlo aquí	Nuk mund ta vendosësh këtu
 {} open {}	{} {} aperti	{} {} abiertos	{} {} të hapura
 Table, dish or order	Tavolo, piatto o ordine	Mesa, plato o pedido	Tavolinë, pjatë ose porosi
@@ -3232,6 +3280,7 @@ Not used	Non usato	Sin usar	I papërdorur
 Goes to the kitchen at {}	Va in cucina alle {}	Va a cocina a las {}	Shkon në kuzhinë në {}
 Just now	Proprio ora	Justo ahora	Tani
 Notification	Notifica	Notificación	Njoftim
+Team shifts	Turni del team	Turnos del equipo	Turnet e ekipit
 99+ new	99+ nuove	99+ nuevas	99+ të reja
 {} new	{} nuove	{} nuevas	{} të reja
 Mark all as read	Segna tutto come letto	Marcar todo como leído	Shëno të gjitha si të lexuara
@@ -3239,10 +3288,31 @@ Notification settings	Impostazioni delle notifiche	Configuración de notificacio
 Notifications aren't on here	Le notifiche non sono attive qui	Las notificaciones no están activadas aquí	Njoftimet nuk janë aktive këtu
 Sign in to a restaurant to get them.	Accedi a un ristorante per riceverle.	Inicia sesión en un restaurante para recibirlas.	Hyr në një restorant për t'i marrë.
 You're all caught up	Sei in pari	Estás al día	Je në rregull me gjithçka
+See less	Mostra meno	Ver menos	Shiko më pak
+See more	Vedi altro	Ver más	Shiko më shumë
 Urgent	Urgente	Urgente	Urgjente
 Everyone on the floor	Tutti in sala	Todos en el salón	Të gjithë në sallë
 On the floor now	In sala adesso	En el salón ahora	Tani në sallë
 {}'s table	Tavolo di {}	Mesa de {}	Tavolina e {}
+T07: ready to serve	T07: pronto da servire	T07: listo para servir	T07: gati për t'u shërbyer
+Margherita, Caesar salad ready at the pass for order #1041.	Margherita, insalata Caesar pronte al passe per l'ordine #1041.	Margherita y ensalada César listas en el pase para el pedido #1041.	Margherita, sallatë Caesar gati te pasi për porosinë #1041.
+Marco Bianchi	Marco Bianchi	Marco Bianchi	Marco Bianchi
+Account locked: Klea Dervishi	Account bloccato: Klea Dervishi	Cuenta bloqueada: Klea Dervishi	Llogaria u bllokua: Klea Dervishi
+Klea Dervishi's account was locked for 15 minutes after too many wrong passwords. If it wasn't them, change their password.	L'account di Klea Dervishi è stato bloccato per 15 minuti dopo troppe password sbagliate. Se non era lei, cambia la sua password.	La cuenta de Klea Dervishi se bloqueó por 15 minutos tras demasiadas contraseñas incorrectas. Si no fue ella, cambia su contraseña.	Llogaria e Klea Dervishit u bllokua për 15 minuta pas shumë fjalëkalimeve të gabuara. Nëse nuk ishte ajo, ndrysho fjalëkalimin e saj.
+Sara Basha changed your order #1041 (T07)	Sara Basha ha modificato il tuo ordine #1041 (T07)	Sara Basha cambió tu pedido #1041 (T07)	Sara Basha ndryshoi porosinë tënde #1041 (T07)
+Sara Basha added a dish on your order #1041 (T07).	Sara Basha ha aggiunto un piatto al tuo ordine #1041 (T07).	Sara Basha agregó un plato a tu pedido #1041 (T07).	Sara Basha shtoi një pjatë te porosia jote #1041 (T07).
+Bar till was outside the restaurant's network	La cassa Bar era fuori dalla rete del ristorante	La caja Bar estaba fuera de la red del restaurante	Arka Bar ishte jashtë rrjetit të restorantit
+A PIN sign-in on Bar till was refused: it was on another network (85.12.4.0/24). If it's yours, add that network in Settings → Devices & printing.	Un accesso con PIN sulla cassa Bar è stato rifiutato: era su un'altra rete (85.12.4.0/24). Se è tua, aggiungi quella rete in Impostazioni → Dispositivi e stampa.	Se rechazó un inicio de sesión con PIN en la caja Bar: estaba en otra red (85.12.4.0/24). Si es tuya, agrega esa red en Configuración → Dispositivos e impresión.	Një hyrje me PIN në arkën Bar u refuzua: ishte në një rrjet tjetër (85.12.4.0/24). Nëse është e jotja, shtoje atë rrjet te Cilësimet → Pajisjet dhe printimi.
+A booking needs a look	Una prenotazione richiede un'occhiata	Una reserva necesita revisión	Një rezervim kërkon një shikim
+The Hoxha family's booking for 6 at 13:30 was checked in and never seated. A very long note follows so the row has to fold it: the guests asked for a quiet corner, a high chair, no nuts in anything, and a cake brought out at the end with candles.	La prenotazione della famiglia Hoxha per 6 alle 13:30 ha fatto il check-in ma non è mai stata accomodata. Segue una nota molto lunga, così la riga deve ripiegarla: gli ospiti hanno chiesto un angolo tranquillo, un seggiolone, niente frutta secca in nessun piatto e una torta portata alla fine con le candeline.	La reserva de la familia Hoxha para 6 a las 13:30 hizo el check-in y nunca se sentó. Sigue una nota muy larga para que la fila tenga que plegarla: los comensales pidieron un rincón tranquilo, una silla alta, nada con frutos secos y un pastel al final con velas.	Rezervimi i familjes Hoxha për 6 në 13:30 u regjistrua por nuk u ul kurrë. Vijon një shënim shumë i gjatë që rreshti ta paloset: mysafirët kërkuan një cep të qetë, një karrige të lartë, asgjë me arra dhe një tortë në fund me qirinj.
+Order #1038 closed as unpaid	Ordine #1038 chiuso come non pagato	Pedido #1038 cerrado como no pagado	Porosia #1038 u mbyll si e papaguar
+46.50 EUR not paid at T03 (Main Branch): Guests left. Closed by Ilir Marku.	46,50 EUR non pagati al T03 (Main Branch): gli ospiti se ne sono andati. Chiuso da Ilir Marku.	46.50 EUR sin pagar en T03 (Main Branch): los comensales se fueron. Cerrado por Ilir Marku.	46.50 EUR të papaguara te T03 (Main Branch): mysafirët u larguan. Mbyllur nga Ilir Marku.
+Unusual seating at T04 + T05 + T06 + T07 + T08	Posti insoliti a T04 + T05 + T06 + T07 + T08	Ocupación inusual en T04 + T05 + T06 + T07 + T08	Uljje e pazakontë te T04 + T05 + T06 + T07 + T08
+9 guests at T04 + T05 + T06 + T07 + T08.	9 ospiti a T04 + T05 + T06 + T07 + T08.	9 comensales en T04 + T05 + T06 + T07 + T08.	9 mysafirë te T04 + T05 + T06 + T07 + T08.
+T04 + T05 + T06 + T07 + T08	T04 + T05 + T06 + T07 + T08	T04 + T05 + T06 + T07 + T08	T04 + T05 + T06 + T07 + T08
+Your problem was solved	Il tuo problema è stato risolto	Tu problema se resolvió	Problemi yt u zgjidh
+You wrote: “The receipt printer cuts the logo”. “We set the paper to 80 mm, the logo fits now.”	Hai scritto: “La stampante degli scontrini taglia il logo”. “Abbiamo impostato la carta a 80 mm, ora il logo ci sta.”	Escribiste: “La impresora de recibos corta el logo”. “Pusimos el papel en 80 mm, ahora el logo cabe.”	Ti shkrove: “Printeri i faturave e pret logon”. “E vendosëm letrën në 80 mm, tani logoja futet.”
+Elira Kola	Elira Kola	Elira Kola	Elira Kola
 This restaurant or branch is no longer open. Choose another branch or refresh the list.	Questo ristorante o sede non è più aperto. Scegli un'altra sede o aggiorna l'elenco.	Este restaurante o sucursal ya no está abierto. Elige otra sucursal o actualiza la lista.	Ky restorant ose pikë nuk është më e hapur. Zgjidh një pikë tjetër ose rifresko listën.
 {} has a new picture	{} ha una nuova immagine	{} tiene una nueva imagen	{} ka një foto të re
 {}'s picture was removed	L'immagine di {} è stata rimossa	Se quitó la imagen de {}	Fotoja e {} u hoq
@@ -4005,8 +4075,6 @@ Only {} can solve it.	Solo {} può risolverla.	Solo {} puede resolverla.	Vetëm 
 A restaurant	Un ristorante	Un restaurante	Një restorant
 Someone there	Qualcuno del locale	Alguien del local	Dikush atje
 No message.	Nessun messaggio.	Sin mensaje.	Pa mesazh.
-See less	Mostra meno	Ver menos	Shiko më pak
-See more	Vedi altro	Ver más	Shiko më shumë
 Nobody has it yet	Ancora nessuno se ne occupa	Nadie la tiene todavía	Ende askush nuk e ka
 Assign	Affida	Asignar	Cakto
 Handle	Gestisci	Resolver	Trajto
@@ -4509,6 +4577,7 @@ No matching orders	Nessun ordine corrispondente	Ningún pedido coincide	Asnjë p
 No active orders	Nessun ordine attivo	No hay pedidos activos	Asnjë porosi aktive
 No unpaid orders	Nessun ordine non pagato	No hay pedidos sin pagar	Asnjë porosi e papaguar
 No order history	Nessuno storico ordini	Sin historial de pedidos	Pa historik porosish
+start the order	iniziare l'ordine	empezar el pedido	filluar porosinë
 Edit information	Modifica informazioni	Editar información	Ndrysho informacionin
 Void item:{}	Void item:{}	Void item:{}	Void item:{}
 Close as unpaid	Chiudi come non pagato	Cerrar como sin pagar	Mbyll si të papaguar
@@ -4553,6 +4622,7 @@ Close item panel	Chiudi pannello del piatto	Cerrar panel del producto	Mbyll pane
 Item note	Nota del piatto	Nota del producto	Shënimi i artikullit
 Add a note for this item...	Aggiungi una nota per questo piatto...	Añade una nota para este producto...	Shto një shënim për këtë artikull...
 Line Total	Totale riga	Total de la línea	Totali i rreshtit
+add the dish	aggiungere il piatto	agregar el plato	shtuar pjatën
 Add to Order	Aggiungi all'ordine	Añadir al pedido	Shto në porosi
 No notes	Nessuna nota	Sin notas	Pa shënime
 Serve directly	Servi direttamente	Servir directamente	Shërbe drejtpërdrejt
@@ -5265,6 +5335,17 @@ No reservations on {} match the filters on {}.	Nessuna prenotazione su {} corris
 No reservations match the filters on {}.	Nessuna prenotazione corrisponde ai filtri il {}.	Ninguna reserva coincide con los filtros el {}.	Asnjë rezervim nuk përputhet me filtrat më {}.
 No reservations on {} on {}.	Nessuna prenotazione su {} il {}.	No hay reservas en {} el {}.	Asnjë rezervim në {} më {}.
 No reservations on {}.	Nessuna prenotazione il {}.	No hay reservas el {}.	Asnjë rezervim më {}.
+January	Gennaio	Enero	Janar
+February	Febbraio	Febrero	Shkurt
+March	Marzo	Marzo	Mars
+April	Aprile	Abril	Prill
+June	Giugno	Junio	Qershor
+July	Luglio	Julio	Korrik
+August	Agosto	Agosto	Gusht
+September	Settembre	Septiembre	Shtator
+October	Ottobre	Octubre	Tetor
+November	Novembre	Noviembre	Nëntor
+December	Dicembre	Diciembre	Dhjetor
 Later today	Più tardi oggi	Más tarde hoy	Më vonë sot
 Collapse	Comprimi	Contraer	Mbyll
 Expand	Espandi	Expandir	Hap
@@ -5450,6 +5531,103 @@ Part refunded	Rimborsato in parte	Reembolsado en parte	Pjesërisht e rimbursuar
 You can view only your own sales.	Puoi vedere solo le tue vendite.	Solo puedes ver tus propias ventas.	Mund të shohësh vetëm shitjet e tua.
 You do not have permission to view these sales.	Non hai il permesso di vedere queste vendite.	No tienes permiso para ver estas ventas.	Nuk ke leje t'i shohësh këto shitje.
 Could not load sales. Check your connection and refresh.	Impossibile caricare le vendite. Controlla la connessione e aggiorna.	No se pudieron cargar las ventas. Revisa tu conexión y actualiza.	Shitjet nuk u ngarkuan dot. Kontrollo lidhjen dhe rifresko.
+Break ended. You're working again.	Pausa terminata. Stai lavorando di nuovo.	Descanso terminado. Estás trabajando de nuevo.	Pushimi mbaroi. Po punon përsëri.
+You're not clocked in: you're still clocked in at Blloku. Your manager was told.	Non hai timbrato l'entrata qui: sei ancora in turno a Blloku. Il tuo responsabile è stato avvisato.	No has fichado entrada aquí: sigues con la entrada fichada en Blloku. Tu gerente fue avisado.	Nuk ke shënuar hyrjen këtu: je ende i hyrë në Blloku. Menaxheri yt u njoftua.
+Clocked in at {}. No shift was planned: your manager sees it as not planned.	Entrata timbrata alle {}. Nessun turno previsto: il tuo responsabile lo vede come non pianificato.	Entrada fichada a las {}. No había turno planeado: tu gerente lo ve como no planificado.	Hyrja u shënua në {}. Nuk kishte turn të planifikuar: menaxheri yt e shikon si të paplanifikuar.
+Clocked in at Blloku at {}. Its manager was told.	Entrata timbrata a Blloku alle {}. Il suo responsabile è stato avvisato.	Entrada fichada en Blloku a las {}. Su gerente fue avisado.	Hyrja u shënua në Blloku në {}. Menaxheri i tij u njoftua.
+Clocked in again at {}. Your manager sees it as not planned.	Entrata timbrata di nuovo alle {}. Il tuo responsabile la vede come non pianificata.	Entrada fichada de nuevo a las {}. Tu gerente la ve como no planificada.	Hyrja u shënua përsëri në {}. Menaxheri yt e shikon si të paplanifikuar.
+Clocked in at {}.	Entrata timbrata alle {}.	Entrada fichada a las {}.	Hyrja u shënua në {}.
+You're clocked in since {}.	Hai timbrato l'entrata dalle {}.	Fichaste entrada desde las {}.	Ke shënuar hyrjen që nga {}.
+You're still not clocked in. Your hours aren't recorded: clock in now.	Non hai ancora timbrato l'entrata. Le tue ore non vengono registrate: timbra ora.	Aún no has fichado entrada. Tus horas no se registran: ficha ahora.	Ende nuk ke shënuar hyrjen. Orët e tua nuk regjistrohen: shëno hyrjen tani.
+You're on a break	Sei in pausa	Estás en descanso	Je në pushim
+Clock in so your hours are recorded	Timbra l'entrata così le tue ore vengono registrate	Ficha entrada para que se registren tus horas	Shëno hyrjen që orët e tua të regjistrohen
+on a break	in pausa	en descanso	në pushim
+{} since {}	{} dalle {}	{} desde {}	{} që nga {}
+{}. Working again ends it.	{}. Riprendere il lavoro la termina.	{}. Volver a trabajar lo termina.	{}. Rifillimi i punës e mbyll.
+No shift planned today	Nessun turno previsto oggi	Hoy no hay turno planeado	Sot nuk ka turn të planifikuar
+You can still clock in. Your manager sees it as not planned.	Puoi comunque timbrare l'entrata. Il tuo responsabile la vede come non pianificata.	Aún puedes fichar entrada. Tu gerente la ve como no planificada.	Mund të shënosh prapë hyrjen. Menaxheri yt e shikon si të paplanifikuar.
+This till is at Blloku	Questa cassa è a Blloku	Esta caja está en Blloku	Kjo arkë është në Blloku
+You'll be clocked in at Blloku. You're not planned here, so its manager is told.	Timbrerai l'entrata a Blloku. Qui non sei pianificato, quindi il suo responsabile viene avvisato.	Fichará tu entrada en Blloku. No estás planeado aquí, así que se avisa a su gerente.	Do të shënohet hyrja jote në Blloku. Nuk je i planifikuar këtu, prandaj menaxheri i tij njoftohet.
+You clocked out at {}	Hai timbrato l'uscita alle {}	Fichaste salida a las {}	Shënove daljen në {}
+Clocking in again adds time that wasn't planned. Your manager sees it.	Timbrare di nuovo aggiunge tempo non pianificato. Il tuo responsabile lo vede.	Fichar entrada de nuevo agrega tiempo que no estaba planeado. Tu gerente lo ve.	Shënimi i hyrjes përsëri shton kohë të paplanifikuar. Menaxheri yt e sheh.
+Your shift today	Il tuo turno di oggi	Tu turno de hoy	Turni yt i sotëm
+18:00 – 23:00 · Main Branch	18:00 – 23:00 · Main Branch	18:00 – 23:00 · Main Branch	18:00 – 23:00 · Main Branch
+End your break and {}	Termina la pausa per {}	Termina tu descanso para {}	Mbaro pushimin për të {}
+Clock in as {}	Timbra l'entrata come {}	Ficha entrada como {}	Shëno hyrjen si {}
+Your break ends now.	La tua pausa finisce ora.	Tu descanso termina ahora.	Pushimi yt mbaron tani.
+Not you? Lock the till first.	Non sei tu? Blocca prima la cassa.	¿No eres tú? Bloquea primero la caja.	Nuk je ti? Blloko fillimisht arkën.
+No internet: you'll be clocked in when it's back	Niente internet: l'entrata verrà timbrata al ritorno della connessione	Sin internet: se fichará tu entrada cuando vuelva	Pa internet: hyrja do të shënohet kur të kthehet
+Your time counts from {}, when you tapped.	Il tuo tempo conta dalle {}, quando hai toccato.	Tu tiempo cuenta desde las {}, cuando tocaste.	Koha jote llogaritet nga {}, kur preke.
+You're not clocked in: your hours aren't recorded	Non hai timbrato l'entrata: le tue ore non vengono registrate	No has fichado entrada: tus horas no se registran	Nuk ke shënuar hyrjen: orët e tua nuk regjistrohen
+You're still clocked in at Blloku. Your manager was told.	Sei ancora in turno a Blloku. Il tuo responsabile è stato avvisato.	Sigues con la entrada fichada en Blloku. Tu gerente fue avisado.	Je ende i hyrë në Blloku. Menaxheri yt u njoftua.
+You're not clocked in. Clock in at the restaurant	Non hai timbrato l'entrata. Timbra al ristorante	No has fichado entrada. Ficha en el restaurante	Nuk ke shënuar hyrjen. Shëno hyrjen në restorant
+This phone isn't on the restaurant's Wi-Fi.	Questo telefono non è sul Wi-Fi del ristorante.	Este teléfono no está en el Wi-Fi del restaurante.	Ky telefon nuk është në Wi-Fi-n e restorantit.
+You're not clocked in. Clock in on a till	Non hai timbrato l'entrata. Timbra su una cassa	No has fichado entrada. Ficha en una caja	Nuk ke shënuar hyrjen. Shëno hyrjen në një arkë
+Clocking in from phones is switched off.	Timbrare dai telefoni è disattivato.	Fichar desde teléfonos está desactivado.	Shënimi i hyrjes nga telefonat është çaktivizuar.
+Clock in	Timbra l'entrata	Fichar entrada	Shëno hyrjen
+Nobody fixes their own hours	Nessuno corregge le proprie ore	Nadie corrige sus propias horas	Askush nuk korrigjon orët e veta
+Someone above you fixes them, and you see what they changed.	Le corregge qualcuno sopra di te e tu vedi cosa ha cambiato.	Las corrige alguien por encima de ti y tú ves qué cambió.	I korrigjon dikush mbi ty dhe ti sheh çfarë ka ndryshuar.
+You can't {}	Non puoi {}	No puedes {}	Nuk ke leje për të {}
+It needs “Fix worked hours”. The owner gives it in Users.	Serve “Correggi le ore lavorate”. Lo assegna il titolare in Utenti.	Necesita “Corregir las horas trabajadas”. Lo da el propietario en Usuarios.	Kërkon “Korrigjo orët e punuara”. E jep pronari te Përdoruesit.
+Sign in with your password to {}	Accedi con la password per {}	Inicia sesión con tu contraseña para {}	Hyr me fjalëkalimin për të {}
+A PIN does the floor work; fixing hours needs the password.	Il PIN basta per il lavoro in sala; per correggere le ore serve la password.	El PIN sirve para el trabajo en el salón; corregir horas necesita la contraseña.	PIN-i mjafton për punën në sallë; korrigjimi i orëve kërkon fjalëkalimin.
+You'd sign in with your password here.	Qui accederesti con la password.	Aquí iniciarías sesión con tu contraseña.	Këtu do të hyje me fjalëkalimin.
+Set the clock-out	Imposta l'uscita	Fijar la salida	Vendos daljen
+Fix worked hours	Correggi le ore lavorate	Corregir las horas trabajadas	Korrigjo orët e punuara
+Main Branch	Main Branch	Main Branch	Main Branch
+Mark as not worked	Segna come non lavorato	Marcar como no trabajado	Shëno si të papunuar
+Clock-in	Entrata	Entrada	Hyrja
+No clock-in	Nessuna timbratura	Sin fichaje	Pa shënim hyrjeje
+Clock-out	Uscita	Salida	Dalja
+Still clocked in	Ancora in turno	Aún con entrada fichada	Ende i hyrë
+No break	Nessuna pausa	Sin descanso	Pa pushim
+Saved. The difference goes into the next pay. {} was told.	Salvato. La differenza va nella prossima paga. {} è stato avvisato.	Guardado. La diferencia pasa al próximo pago. {} fue avisado.	U ruajt. Diferenca shkon te pagesa e radhës. {} u njoftua.
+Saved. {} sees the change on the shift.	Salvato. {} vede la modifica sul turno.	Guardado. {} ve el cambio en el turno.	U ruajt. {} e sheh ndryshimin te turni.
+Worked {}	Lavorato {}	Trabajado {}	Punuar {}
+set the clock-out	impostare l'uscita	fijar la salida	vendosur daljen
+fix worked hours	correggere le ore lavorate	corregir las horas trabajadas	korrigjuar orët e punuara
+Planned {} – {}{}	Previsto {} – {}{}	Planeado {} – {}{}	Planifikuar {} – {}{}
+Not planned	Non pianificato	No planificado	Jo i planifikuar
+The plan can't change once the shift started. Only the worked hours are fixed.	Il piano non può cambiare una volta iniziato il turno. Si correggono solo le ore lavorate.	El plan no puede cambiar una vez que empezó el turno. Solo se corrigen las horas trabajadas.	Plani nuk mund të ndryshojë pasi turni ka filluar. Korrigjohen vetëm orët e punuara.
+This month is already paid	Questo mese è già stato pagato	Este mes ya está pagado	Ky muaj është paguar tashmë
+You can still fix it. The difference goes into the next pay.	Puoi comunque correggerlo. La differenza va nella prossima paga.	Aún puedes corregirlo. La diferencia pasa al próximo pago.	Mund ta korrigjosh prapë. Diferenca shkon te pagesa e radhës.
+{} says: left at {}	{} dice: uscito alle {}	{} dice: salió a las {}	{} thotë: doli në {}
+Only a suggestion. You set the real time.	Solo un suggerimento. L'orario reale lo imposti tu.	Solo una sugerencia. Tú fijas la hora real.	Vetëm një sugjerim. Ti vendos orën e vërtetë.
+Use {}	Usa {}	Usar {}	Përdor {}
+Clocked in	Entrata timbrata	Entrada fichada	Hyrja e shënuar
+HH:mm	HH:mm	HH:mm	HH:mm
+Write it as 18:00	Scrivilo come 18:00	Escríbela como 18:00	Shkruaje si 18:00
+Was {}	Era {}	Era {}	Ishte {}
+Clocked out	Uscita timbrata	Salida fichada	Dalja e shënuar
+Write it as 23:00	Scrivilo come 23:00	Escríbela como 23:00	Shkruaje si 23:00
+Never clocked out	Uscita mai timbrata	Nunca fichó salida	Nuk ka shënuar kurrë daljen
+The next day	Il giorno dopo	Al día siguiente	Ditën tjetër
++ Add a break	+ Aggiungi una pausa	+ Agregar un descanso	+ Shto një pushim
+Worked	Lavorato	Trabajado	Punuar
+Why	Perché	Por qué	Pse
+e.g. Left after closing the till	es. È uscito dopo aver chiuso la cassa	p. ej. Salió después de cerrar la caja	p.sh. Doli pasi mbylli arkën
+e.g. The till was off when they arrived	es. La cassa era spenta quando è arrivato	p. ej. La caja estaba apagada cuando llegó	p.sh. Arka ishte e fikur kur arriti
+{} sees this on the shift: old time, new time, who and why.	{} lo vede sul turno: vecchio orario, nuovo orario, chi e perché.	{} lo ve en el turno: hora anterior, hora nueva, quién y por qué.	{} e sheh këtë te turni: ora e vjetër, ora e re, kush dhe pse.
+Changed before	Già modificato	Ya cambiado antes	Ndryshuar më parë
+Marked as not worked	Segnato come non lavorato	Marcado como no trabajado	Shënuar si i papunuar
+Worked {} – {}	Lavorato {} – {}	Trabajado {} – {}	Punuar {} – {}
+Planned {} – {}	Previsto {} – {}	Planeado {} – {}	Planifikuar {} – {}
+Not worked	Non lavorato	No trabajado	Pa punuar
+Marked as not worked. {} was told.	Segnato come non lavorato. {} è stato avvisato.	Marcado como no trabajado. {} fue avisado.	U shënua si i papunuar. {} u njoftua.
+mark shifts as not worked	segnare i turni come non lavorati	marcar turnos como no trabajados	shënuar turnet si të papunuara
+The shift isn't deleted	Il turno non viene eliminato	El turno no se elimina	Turni nuk fshihet
+It stays on the calendar as not worked, with its history. Its hours don't count.	Resta nel calendario come non lavorato, con la sua cronologia. Le sue ore non contano.	Queda en el calendario como no trabajado, con su historial. Sus horas no cuentan.	Mbetet në kalendar si i papunuar, me historikun e tij. Orët e tij nuk llogariten.
+e.g. Ill, called in the morning	es. Malato, ha chiamato al mattino	p. ej. Enfermo, llamó en la mañana	p.sh. Sëmurë, telefonoi në mëngjes
+(removed)	(rimosso)	(eliminado)	(hequr)
+Add worked hours	Aggiungi ore lavorate	Agregar horas trabajadas	Shto orë të punuara
+A shift worked without clocking in	Un turno lavorato senza timbrare l'entrata	Un turno trabajado sin fichar entrada	Një turn i punuar pa shënuar hyrjen
+Added. {} sees it in My shift.	Aggiunto. {} lo vede in Il mio turno.	Agregado. {} lo ve en Mi turno.	U shtua. {} e sheh te Turni im.
+add worked hours	aggiungere ore lavorate	agregar horas trabajadas	shtuar orë të punuara
+{} worked	{} lavorate	{} trabajadas	{} të punuara
+e.g. The till was broken, so nobody could clock in	es. La cassa era guasta, quindi nessuno poteva timbrare	p. ej. La caja estaba descompuesta, así que nadie pudo fichar	p.sh. Arka ishte e prishur, prandaj askush nuk mund të shënonte hyrjen
+It shows as added by you, with the reason. It's never counted twice: someone can't work at two places at once.	Appare come aggiunto da te, con il motivo. Non viene mai contato due volte: nessuno può lavorare in due posti insieme.	Aparece como agregado por ti, con el motivo. Nunca se cuenta dos veces: nadie puede trabajar en dos lugares a la vez.	Shfaqet si i shtuar nga ti, me arsyen. Nuk llogaritet kurrë dy herë: askush nuk mund të punojë në dy vende njëkohësisht.
+What was changed	Cosa è stato modificato	Qué se cambió	Çfarë u ndryshua
+Nothing was changed on this shift.	Su questo turno non è stato modificato nulla.	No se cambió nada en este turno.	Në këtë turn nuk u ndryshua asgjë.
 Team	Squadra	Equipo	Ekipi
 Staff member	Membro del personale	Miembro del personal	Anëtar i stafit
 Still to pay	Ancora da pagare	Por pagar	Ende për të paguar
@@ -5481,7 +5659,6 @@ Total to pay	Totale da pagare	Total a pagar	Totali për të paguar
 none on orders yet	ancora nessuna sugli ordini	todavía ninguna en pedidos	ende asnjë në porosi
 on top of pay	oltre alla paga	además del pago	mbi pagesën
 Workers to pay	Lavoratori da pagare	Trabajadores por pagar	Punëtorë për t'u paguar
-{} worked	{} lavorate	{} trabajadas	{} të punuara
 Temporary workers go here	Qui vanno i lavoratori temporanei	Aquí van los trabajadores temporales	Këtu shkojnë punëtorët e përkohshëm
 Cleaning staff go here	Qui va il personale delle pulizie	Aquí va el personal de limpieza	Këtu shkon stafi i pastrimit
 All paid	Tutti pagati	Todos pagados	Të gjithë të paguar
@@ -5601,7 +5778,6 @@ No shift planned. You can still clock in if your manager asked you to work.	Ness
 Start break	Inizia pausa	Iniciar descanso	Fillo pushimin
 Clock out	Timbra l'uscita	Fichar salida	Shëno daljen
 End break	Termina pausa	Terminar descanso	Mbaro pushimin
-Clock in	Timbra l'entrata	Fichar entrada	Shëno hyrjen
 For your {} shift	Per il tuo turno {}	Para tu turno de {}	Për turnin tënd {}
 Starts a shift that isn't planned	Inizia un turno non previsto	Empieza un turno no planeado	Fillon një turn të paplanifikuar
 Shift details	Dettagli turno	Detalles del turno	Detajet e turnit
@@ -5613,6 +5789,7 @@ On duty · {}	In servizio · {}	De servicio · {}	Në detyrë · {}
 Nothing planned	Niente in programma	Nada planeado	Asgjë e planifikuar
 New shifts show up here when your manager plans them.	I nuovi turni compaiono qui quando il tuo responsabile li pianifica.	Los nuevos turnos aparecen aquí cuando tu gerente los planea.	Turnet e reja shfaqen këtu kur menaxheri i planifikon.
 Clock in now	Timbra ora	Fichar ahora	Shëno hyrjen tani
+Tomorrow	Domani	Mañana	Nesër
 In {} days	Tra {} giorni	En {} días	Pas {} ditësh
 Worked and paid	Lavorato e pagato	Trabajado y pagado	Punuar dhe paguar
 this week	questa settimana	esta semana	këtë javë
@@ -5641,7 +5818,6 @@ Add another shift to take turns with {}.	Aggiungi un altro turno da alternare co
 Everyone works {} every week. Switch on to swap shifts week by week.	Tutti lavorano {} ogni settimana. Attiva per alternare i turni settimana per settimana.	Todos trabajan {} cada semana. Actívalo para alternar turnos semana a semana.	Të gjithë punojnë {} çdo javë. Aktivizoje për të ndërruar turnet javë pas jave.
 Days	Giorni	Días	Ditët
 Pick the days it runs	Scegli i giorni in cui si svolge	Elige los días en que se hace	Zgjidh ditët kur zhvillohet
-How long	Per quanto	Cuánto tiempo	Sa gjatë
 Forever	Per sempre	Para siempre	Përgjithmonë
 This keeps going until you stop it	Continua finché non lo fermi	Sigue hasta que lo detengas	Vazhdon derisa ta ndalosh
 For a time	Per un periodo	Por un tiempo	Për një kohë
@@ -5700,7 +5876,6 @@ A usual shift and who it's for	Un turno abituale e per chi è	Un turno habitual 
 Morning	Mattina	Mañana	Mëngjes
 Waiters' morning	Mattina camerieri	Mañana de meseros	Mëngjesi i kamarierëve
 Ends	Finisce	Termina	Mbaron
-The next day	Il giorno dopo	Al día siguiente	Ditën tjetër
 Start and end can't be the same.	Inizio e fine non possono coincidere.	El inicio y el fin no pueden ser iguales.	Fillimi dhe mbarimi nuk mund të jenë të njëjtë.
 New shift	Nuovo turno	Nuevo turno	Turn i ri
 Anyone who gets paid can be put on it.	Chiunque sia pagato può esservi assegnato.	Cualquiera que cobre puede ser asignado.	Kushdo që paguhet mund të vendoset në të.
@@ -5717,9 +5892,216 @@ No access to shifts	Nessun accesso ai turni	Sin acceso a turnos	Pa qasje te turn
 Your account needs a restaurant, a branch and “View Shifts”.	Il tuo account ha bisogno di un ristorante, una sede e “Vedere i turni”.	Tu cuenta necesita un restaurante, una sucursal y “Ver turnos”.	Llogaria jote ka nevojë për një restorant, një pikë dhe “Shiko turnet”.
 Couldn't load the schedule	Impossibile caricare il programma	No se pudo cargar el horario	Orari nuk u ngarkua
 Search staff	Cerca personale	Buscar personal	Kërko stafin
+Early and extra	Anticipo ed extra	Anticipado y extra	Herët dhe shtesë
+Clocking	Timbrature	Fichajes	Shënimet
+To plan	Da pianificare	Por planificar	Për t'u planifikuar
+Early time	Tempo in anticipo	Tiempo anticipado	Koha e hershme
+Staying longer	Restare più a lungo	Quedarse más tiempo	Qëndrim më i gjatë
+Extra time	Tempo extra	Tiempo extra	Koha shtesë
+Not clocked out	Uscita non timbrata	Sin salida fichada	Pa shënuar daljen
+Not clocked in	Entrata non timbrata	Sin entrada fichada	Pa shënuar hyrjen
+Swap	Scambio	Intercambio	Këmbim
+Giving a shift	Cedere un turno	Dar un turno	Dhënia e një turni
+Clock-in refused	Timbratura rifiutata	Fichaje rechazado	Hyrja u refuzua
+Shifts emptied	Turni svuotati	Turnos vaciados	Turne të boshatisura
+To answer	Da rispondere	Por responder	Për t'u përgjigjur
+Nothing waits for you	Niente ti aspetta	Nada te espera	Asgjë nuk të pret
+{} waiting · Main Branch	{} in attesa · Main Branch	{} en espera · Main Branch	{} në pritje · Main Branch
+Seen as a manager	Visto come responsabile	Visto como gerente	Parë si menaxher
+A manager's own early time is for an admin or the owner.	Il tempo in anticipo di un responsabile spetta a un amministratore o al titolare.	El tiempo anticipado de un gerente le corresponde a un administrador o al propietario.	Kohën e hershme të një menaxheri e vendos një administrator ose pronari.
+All answered	Tutto risposto	Todo respondido	Të gjitha u përgjigjën
+New questions come as notifications too.	Le nuove domande arrivano anche come notifiche.	Las preguntas nuevas también llegan como notificaciones.	Pyetjet e reja vijnë edhe si njoftime.
+Hide the days	Nascondi i giorni	Ocultar los días	Fshih ditët
+See the 6 days	Vedi i 6 giorni	Ver los 6 días	Shiko 6 ditët
+Mon 18:00 – 23:00	Lun 18:00 – 23:00	Lun 18:00 – 23:00	Hën 18:00 – 23:00
+Tue 18:00 – 23:00	Mar 18:00 – 23:00	Mar 18:00 – 23:00	Mar 18:00 – 23:00
+Thu 12:00 – 18:00	Gio 12:00 – 18:00	Jue 12:00 – 18:00	Enj 12:00 – 18:00
+Fri 18:00 – 23:00	Ven 18:00 – 23:00	Vie 18:00 – 23:00	Pre 18:00 – 23:00
+Sat 12:00 – 18:00	Sab 12:00 – 18:00	Sáb 12:00 – 18:00	Sht 12:00 – 18:00
+Sun 12:00 – 18:00	Dom 12:00 – 18:00	Dom 12:00 – 18:00	Die 12:00 – 18:00
+An admin or the owner answers a manager's early time.	Un amministratore o il titolare risponde per il tempo in anticipo di un responsabile.	Un administrador o el propietario responde por el tiempo anticipado de un gerente.	Një administrator ose pronari përgjigjet për kohën e hershme të një menaxheri.
+Someone above {}s answers this.	Risponde chi sta sopra {}.	Responde alguien por encima de {}.	Përgjigjet dikush mbi {}.
+Counted. The 40 min count with {}'s hours.	Contato. I 40 min contano con le ore di {}.	Contado. Los 40 min cuentan con las horas de {}.	U llogarit. 40 min llogariten me orët e {}.
+Don't count	Non contare	No contar	Mos e llogarit
+Not counted. {}'s hours count from the shift's start.	Non contato. Le ore di {} contano dall'inizio del turno.	No contado. Las horas de {} cuentan desde el inicio del turno.	Nuk u llogarit. Orët e {} llogariten nga fillimi i turnit.
+Allow	Consenti	Permitir	Lejo
+{} works till 00:00.	{} lavora fino alle 00:00.	{} trabaja hasta las 00:00.	{} punon deri në 00:00.
+{}'s hours count to 23:00.	Le ore di {} contano fino alle 23:00.	Las horas de {} cuentan hasta las 23:00.	Orët e {} llogariten deri në 23:00.
+Needs “Fix worked hours”	Serve “Correggi le ore lavorate”	Necesita “Corregir las horas trabajadas”	Kërkon “Korrigjo orët e punuara”
+Say yes	Di' sì	Di que sí	Thuaj po
+Done. {} and {} were told.	Fatto. {} e {} sono stati avvisati.	Listo. {} y {} fueron avisados.	U krye. {} dhe {} u njoftuan.
+Say no	Di' no	Di que no	Thuaj jo
+Said no. The shift stays {}'s; both were told.	Hai detto no. Il turno resta a {}; entrambi sono stati avvisati.	Dijiste que no. El turno sigue siendo de {}; ambos fueron avisados.	The thënë jo. Turni mbetet i {}; të dy u njoftuan.
+Seen	Visto	Visto	Parë
+Seen.	Visto.	Visto.	Parë.
+Plan someone else	Pianifica qualcun altro	Planifica a otra persona	Planifiko dikë tjetër
+Open Admin Hub → Shifts → Plan shifts to fill them.	Apri Admin Hub → Turni → Pianifica turni per riempirli.	Abre Admin Hub → Turnos → Planear turnos para llenarlos.	Hap Admin Hub → Turnet → Planifiko turnet për t'i plotësuar.
 Add shifts on {}	Aggiungi turni il {}	Agregar turnos el {}	Shto turne më {}
 No shifts	Nessun turno	Sin turnos	Pa turne
 {} on	{} in servizio	{} en turno	{} në punë
+Clock in on the spot	Timbra l'entrata sul posto	Ficha entrada en el momento	Shëno hyrjen aty për aty
+Decisions 1 and 2	Decisioni 1 e 2	Decisiones 1 y 2	Vendimet 1 dhe 2
+My shift today	Il mio turno di oggi	Mi turno de hoy	Turni im sot
+Decisions 1 to 5	Decisioni da 1 a 5	Decisiones 1 a 5	Vendimet 1 deri në 5
+Decision 6	Decisione 6	Decisión 6	Vendimi 6
+Managers' questions	Domande dei responsabili	Preguntas de los gerentes	Pyetjet e menaxherëve
+Decisions 3, 4, 6, 8, 11	Decisioni 3, 4, 6, 8, 11	Decisiones 3, 4, 6, 8, 11	Vendimet 3, 4, 6, 8, 11
+Fixing worked hours	Correzione delle ore lavorate	Corrección de las horas trabajadas	Korrigjimi i orëve të punuara
+Decisions 3 and 9	Decisioni 3 e 9	Decisiones 3 y 9	Vendimet 3 dhe 9
+The calendar	Il calendario	El calendario	Kalendari
+Decisions 4, 7, 8	Decisioni 4, 7, 8	Decisiones 4, 7, 8	Vendimet 4, 7, 8
+Decision 10	Decisione 10	Decisión 10	Vendimi 10
+Two branches	Due sedi	Dos sucursales	Dy pika
+Decision 8	Decisione 8	Decisión 8	Vendimi 8
+Someone removed	Qualcuno rimosso	Alguien eliminado	Dikush i hequr
+Decision 11	Decisione 11	Decisión 11	Vendimi 11
+Decisions 2 to 5, 10, 12	Decisioni da 2 a 5, 10, 12	Decisiones 2 a 5, 10, 12	Vendimet 2 deri në 5, 10, 12
+Preview cases	Anteprima dei casi	Vista previa de casos	Pamje paraprake e rasteve
+Shifts, step 7 · made-up data: nothing is saved or sent	Turni, passo 7 · dati inventati: nulla viene salvato o inviato	Turnos, paso 7 · datos inventados: no se guarda ni se envía nada	Turnet, hapi 7 · të dhëna të shpikura: asgjë nuk ruhet ose dërgohet
+Every case is back as it started.	Ogni caso è tornato com'era all'inizio.	Cada caso volvió a como empezó.	Çdo rast u kthye siç filloi.
+The window before work	La finestra prima del lavoro	La ventana antes del trabajo	Dritarja para punës
+It asks at the first work action in the POS and on the kitchen display: seating a table, starting an order, adding dishes, taking a payment, moving a kitchen ticket. Never in the Admin Hub, Inventory or Statistics.	Compare alla prima azione di lavoro nel POS e sul display cucina: accomodare un tavolo, iniziare un ordine, aggiungere piatti, incassare un pagamento, spostare un ticket di cucina. Mai in Admin Hub, Magazzino o Statistiche.	Aparece en la primera acción de trabajo en el POS y en la pantalla de cocina: sentar una mesa, empezar un pedido, agregar platos, cobrar un pago, mover un ticket de cocina. Nunca en Admin Hub, Inventario o Estadísticas.	Shfaqet te veprimi i parë i punës në POS dhe në ekranin e kuzhinës: uljen e një tavoline, nisjen e një porosie, shtimin e pjatave, marrjen e një pagese, zhvendosjen e një bilete kuzhine. Asnjëherë në Admin Hub, Inventar ose Statistika.
+Now: you're an owner who isn't paid, never asked.	Ora: sei un titolare non pagato, non ti viene mai chiesto nulla.	Ahora: eres un propietario que no cobra, nunca se te pregunta.	Tani: je një pronar që nuk paguhet, nuk të pyetet kurrë.
+Now: you're clocked in at {}. Actions go straight on.	Ora: hai timbrato l'entrata a {}. Le azioni proseguono subito.	Ahora: fichaste entrada en {}. Las acciones siguen de inmediato.	Tani: ke shënuar hyrjen në {}. Veprimet vazhdojnë menjëherë.
+Now: you're not clocked in. The next work action asks.	Ora: non hai timbrato l'entrata. La prossima azione di lavoro lo chiede.	Ahora: no has fichado entrada. La próxima acción de trabajo lo pregunta.	Tani: nuk ke shënuar hyrjen. Veprimi i radhës i punës e pyet.
+Clock me out	Timbra la mia uscita	Fichar mi salida	Shëno daljen time
+Show the window	Mostra la finestra	Mostrar la ventana	Shfaq dritaren
+The order would open now.	L'ordine si aprirebbe ora.	El pedido se abriría ahora.	Porosia do të hapej tani.
+An owner who isn't paid	Un titolare non pagato	Un propietario que no cobra	Një pronar që nuk paguhet
+Owners don't work shifts, so they're never asked.	I titolari non fanno turni, quindi non viene mai chiesto loro nulla.	Los propietarios no trabajan turnos, así que nunca se les pregunta.	Pronarët nuk punojnë turne, prandaj nuk pyeten kurrë.
+Try it for real: POS → Tables, seat a table or start an order	Provalo davvero: POS → Tavoli, accomoda un tavolo o inizia un ordine	Pruébalo de verdad: POS → Mesas, sienta una mesa o empieza un pedido	Provoje vërtet: POS → Tavolinat, ul një tavolinë ose nis një porosi
+POS → My shift, the card for right now	POS → Il mio turno, la scheda di adesso	POS → Mi turno, la tarjeta de ahora mismo	POS → Turni im, kartela e tanishme
+Pick a case; the buttons on the card move the story on.	Scegli un caso; i pulsanti sulla scheda fanno avanzare la storia.	Elige un caso; los botones de la tarjeta hacen avanzar la historia.	Zgjidh një rast; butonat në kartelë e çojnë historinë përpara.
+Starting	Inizio	Inicio	Fillimi
+Ending	Fine	Final	Mbarimi
+Breaks (when the owner turns them on)	Pause (quando il titolare le attiva)	Descansos (cuando el propietario los activa)	Pushimet (kur pronari i aktivizon)
+When clocking in can't happen	Quando non si può timbrare l'entrata	Cuando no se puede fichar entrada	Kur nuk mund të shënohet hyrja
+Shown in POS → My shift.	Mostrato in POS → Il mio turno.	Se muestra en POS → Mi turno.	Shfaqet te POS → Turni im.
+Breaks on	Pause attive	Descansos activados	Pushimet aktive
+Off: no Break button at all; hours are clock in to clock out.	Disattivato: nessun pulsante Pausa; le ore vanno dall'entrata all'uscita.	Desactivado: no hay botón Descanso; las horas van de la entrada a la salida.	Joaktiv: pa asnjë buton Pushim; orët shkojnë nga hyrja te dalja.
+Open POS → My shift	Apri POS → Il mio turno	Abre POS → Mi turno	Hap POS → Turni im
+Asked by someone else	Richiesto da qualcun altro	Pedido por otra persona	Kërkuar nga dikush tjetër
+Shows on top of POS → My shift with Yes and No.	Compare in cima a POS → Il mio turno con Sì e No.	Aparece arriba en POS → Mi turno con Sí y No.	Shfaqet sipër te POS → Turni im me Po dhe Jo.
+Someone asks you to take a shift	Qualcuno ti chiede di prendere un turno	Alguien te pide que tomes un turno	Dikush të kërkon të marrësh një turn
+Sara Basha, Friday 18:00 – 23:00.	Sara Basha, venerdì 18:00 – 23:00.	Sara Basha, viernes 18:00 – 23:00.	Sara Basha, e premte 18:00 – 23:00.
+Family dinner that evening	Cena di famiglia quella sera	Cena familiar esa noche	Darkë familjare atë mbrëmje
+Someone asks to swap	Qualcuno chiede uno scambio	Alguien pide un intercambio	Dikush kërkon një këmbim
+Dritan Gjoka: their Friday for your Saturday.	Dritan Gjoka: il suo venerdì per il tuo sabato.	Dritan Gjoka: su viernes por tu sábado.	Dritan Gjoka: e premtja e tij për të shtunën tënde.
+Saturday 12:00 – 18:00	Sabato 12:00 – 18:00	Sábado 12:00 – 18:00	E shtunë 12:00 – 18:00
+Asking yourself	Chiedere tu stesso	Pedirlo tú mismo	Kërkimi vetë
+From a coming shift in My shift (Shift details), or here.	Da un turno in arrivo in Il mio turno (Dettagli turno), o da qui.	Desde un turno próximo en Mi turno (Detalles del turno), o aquí.	Nga një turn që vjen te Turni im (Detajet e turnit), ose këtu.
+Ask someone to take my shift	Chiedi a qualcuno di prendere il mio turno	Pedir a alguien que tome mi turno	Kërkoji dikujt të marrë turnin tim
+Only waiters free then; busy ones are greyed with why.	Solo i camerieri liberi in quel momento; quelli occupati sono in grigio con il motivo.	Solo meseros libres en ese momento; los ocupados aparecen en gris con el motivo.	Vetëm kamarierët e lirë atëherë; të zënët janë gri me arsyen.
+Swap one of mine	Scambia uno dei miei	Intercambiar uno de los míos	Këmbe një nga të miat
+Pick the person, then which of their shifts you take.	Scegli la persona, poi quale dei suoi turni prendi.	Elige a la persona y luego cuál de sus turnos tomas.	Zgjidh personin, pastaj cilin nga turnet e tij merr.
+Where a swap is	A che punto è uno scambio	En qué paso está un intercambio	Ku është një këmbim
+Sets the step on your shift in 3 days (My shift → Coming up → Shift details).	Imposta il passaggio sul tuo turno tra 3 giorni (Il mio turno → In arrivo → Dettagli turno).	Fija el paso en tu turno de dentro de 3 días (Mi turno → Próximamente → Detalles del turno).	Vendos hapin te turni yt pas 3 ditësh (Turni im → Në vijim → Detajet e turnit).
+Set. See it on that shift in My shift.	Impostato. Vedilo su quel turno in Il mio turno.	Fijado. Míralo en ese turno en Mi turno.	U vendos. Shikoje te ai turn te Turni im.
+Swaps need a manager's yes	Gli scambi richiedono il sì di un responsabile	Los intercambios necesitan el sí de un gerente	Këmbimet kërkojnë po-në e një menaxheri
+On by default. Off: the other person's yes is enough.	Attivo per impostazione predefinita. Disattivato: basta il sì dell'altra persona.	Activado por defecto. Desactivado: basta el sí de la otra persona.	Aktiv si parazgjedhje. Joaktiv: mjafton po-ja e personit tjetër.
+Admin Hub → Shifts → To answer	Admin Hub → Turni → Da rispondere	Admin Hub → Turnos → Por responder	Admin Hub → Turnet → Për t'u përgjigjur
+Each question also comes as a notification. Someone above the person's role answers.	Ogni domanda arriva anche come notifica. Risponde chi sta sopra il ruolo della persona.	Cada pregunta también llega como notificación. Responde alguien por encima del rol de la persona.	Çdo pyetje vjen edhe si njoftim. Përgjigjet dikush mbi rolin e personit.
+Open the questions	Apri le domande	Abrir las preguntas	Hap pyetjet
+{} waiting: early time, staying longer, clock-outs, swaps, another branch, refused, removed.	{} in attesa: tempo in anticipo, restare più a lungo, uscite, scambi, un'altra sede, rifiutati, rimossi.	{} en espera: tiempo anticipado, quedarse más tiempo, salidas, intercambios, otra sucursal, rechazados, eliminados.	{} në pritje: koha e hershme, qëndrim më i gjatë, dalje, këmbime, një pikë tjetër, të refuzuara, të hequra.
+Put every question back	Rimetti tutte le domande	Devolver todas las preguntas	Ktheji të gjitha pyetjet
+After answering them all.	Dopo aver risposto a tutte.	Después de responderlas todas.	Pasi t'u përgjigjesh të gjitha.
+Put back	Rimesse	Devueltas	U kthyen
+Every question is back.	Tutte le domande sono tornate.	Todas las preguntas volvieron.	Të gjitha pyetjet u kthyen.
+Look as a manager	Guarda come responsabile	Ver como gerente	Shiko si menaxher
+A manager's own early time is then locked: an admin or the owner answers it.	Il tempo in anticipo di un responsabile è allora bloccato: risponde un amministratore o il titolare.	El tiempo anticipado de un gerente queda entonces bloqueado: responde un administrador o el propietario.	Koha e hershme e një menaxheri atëherë është e bllokuar: përgjigjet një administrator ose pronari.
+Signed in with a PIN	Accesso con PIN	Sesión iniciada con PIN	I hyrë me PIN
+Yes and No still work: a quick answer during the shift.	Sì e No funzionano ancora: una risposta rapida durante il turno.	Sí y No siguen funcionando: una respuesta rápida durante el turno.	Po dhe Jo punojnë prapë: një përgjigje e shpejtë gjatë turnit.
+The plan stays as it was; a reason is always written; the person sees each change.	Il piano resta com'era; il motivo viene sempre scritto; la persona vede ogni modifica.	El plan queda como estaba; siempre se escribe un motivo; la persona ve cada cambio.	Plani mbetet siç ishte; arsyeja shkruhet gjithmonë; personi sheh çdo ndryshim.
+A forgotten clock-out	Un'uscita dimenticata	Una salida olvidada	Një dalje e harruar
+Mira Leka says they left at 16:05: “Use it”, or set another time.	Mira Leka dice di essere uscita alle 16:05: “Usalo”, oppure imposta un altro orario.	Mira Leka dice que salió a las 16:05: “Usarla”, o fija otra hora.	Mira Leka thotë se doli në 16:05: “Përdore”, ose vendos një orë tjetër.
+A shift in a month already paid	Un turno in un mese già pagato	Un turno en un mes ya pagado	Një turn në një muaj të paguar tashmë
+Still fixable: the difference goes into the next pay.	Ancora correggibile: la differenza va nella prossima paga.	Aún se puede corregir: la diferencia pasa al próximo pago.	Ende i korrigjueshëm: diferenca shkon te pagesa e radhës.
+A shift past midnight	Un turno oltre la mezzanotte	Un turno pasada la medianoche	Një turn pas mesnatës
+18:00 – 02:00 (next day), night hours counted apart.	18:00 – 02:00 (giorno dopo), ore notturne contate a parte.	18:00 – 02:00 (día siguiente), horas nocturnas contadas aparte.	18:00 – 02:00 (ditën tjetër), orët e natës llogariten veçmas.
+Your own shift	Il tuo turno	Tu propio turno	Turni yt
+Nobody fixes their own hours.	Nessuno corregge le proprie ore.	Nadie corrige sus propias horas.	Askush nuk korrigjon orët e veta.
+A shift worked without clocking in (the till was broken).	Un turno lavorato senza timbrare l'entrata (la cassa era guasta).	Un turno trabajado sin fichar entrada (la caja estaba descompuesta).	Një turn i punuar pa shënuar hyrjen (arka ishte e prishur).
+Never deleted: it stays with its history.	Mai eliminato: resta con la sua cronologia.	Nunca se elimina: queda con su historial.	Nuk fshihet kurrë: mbetet me historikun e tij.
+Old time, new time, who and why.	Vecchio orario, nuovo orario, chi e perché.	Hora anterior, hora nueva, quién y por qué.	Ora e vjetër, ora e re, kush dhe pse.
+Who may	Chi può	Quién puede	Kush mundet
+The owner gave me “Fix worked hours”	Il titolare mi ha dato “Correggi le ore lavorate”	El propietario me dio “Corregir las horas trabajadas”	Pronari më dha “Korrigjo orët e punuara”
+you have it as an owner.	ce l'hai in quanto titolare.	lo tienes como propietario.	e ke si pronar.
+off until given.	disattivato finché non viene assegnato.	desactivado hasta que se otorgue.	joaktiv deri sa të jepet.
+Fixing hours needs the password.	Correggere le ore richiede la password.	Corregir horas necesita la contraseña.	Korrigjimi i orëve kërkon fjalëkalimin.
+Admin Hub → Shifts	Admin Hub → Turni	Admin Hub → Turnos	Admin Hub → Turnet
+Today's day window has a made-up team: late, early waiting, extra time, not clocked out, not clocked in, from Blloku not planned, past midnight. Yesterday: night hours, a fixed clock-out, a removed person.	La finestra di oggi ha un team inventato: in ritardo, anticipo in attesa, tempo extra, uscita non timbrata, entrata non timbrata, da Blloku non pianificato, oltre la mezzanotte. Ieri: ore notturne, un'uscita corretta, una persona rimossa.	La ventana de hoy tiene un equipo inventado: tarde, anticipado en espera, tiempo extra, sin salida fichada, sin entrada fichada, de Blloku no planificado, pasada la medianoche. Ayer: horas nocturnas, una salida corregida, una persona eliminada.	Dritarja e sotme ka një ekip të shpikur: me vonesë, herët në pritje, kohë shtesë, pa shënuar daljen, pa shënuar hyrjen, nga Blloku i paplanifikuar, pas mesnatës. Dje: orë nate, një dalje e korrigjuar, një person i hequr.
+Open today's day window	Apri la finestra di oggi	Abrir la ventana de hoy	Hap dritaren e sotme
+Fact pills on each person; a click opens the shift.	Pillole informative su ogni persona; un clic apre il turno.	Etiquetas informativas en cada persona; un clic abre el turno.	Etiketa informuese te çdo person; një klik hap turnin.
+Busy at another branch	Occupato in un'altra sede	Ocupado en otra sucursal	I zënë në një pikë tjetër
+Tomorrow, + or Add now: Luan works at Blloku 18:00 – 23:00, so is greyed out.	Domani, + o Aggiungi ora: Luan lavora a Blloku 18:00 – 23:00, quindi è in grigio.	Mañana, + o Agregar ahora: Luan trabaja en Blloku 18:00 – 23:00, así que aparece en gris.	Nesër, + ose Shto tani: Luani punon në Blloku 18:00 – 23:00, prandaj është gri.
+Open Admin Hub → Shifts	Apri Admin Hub → Turni	Abre Admin Hub → Turnos	Hap Admin Hub → Turnet
+Your own shifts	I tuoi turni	Tus propios turnos	Turnet e tua
+Told at once; many at once are one message. Bell and phone.	Comunicati subito; molti insieme sono un solo messaggio. Campanella e telefono.	Se avisa de inmediato; muchos a la vez son un solo mensaje. Campana y teléfono.	Njoftohen menjëherë; shumë njëherësh janë një mesazh. Zilja dhe telefoni.
+You have 20 new shifts	Hai 20 nuovi turni	Tienes 20 turnos nuevos	Ke 20 turne të reja
+From Monday 7 to Sunday 27. See them in My shift.	Da lunedì 7 a domenica 27. Vedili in Il mio turno.	Del lunes 7 al domingo 27. Velos en Mi turno.	Nga e hëna 7 deri të dielën 27. Shiko ato te Turni im.
+You're on Monday 18:00 – 23:00	Sei di turno lunedì 18:00 – 23:00	Estás el lunes 18:00 – 23:00	Ke turn të hënën 18:00 – 23:00
+Ilir Marku planned it.	L'ha pianificato Ilir Marku.	Lo planeó Ilir Marku.	E planifikoi Ilir Marku.
+Your Monday shift moved to 19:00	Il tuo turno di lunedì è stato spostato alle 19:00	Tu turno del lunes se movió a las 19:00	Turni yt i së hënës u zhvendos në 19:00
+Now 19:00 – 00:00.	Ora 19:00 – 00:00.	Ahora 19:00 – 00:00.	Tani 19:00 – 00:00.
+Your Monday shift was cancelled	Il tuo turno di lunedì è stato annullato	Tu turno del lunes se canceló	Turni yt i së hënës u anulua
+18:00 – 23:00 isn't yours any more.	18:00 – 23:00 non è più tuo.	18:00 – 23:00 ya no es tuyo.	18:00 – 23:00 nuk është më i yti.
+Tomorrow you work 18:00 – 23:00	Domani lavori 18:00 – 23:00	Mañana trabajas 18:00 – 23:00	Nesër punon 18:00 – 23:00
+A reminder, 1 day before (Settings → Shifts).	Un promemoria, 1 giorno prima (Impostazioni → Turni).	Un recordatorio, 1 día antes (Configuración → Turnos).	Një kujtesë, 1 ditë më parë (Cilësimet → Turnet).
+Tomorrow's shift changed: now 19:00 – 00:00	Il turno di domani è cambiato: ora 19:00 – 00:00	El turno de mañana cambió: ahora 19:00 – 00:00	Turni i nesërm ndryshoi: tani 19:00 – 00:00
+A shift changed after its reminder gets a new message.	Un turno cambiato dopo il suo promemoria riceve un nuovo messaggio.	Un turno que cambia después de su recordatorio recibe un mensaje nuevo.	Një turn që ndryshon pas kujtesës së tij merr një mesazh të ri.
+Ilir Marku set your clock-out to 23:15	Ilir Marku ha impostato la tua uscita alle 23:15	Ilir Marku fijó tu salida a las 23:15	Ilir Marku e vendosi daljen tënde në 23:15
+“You left after closing the till.”	“Sei uscito dopo aver chiuso la cassa.”	“Saliste después de cerrar la caja.”	“Ike pasi mbylle arkën.”
+HISTORY:mock-m-y3	HISTORY:mock-m-y3	HISTORY:mock-m-y3	HISTORY:mock-m-y3
+Sara Basha asks you to take a shift	Sara Basha ti chiede di prendere un turno	Sara Basha te pide que tomes un turno	Sara Basha të kërkon të marrësh një turn
+Friday 18:00 – 23:00. Say yes or no in My shift.	Venerdì 18:00 – 23:00. Rispondi sì o no in Il mio turno.	Viernes 18:00 – 23:00. Responde sí o no en Mi turno.	E premte 18:00 – 23:00. Thuaj po ose jo te Turni im.
+For the managers	Per i responsabili	Para los gerentes	Për menaxherët
+Sara Basha hasn't clocked in	Sara Basha non ha timbrato l'entrata	Sara Basha no ha fichado entrada	Sara Basha nuk ka shënuar hyrjen
+The shift started at 18:00.	Il turno è iniziato alle 18:00.	El turno empezó a las 18:00.	Turni filloi në 18:00.
+Arben Hoxha came 40 min early. Count it?	Arben Hoxha è arrivato 40 min prima. Lo conto?	Arben Hoxha llegó 40 min antes. ¿Se cuenta?	Arben Hoxha erdhi 40 min më herët. Ta llogaris?
+Clocked in at 17:20.	Entrata timbrata alle 17:20.	Entrada fichada a las 17:20.	Hyrja u shënua në 17:20.
+Mira Leka works 1 more hour, till 00:00	Mira Leka lavora 1 ora in più, fino alle 00:00	Mira Leka trabaja 1 hora más, hasta las 00:00	Mira Leka punon 1 orë më shumë, deri në 00:00
+The shift shows the extra time.	Il turno mostra il tempo extra.	El turno muestra el tiempo extra.	Turni shfaq kohën shtesë.
+Mira Leka hasn't clocked out	Mira Leka non ha timbrato l'uscita	Mira Leka no ha fichado salida	Mira Leka nuk ka shënuar daljen
+The shift ended at 16:00. Set the time.	Il turno è finito alle 16:00. Imposta l'orario.	El turno terminó a las 16:00. Fija la hora.	Turni mbaroi në 16:00. Vendos orën.
+FIX:mock-a-mira	FIX:mock-a-mira	FIX:mock-a-mira	FIX:mock-a-mira
+Luan Berisha from Blloku clocked in here	Luan Berisha di Blloku ha timbrato l'entrata qui	Luan Berisha de Blloku fichó entrada aquí	Luan Berisha nga Blloku shënoi hyrjen këtu
+Not planned at Main Branch today.	Oggi non è pianificato a Main Branch.	Hoy no está planeado en Main Branch.	Sot nuk është i planifikuar në Main Branch.
+Olsi Tafa's 6 shifts next week are gone	I 6 turni di Olsi Tafa della prossima settimana non ci sono più	Los 6 turnos de Olsi Tafa de la próxima semana ya no están	6 turnet e Olsi Tafës javën tjetër u larguan
+Plan someone else.	Pianifica qualcun altro.	Planifica a otra persona.	Planifiko dikë tjetër.
+Reminders in Profile	Promemoria nel Profilo	Recordatorios en el Perfil	Kujtesat te Profili
+Each person can switch reminders off in Profile → Notifications; changes always come.	Ognuno può disattivare i promemoria in Profilo → Notifiche; le modifiche arrivano sempre.	Cada persona puede desactivar los recordatorios en Perfil → Notificaciones; los cambios siempre llegan.	Secili mund t'i çaktivizojë kujtesat te Profili → Njoftimet; ndryshimet vijnë gjithmonë.
+In Profile → Notifications the reminders have their own switch.	In Profilo → Notifiche i promemoria hanno un interruttore a parte.	En Perfil → Notificaciones los recordatorios tienen su propio interruptor.	Te Profili → Njoftimet kujtesat kanë çelësin e tyre.
+Several branches, never at the same time	Più sedi, mai nello stesso momento	Varias sucursales, nunca al mismo tiempo	Disa pika, kurrë në të njëjtën kohë
+Where someone works	Dove lavora una persona	Dónde trabaja alguien	Ku punon dikush
+Someone above them picks the branches; each one's planner lists them.	Chi sta sopra sceglie le sedi; il pianificatore di ciascuna le elenca.	Alguien por encima elige las sucursales; el planificador de cada una las lista.	Dikush mbi ta zgjedh pikat; planifikuesi i secilës i liston.
+Helping at another branch	Aiutare in un'altra sede	Ayudar en otra sucursal	Të ndihmosh në një pikë tjetër
+The clock-in window on a Blloku till.	La finestra di timbratura su una cassa di Blloku.	La ventana de fichaje en una caja de Blloku.	Dritarja e hyrjes në një arkë të Blloku.
+My shift while helping there	Il mio turno mentre aiuto lì	Mi turno mientras ayudo allí	Turni im ndërsa ndihmoj atje
+On duty at Blloku, not planned.	In servizio a Blloku, non pianificato.	De servicio en Blloku, no planificado.	Në shërbim në Blloku, jo i planifikuar.
+Luan Berisha from Blloku, not planned, today.	Luan Berisha di Blloku, non pianificato, oggi.	Luan Berisha de Blloku, no planificado, hoy.	Luan Berisha nga Blloku, i paplanifikuar, sot.
+Removing someone from the staff	Rimuovere qualcuno dal personale	Eliminar a alguien del personal	Heqja e dikujt nga stafi
+Their shifts not started yet go; worked shifts, history and Salary stay.	I turni non ancora iniziati vengono eliminati; turni lavorati, cronologia e Stipendi restano.	Sus turnos que aún no empezaron se eliminan; los turnos trabajados, el historial y los Salarios se quedan.	Turnet që nuk kanë filluar fshihen; turnet e punuara, historiku dhe Rrogat mbeten.
+Admin Hub → Users → a role → ⋮ → Remove: the window says what happens to the shifts	Admin Hub → Utenti → un ruolo → ⋮ → Rimuovi: la finestra dice cosa succede ai turni	Admin Hub → Usuarios → un rol → ⋮ → Eliminar: la ventana dice qué pasa con los turnos	Admin Hub → Përdoruesit → një rol → ⋮ → Hiq: dritarja thotë çfarë ndodh me turnet
+The managers' message: plan someone else.	Il messaggio ai responsabili: pianifica qualcun altro.	El mensaje a los gerentes: planifica a otra persona.	Mesazhi për menaxherët: planifiko dikë tjetër.
+A removed person's worked shift	Il turno lavorato di una persona rimossa	El turno trabajado de una persona eliminada	Turni i punuar i një personi të hequr
+Yesterday in the calendar: “Olsi Tafa (removed)”, hours kept.	Ieri nel calendario: “Olsi Tafa (rimosso)”, ore conservate.	Ayer en el calendario: “Olsi Tafa (eliminado)”, horas conservadas.	Dje në kalendar: “Olsi Tafa (hequr)”, orët të ruajtura.
+Admin Hub → Settings → Shifts	Admin Hub → Impostazioni → Turni	Admin Hub → Configuración → Turnos	Admin Hub → Cilësimet → Turnet
+Phones, reminders, forgotten clock-outs, early and extra time per role, breaks, swaps, shift reminders.	Telefoni, promemoria, uscite dimenticate, anticipo ed extra per ruolo, pause, scambi, promemoria dei turni.	Teléfonos, recordatorios, salidas olvidadas, tiempo anticipado y extra por rol, descansos, intercambios, recordatorios de turnos.	Telefonat, kujtesat, daljet e harruara, koha e hershme dhe shtesë për rol, pushimet, këmbimet, kujtesat e turneve.
+Open Admin Hub → Settings → Shifts	Apri Admin Hub → Impostazioni → Turni	Abre Admin Hub → Configuración → Turnos	Hap Admin Hub → Cilësimet → Turnet
+On the restaurant's Wi-Fi only. Off: tills, tablets and the kitchen display.	Solo sul Wi-Fi del ristorante. Disattivato: casse, tablet e display cucina.	Solo en el Wi-Fi del restaurante. Desactivado: cajas, tabletas y pantalla de cocina.	Vetëm në Wi-Fi-n e restorantit. Joaktiv: arkat, tabletët dhe ekrani i kuzhinës.
+Off by default.	Disattivato per impostazione predefinita.	Desactivado por defecto.	Joaktiv si parazgjedhje.
+Who gets put on shifts	Chi viene messo nei turni	Quién se pone en los turnos	Kush vihet në turne
+Only people who get paid. The owner decides who gets paid: Users → a role → Pay. An owner who works some days gets a working role too; someone helping for free gets pay 0.	Solo le persone pagate. Il titolare decide chi viene pagato: Utenti → un ruolo → Paga. Un titolare che lavora alcuni giorni riceve anche un ruolo operativo; chi aiuta gratis ha paga 0.	Solo las personas que cobran. El propietario decide quién cobra: Usuarios → un rol → Pagar. Un propietario que trabaja algunos días también recibe un rol de trabajo; quien ayuda gratis tiene pago 0.	Vetëm njerëzit që paguhen. Pronari vendos kush paguhet: Përdoruesit → një rol → Paguaj. Një pronar që punon disa ditë merr edhe një rol pune; kush ndihmon falas ka pagë 0.
+Open Admin Hub → Users	Apri Admin Hub → Utenti	Abre Admin Hub → Usuarios	Hap Admin Hub → Përdoruesit
+One button with the name. Closing it starts nothing.	Un solo pulsante con il nome. Chiuderla non avvia nulla.	Un solo botón con el nombre. Cerrarla no inicia nada.	Një buton i vetëm me emrin. Mbyllja e saj nuk nis asgjë.
+It still clocks in; the manager sees “not planned”.	Timbra comunque l'entrata; il responsabile vede “non pianificato”.	Igual ficha entrada; el gerente ve “no planificado”.	Prapë shënon hyrjen; menaxheri sheh “jo i planifikuar”.
+Clocked in at that branch; its manager is told.	Entrata timbrata in quella sede; il suo responsabile viene avvisato.	Entrada fichada en esa sucursal; se avisa a su gerente.	Hyrja shënohet në atë pikë; menaxheri i saj njoftohet.
+Working again after clocking out: it asks once more.	Riprendere il lavoro dopo aver timbrato l'uscita: lo chiede di nuovo.	Volver a trabajar después de fichar salida: lo pregunta otra vez.	Rifillimi i punës pas shënimit të daljes: pyet edhe një herë.
+“End your break and start the order”.	“Termina la pausa per iniziare l'ordine”.	“Termina tu descanso para empezar el pedido”.	“Mbaro pushimin për të filluar porosinë”.
+The order opens; clocked in by itself when it's back (8 s here).	L'ordine si apre; l'entrata viene timbrata da sola al ritorno della connessione (8 s qui).	El pedido se abre; la entrada se ficha sola cuando vuelve la conexión (8 s aquí).	Porosia hapet; hyrja shënohet vetë kur kthehet lidhja (8 s këtu).
+The order opens; a red line, a reminder every 15 min, the manager told.	L'ordine si apre; una riga rossa, un promemoria ogni 15 min, il responsabile avvisato.	El pedido se abre; una línea roja, un recordatorio cada 15 min, se avisa al gerente.	Porosia hapet; një vijë e kuqe, një kujtesë çdo 15 min, menaxheri njoftohet.
+No window: “Clock in at the restaurant”.	Nessuna finestra: “Timbra l'entrata al ristorante”.	Sin ventana: “Ficha entrada en el restaurante”.	Pa dritare: “Shëno hyrjen në restorant”.
+No window: “Clock in on a till”.	Nessuna finestra: “Timbra l'entrata su una cassa”.	Sin ventana: “Ficha entrada en una caja”.	Pa dritare: “Shëno hyrjen në një arkë”.
 Nobody works yet	Ancora nessuno lavora	Aún no trabaja nadie	Ende nuk punon askush
 {} working · {}	{} al lavoro · {}	{} trabajando · {}	{} në punë · {}
 Others	Altri	Otros	Të tjerë
@@ -5738,9 +6120,12 @@ Add to {} · {}	Aggiungi a {} · {}	Agregar a {} · {}	Shto te {} · {}
 Find someone	Trova qualcuno	Buscar a alguien	Gjej dikë
 Everyone is on this shift.	Tutti sono in questo turno.	Todos están en este turno.	Të gjithë janë në këtë turn.
 Nobody matches.	Nessun risultato.	Nadie coincide.	Asnjë përputhje.
+at {} · not here then	alle {} · non qui in quel momento	a las {} · no aquí entonces	në {} · jo këtu atëherë
+{} works at {}. Nobody works in two places at once.	{} lavora a {}. Nessuno lavora in due posti insieme.	{} trabaja en {}. Nadie trabaja en dos lugares a la vez.	{} punon në {}. Askush nuk punon në dy vende njëkohësisht.
 Works {}	Lavora {}	Trabaja {}	Punon {}
 Change {}'s shift	Modifica il turno di {}	Cambiar el turno de {}	Ndrysho turnin e {}
 Remove {} from this day	Togli {} da questo giorno	Quitar a {} de este día	Hiq {} nga kjo ditë
+Fix {}'s worked hours	Correggi le ore lavorate di {}	Corregir las horas trabajadas de {}	Korrigjo orët e punuara të {}
 Correct {}'s hours	Correggi le ore di {}	Corregir las horas de {}	Korrigjo orët e {}
 Record {}'s hours	Registra le ore di {}	Registrar las horas de {}	Regjistro orët e {}
 Add for specific hours	Aggiungi per orari specifici	Agregar para horas específicas	Shto për orë të caktuara
@@ -5749,8 +6134,6 @@ Add {} · {}–{}	Aggiungi {} · {}–{}	Agregar {} · {}–{}	Shto {} · {}–{
 Pick someone	Scegli qualcuno	Elige a alguien	Zgjidh dikë
 Planned	Previsto	Planeado	Planifikuar
 Not in yet	Non ancora arrivato	Aún no llega	Ende pa ardhur
-Worked	Lavorato	Trabajado	Punuar
-No clock-in	Nessuna timbratura	Sin fichaje	Pa shënim hyrjeje
 All shifts	Tutti i turni	Todos los turnos	Të gjitha turnet
 Working now	Al lavoro ora	Trabajando ahora	Në punë tani
 Weeks	Settimane	Semanas	Javë
@@ -5769,10 +6152,7 @@ Super admins	Super admin	Superadministradores	Super administratorë
 All staff	Tutto il personale	Todo el personal	Gjithë stafi
 {}, {} {} · times in {}	{}, {} {} · orari in {}	{}, {} {} · horas en {}	{}, {} {} · oraret në {}
 Team member	Membro del team	Miembro del equipo	Anëtar i ekipit
-Clocked in	Entrata timbrata	Entrada fichada	Hyrja e shënuar
-Clocked out	Uscita timbrata	Salida fichada	Dalja e shënuar
 Still working	Ancora al lavoro	Sigue trabajando	Ende në punë
-Breaks	Pause	Descansos	Pushime
 Paid break	Pausa pagata	Descanso pagado	Pushim i paguar
 {} (unpaid)	{} (non pagata)	{} (no pagado)	{} (i papaguar)
 Edit shift	Modifica turno	Editar turno	Ndrysho turnin
@@ -5785,7 +6165,6 @@ Schedule shift	Programma turno	Programar turno	Planifiko turnin
 Times shown in {}. Use the next date for an overnight shift.	Orari mostrati in {}. Usa la data successiva per un turno notturno.	Horas mostradas en {}. Usa la fecha siguiente para un turno nocturno.	Oraret shfaqen në {}. Përdor datën tjetër për një turn nate.
 Select staff	Seleziona personale	Seleccionar personal	Zgjidh stafin
 No active staff in this branch. Assign staff to the branch before scheduling.	Nessun personale attivo in questa sede. Assegna personale alla sede prima di programmare.	No hay personal activo en esta sucursal. Asigna personal a la sucursal antes de programar.	Asnjë staf aktiv në këtë pikë. Cakto staf në pikë para planifikimit.
-HH:mm	HH:mm	HH:mm	HH:mm
 Reason for correction	Motivo della correzione	Motivo de la corrección	Arsyeja e korrigjimit
 Shift notes	Note del turno	Notas del turno	Shënimet e turnit
 Explain why the attendance needs correcting	Spiega perché la presenza va corretta	Explica por qué hay que corregir la asistencia	Shpjego pse duhet korrigjuar pjesëmarrja
@@ -5820,6 +6199,42 @@ Your break has started.	La tua pausa è iniziata.	Tu descanso empezó.	Pushimi y
 Shift saved.	Turno salvato.	Turno guardado.	Turni u ruajt.
 Attendance corrected. The change has been recorded.	Presenza corretta. La modifica è stata registrata.	Asistencia corregida. El cambio quedó registrado.	Pjesëmarrja u korrigjua. Ndryshimi u regjistrua.
 Couldn't connect to shifts. Check your connection and try again.	Impossibile collegarsi ai turni. Controlla la connessione e riprova.	No se pudo conectar con los turnos. Revisa tu conexión e inténtalo de nuevo.	Lidhja me turnet dështoi. Kontrollo lidhjen dhe provo përsëri.
+Sunday 18:00 – 23:00	Domenica 18:00 – 23:00	Domingo 18:00 – 23:00	E diel 18:00 – 23:00
+Friday 12:00 – 18:00	Venerdì 12:00 – 18:00	Viernes 12:00 – 18:00	E premte 12:00 – 18:00
+Monday 18:00 – 23:00	Lunedì 18:00 – 23:00	Lunes 18:00 – 23:00	E hënë 18:00 – 23:00
+Works then: 18:00 – 23:00	Lavora in quel momento: 18:00 – 23:00	Trabaja entonces: 18:00 – 23:00	Punon atëherë: 18:00 – 23:00
+Luan Berisha	Luan Berisha	Luan Berisha	Luan Berisha
+At Blloku then: 17:00 – 23:00	A Blloku in quel momento: 17:00 – 23:00	En Blloku entonces: 17:00 – 23:00	Në Blloku atëherë: 17:00 – 23:00
+Ask someone to take it	Chiedi a qualcuno di prenderlo	Pide a alguien que lo tome	Kërkoji dikujt ta marrë
+Swap with someone	Scambia con qualcuno	Intercambia con alguien	Këmbe me dikë
+Your shift: {}	Il tuo turno: {}	Tu turno: {}	Turni yt: {}
+Asked. {} answers first, then a manager.	Richiesto. Risponde prima {}, poi un responsabile.	Solicitado. Responde primero {}, luego un gerente.	U kërkua. Përgjigjet fillimisht {}, pastaj një menaxher.
+Take my shift	Prendi il mio turno	Toma mi turno	Merr turnin tim
+Someone works it instead of you	Qualcuno lo lavora al posto tuo	Alguien lo trabaja en tu lugar	Dikush e punon në vendin tënd
+Swap with me	Scambia con me	Intercambia conmigo	Këmbe me mua
+You take one of theirs	Tu prendi uno dei loro	Tú tomas uno de los suyos	Ti merr një nga të tijtë
+Waiters only: the shift is for waiters	Solo camerieri: il turno è per i camerieri	Solo meseros: el turno es para meseros	Vetëm kamarierë: turni është për kamarierë
+Free then	Libero in quel momento	Libre entonces	I lirë atëherë
+Which of {}'s shifts do you take?	Quale dei turni di {} prendi?	¿Cuál de los turnos de {} tomas?	Cilin nga turnet e {} merr?
+A note	Una nota	Una nota	Një shënim
+e.g. Family dinner that evening	es. Cena di famiglia quella sera	p. ej. Cena familiar esa noche	p.sh. Darkë familjare atë mbrëmje
+{} says yes first, then a manager	Dice sì prima {}, poi un responsabile	Primero dice que sí {}, luego un gerente	Fillimisht thotë po {}, pastaj një menaxher
+Nobody answers before the shift starts: it stays yours. All of you are told at each step.	Se nessuno risponde prima dell'inizio del turno, resta tuo. Tutti voi venite avvisati a ogni passaggio.	Si nadie responde antes de que empiece el turno, sigue siendo tuyo. Todos ustedes reciben aviso en cada paso.	Nëse askush nuk përgjigjet para fillimit të turnit, mbetet yti. Të gjithë njoftoheni në çdo hap.
+Rruga e Kavajës 12, Tirana	Rruga e Kavajës 12, Tirana	Rruga e Kavajës 12, Tirana	Rruga e Kavajës 12, Tirana
+Blloku	Blloku	Blloku	Blloku
+Rruga Pjetër Bogdani 7, Tirana	Rruga Pjetër Bogdani 7, Tirana	Rruga Pjetër Bogdani 7, Tirana	Rruga Pjetër Bogdani 7, Tirana
+Durrës	Durrës	Durrës	Durrës
+Lungomare, Durrës	Lungomare, Durrës	Lungomare, Durrës	Lungomare, Durrës
+Luan	Luan	Luan	Luan
+Dritan	Dritan	Dritan	Dritan
+Where they work	Dove lavorano	Dónde trabajan	Ku punojnë
+Branches this person can be planned at	Sedi in cui questa persona può essere pianificata	Sucursales donde esta persona puede ser planificada	Pikat ku ky person mund të planifikohet
+Saved. {} shows in those branches' planners.	Salvato. {} compare nei pianificatori di quelle sedi.	Guardado. {} aparece en los planificadores de esas sucursales.	U ruajt. {} shfaqet te planifikuesit e atyre pikave.
+Never two places at once	Mai in due posti insieme	Nunca en dos lugares a la vez	Kurrë në dy vende njëkohësisht
+On Main 18:00 – 23:00 means {} can't plan them then. Each branch's planner shows when they're busy elsewhere.	Main 18:00 – 23:00 significa che {} non può pianificarli in quel momento. Il pianificatore di ogni sede mostra quando sono occupati altrove.	Main 18:00 – 23:00 significa que {} no puede planificarlos entonces. El planificador de cada sucursal muestra cuándo están ocupados en otro lugar.	Main 18:00 – 23:00 do të thotë që {} nuk mund t'i planifikojë atëherë. Planifikuesi i çdo pike tregon kur janë të zënë gjetkë.
+One pay	Una sola paga	Un solo pago	Një pagë
+Hours from every branch count together in Salary.	Le ore di ogni sede contano insieme in Stipendi.	Las horas de cada sucursal cuentan juntas en Salarios.	Orët nga çdo pikë llogariten së bashku te Rrogat.
+Helping once somewhere else? If they may sign in on that branch's till, they can clock in there: it shows as not planned and its manager is told.	Aiutano una volta altrove? Se possono accedere alla cassa di quella sede, possono timbrare l'entrata lì: risulta non pianificato e il suo responsabile viene avvisato.	¿Ayudan una vez en otro lugar? Si pueden iniciar sesión en la caja de esa sucursal, pueden fichar entrada allí: aparece como no planificado y se avisa a su gerente.	Ndihmojnë një herë gjetkë? Nëse mund të hyjnë në arkën e asaj pike, mund të shënojnë hyrjen atje: shfaqet si i paplanifikuar dhe menaxheri i saj njoftohet.
 1st Floor	1° piano	Piso 1	Kati 1
 2nd Floor	2° piano	Piso 2	Kati 2
 3rd Floor	3° piano	Piso 3	Kati 3
@@ -6012,6 +6427,7 @@ Booking moved to {}	Prenotazione spostata a {}	Reserva movida a {}	Rezervimi u z
 {}: {} minutes more	{}: {} minuti in più	{}: {} minutos más	{}: {} minuta më shumë
 The booking is waiting	La prenotazione è in attesa	La reserva está esperando	Rezervimi është në pritje
 {}: clock restarted	{}: tempo ripartito	{}: reloj reiniciado	{}: ora rinisi
+seat the table	accomodare il tavolo	sentar la mesa	ulur tavolinën
 {} seated	{} accomodati	{} sentados	{} u ulën
 Guest count updated	Numero ospiti aggiornato	Número de comensales actualizado	Numri i mysafirëve u përditësua
 Bill requested for {}	Conto richiesto per {}	Cuenta pedida para {}	Fatura u kërkua për {}
@@ -6070,6 +6486,7 @@ Guests moved to another table	Ospiti spostati a un altro tavolo	Comensales movid
 No branch selected	Nessuna sede selezionata	Ninguna sucursal seleccionada	Asnjë pikë e zgjedhur
 No restaurant branch is assigned to this user	Nessuna sede del ristorante è assegnata a questo utente	No hay ninguna sucursal asignada a este usuario	Asnjë pikë e restorantit nuk i është caktuar këtij përdoruesi
 Switch workspace	Cambia area di lavoro	Cambiar espacio de trabajo	Ndrysho hapësirën e punës
+take the payment	incassare il pagamento	cobrar el pago	marrë pagesën
 Back to workspaces	Torna alle aree di lavoro	Volver a los espacios de trabajo	Kthehu te hapësirat e punës
 Approximate amounts, at {}. Payments stay in {}.	Importi approssimativi, al tasso {}. I pagamenti si fanno in {}.	Montos aproximados, al tipo de cambio {}. Los pagos se hacen en {}.	Shuma të përafërta, me kursin {}. Pagesat bëhen në {}.
 Payments stay in {}.	I pagamenti si fanno in {}.	Los pagos se hacen en {}.	Pagesat bëhen në {}.
@@ -6797,7 +7214,7 @@ Only someone who manages devices can connect this one.	Solo chi gestisce i dispo
 Only active or provisioning devices can be paired	Solo i dispositivi attivi o in configurazione possono essere associati	Solo se pueden vincular dispositivos activos o en configuración	Vetëm pajisjet aktive ose në konfigurim mund të lidhen
 Device pairing token not found	Codice di associazione del dispositivo non trovato	Código de vinculación del dispositivo no encontrado	Kodi i lidhjes së pajisjes nuk u gjet
 Only someone who manages devices can disconnect this one.	Solo chi gestisce i dispositivi può scollegare questo.	Solo quien gestiona los dispositivos puede desconectar este.	Vetëm ai që menaxhon pajisjet mund ta shkëpusë këtë.
-Only tills, tablets and screens show floor notifications.	Solo casse, tablet e schermi mostrano le notifiche di sala.	Solo las cajas, tabletas y pantallas muestran las notificaciones del salón.	Vetëm arkat, tabletët dhe ekranet shfaqin njoftimet e sallës.
+Only tills and tablets show floor notifications.	Solo le casse e i tablet mostrano le notifiche di sala.	Solo las cajas y las tabletas muestran las notificaciones del salón.	Vetëm arkat dhe tabletët shfaqin njoftimet e sallës.
 Assigned user must belong to the same restaurant as the device	L'utente assegnato deve appartenere allo stesso ristorante del dispositivo	El usuario asignado debe pertenecer al mismo restaurante que el dispositivo	Përdoruesi i caktuar duhet t'i përkasë të njëjtit restorant si pajisja
 Device assignment update violates a data constraint	L'aggiornamento dell'assegnazione viola un vincolo dei dati	La actualización de la asignación infringe una regla de datos	Përditësimi i caktimit shkel një rregull të të dhënave
 Device pairing token update violates a data constraint	L'aggiornamento del codice di associazione viola un vincolo dei dati	La actualización del código de vinculación infringe una regla de datos	Përditësimi i kodit të lidhjes shkel një rregull të të dhënave
@@ -7520,6 +7937,7 @@ Next: {} · {}–{}.	Prossimo: {} · {}–{}.	Siguiente: {} · {}–{}.	Tjetri: 
 {} added.	{} aggiunti.	{} agregados.	{} u shtuan.
 {} left out: already working.	{} esclusi: lavorano già.	{} excluidos: ya trabajan.	{} të lëna jashtë: punojnë tashmë.
 · ends next day	· finisce il giorno dopo	· termina al día siguiente	· mbaron ditën tjetër
+The owner always has it; anyone else only when the owner gives it. You:	Il titolare ce l'ha sempre; gli altri solo se il titolare lo assegna. Tu:	El propietario siempre lo tiene; los demás solo cuando el propietario lo da. Tú:	Pronari e ka gjithmonë; të tjerët vetëm kur pronari e jep. Ti:
 · Today	· Oggi	· Hoy	· Sot
 · {} seats	· {} posti	· {} asientos	· {} vende
 · more coming	· ne arriveranno altri	· vendrán más	· do të vijnë të tjerë
@@ -7532,6 +7950,7 @@ Each covers the days chosen at the top.	Ognuno copre i giorni scelti in alto.	Ca
 · Closed	· Chiuso	· Cerrado	· E mbyllur
 · No sales	· Nessuna vendita	· Sin ventas	· Pa shitje
 In	In	En	Në
+Only tills, tablets and screens show floor notifications.	Solo casse, tablet e schermi mostrano le notifiche di sala.	Solo las cajas, tabletas y pantallas muestran las notificaciones del salón.	Vetëm arkat, tabletët dhe ekranet shfaqin njoftimet e sallës.
 Next you'll check it works and confirm it.	Poi verificherai che funziona e lo confermerai.	Después comprobarás que funciona y lo confirmarás.	Më pas do të kontrollosh që punon dhe do ta konfirmosh.
 Enter a short code	Inserisci un codice breve	Escribe un código corto	Shkruaj një kod të shkurtër
 That code is already used	Quel codice è già in uso	Ese código ya está en uso	Ai kod është përdorur tashmë
@@ -7553,7 +7972,6 @@ New reservations will show up here.	Le nuove prenotazioni compariranno qui.	Las 
 {} has no printer. Choose one in Settings → Devices & printing.	{} non ha una stampante. Scegline una in Impostazioni → Dispositivi e stampa.	{} no tiene impresora. Elige una en Configuración → Dispositivos e impresión.	{} nuk ka printer. Zgjidh një te Cilësimet → Pajisjet dhe printimi.
 Search on the till or tablet the card terminal is paired with or plugged into. Here you can connect it by hand.	Cerca sulla cassa o sul tablet a cui il terminale è associato o collegato. Qui puoi collegarlo a mano.	Busca en la caja o tableta con la que el terminal está vinculado o conectado. Aquí puedes conectarlo a mano.	Kërko në arkën ose tabletin me të cilin terminali është çiftuar ose lidhur. Këtu mund ta lidhësh me dorë.
 Allow “Nearby devices” to see what's paired with this device.	Consenti “Dispositivi nelle vicinanze” per vedere cosa è associato a questo dispositivo.	Permite “Dispositivos cercanos” para ver qué está vinculado a este dispositivo.	Lejo “Pajisjet në afërsi” për të parë çfarë është çiftuar me këtë pajisje.
-Allow	Consenti	Permitir	Lejo
 Allow “Nearby devices” to see the printers paired with this device.	Consenti “Dispositivi nelle vicinanze” per vedere le stampanti associate a questo dispositivo.	Permite “Dispositivos cercanos” para ver las impresoras vinculadas a este dispositivo.	Lejo “Pajisjet në afërsi” për të parë printerët e çiftuar me këtë pajisje.
 Till or tablet	Cassa o tablet	Caja o tableta	Arkë ose tablet
 Card payments on it go to this terminal	I pagamenti con carta su di essa vanno a questo terminale	Los pagos con tarjeta en ella van a este terminal	Pagesat me kartë në të shkojnë te ky terminal
@@ -7757,7 +8175,6 @@ Change time	Cambia orario	Cambiar hora	Ndrysho orën
 {} · now {}	{} · ora {}	{} · ahora {}	{} · tani {}
 Loading the open times…	Caricamento degli orari di apertura…	Cargando los horarios abiertos…	Po ngarkohen oraret e hapura…
 Closed that day, or no time left. Pick another day.	Chiuso quel giorno, o nessun orario rimasto. Scegli un altro giorno.	Cerrado ese día o sin horas libres. Elige otro día.	E mbyllur atë ditë, ose s'ka më orë. Zgjidh një ditë tjetër.
-Why	Perché	Por qué	Pse
 The week	La settimana	La semana	Java
 Special days	Giorni speciali	Días especiales	Ditë të veçanta
 Add special day	Aggiungi giorno speciale	Agregar día especial	Shto ditë të veçantë
@@ -8033,8 +8450,6 @@ Order {}: ready to serve	Ordine {}: pronto da servire	Pedido {}: listo para serv
 {} took off a discount on your order {}.	{} ha tolto uno sconto sul tuo ordine {}.	{} quitó un descuento en tu pedido {}.	{} hoqi një zbritje në porosinë tënde {}.
 A request from {} is yours	Una richiesta di {} è tua	Una solicitud de {} es tuya	Një kërkesë nga {} është e jotja
 {} gave it to you: {}	{} te l'ha assegnata: {}	{} te la asignó: {}	{} ta dha ty: {}
-Your problem was solved	Il tuo problema è stato risolto	Tu problema se resolvió	Problemi yt u zgjidh
 You wrote: {}.	Hai scritto: {}.	Escribiste: {}.	Ke shkruar: {}.
 You wrote: {}. {}	Hai scritto: {}. {}	Escribiste: {}. {}	Ke shkruar: {}. {}
 They need a support admin	Hanno bisogno di un admin di supporto	Necesitan un admin de soporte	Kanë nevojë për një admin mbështetjeje
-Only tills and tablets show floor notifications.	Solo le casse e i tablet mostrano le notifiche di sala.	Solo las cajas y las tabletas muestran las notificaciones del salón.	Vetëm arkat dhe tabletët shfaqin njoftimet e sallës.

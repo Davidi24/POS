@@ -81,7 +81,11 @@ internal fun MyShiftContent(state: ShiftState, model: ShiftScreenModel, modifier
     val now = serverNow + (tick - loadedAt).coerceAtLeast(kotlin.time.Duration.ZERO)
     val today = now.toLocalDateTime(zone).date
     val days = (0..6).map { state.weekStart.plus(DatePeriod(days = it)) }
-    val mine = board?.items.orEmpty().filter { it.userId == state.userId }
+    // MOCK (step 7): the person's made-up shifts (past midnight, early counted, fixed hours, coming ones to swap) beside the real ones.
+    val signedIn by org.koin.compose.koinInject<com.saporini.mobile_desktop.core.session.SessionManager>().currentUser.collectAsState()
+    SideEffect { ShiftMock.zone = zone }
+    val mockMine = if (ShiftMock.on && board != null) ShiftMock.myItems(zone, state.userId, signedIn?.fullName()) else emptyList()
+    val mine = board?.items.orEmpty().filter { it.userId == state.userId } + mockMine
     val current = board?.current
     val early = board?.clockInEarlyMinutes ?: 120
     val upcoming = mine.filter { it.status == "SCHEDULED" && it.scheduledEnd?.let { end -> Instant.parse(end) >= now } == true }
@@ -195,7 +199,7 @@ internal fun MyShiftContent(state: ShiftState, model: ShiftScreenModel, modifier
                         }
                     }
 
-                    val nowCard: @Composable (Modifier) -> Unit = { m ->
+                    val nowCard: @Composable (Modifier) -> Unit = { m -> if (ShiftMock.on) MockNowCard(m, size) { details = ShiftMock.item("mock-m-today") } else
                         NowCard(m, state, current, eligible, next, now, zone, early, liveExtra, size,
                             onClockIn = { model.clearError(); pending = "clock-in" to eligible },
                             onBreak = { current?.let { model.clearError(); pending = "break" to it } },
@@ -268,6 +272,8 @@ private fun MyShiftHeader(state: ShiftState, size: ScreenSize, today: LocalDate,
     val controls: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!size.isPhone) tabs(Modifier.width(210.dp))
+            // MOCK (step 7): every case of the twelve decisions, one click away.
+            if (ShiftMock.on) PreviewCasesButton(height = ToolbarHeight)
             // Team has its month, filters and refresh on the calendar's own bar.
             if (tab == TEAM) return@Row
             SquareButton(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Previous week") { onDate(state.date.minus(DatePeriod(days = 7))) }

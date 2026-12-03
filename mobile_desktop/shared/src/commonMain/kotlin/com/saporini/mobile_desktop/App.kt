@@ -222,6 +222,8 @@ fun App() {
                     com.saporini.mobile_desktop.core.scan.ScanWindow(navigator)
                     // Notifications arriving while the app is open, wherever the person is; a till's floor ones (step 6).
                     com.saporini.mobile_desktop.notifications.NotificationArrivals(signedIn = isAuthenticated)
+                    // MOCK (step 7, screens first): the shift windows, the clock-in window and Preview cases, over every screen.
+                    if (isAuthenticated) com.saporini.mobile_desktop.pos.shifts.ShiftPreviewHost(navigator)
                 }
             }
         }
