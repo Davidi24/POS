@@ -468,46 +468,102 @@ private fun AddToShiftButton(shift: String, times: String, people: List<ShiftSta
 }
 
 /**
- * Who can be put on a shift, to pick one: people already on it left out, those working elsewhere then greyed, those working
- * another time that day last with when. Shared by the day window's + and the week's.
+ * Who can be put on a shift, to pick one, under their role (user, 2026-12-06: "a little smaller, only the names scroll, divided
+ * manager …"): the title and the search stay, the names scroll below them. People already on it are left out; inside a role,
+ * those working another time that day come after the others with when, and those working elsewhere then last, greyed.
+ * Shared by the day window's + and the week's.
  */
 @Composable
 internal fun AddPersonMenu(open: Boolean, onDismiss: () -> Unit, title: String, people: List<ShiftStaff>, onShift: Set<String>, busyAt: Map<String, String>,
                            elsewhere: Map<String, String> = emptyMap(), onPick: (ShiftStaff) -> Unit) {
     var query by remember(open) { mutableStateOf("") }
-    run {
-        DropdownMenu(open, onDismiss, offset = DpOffset(0.dp, 6.dp), shape = RoundedCornerShape(12.dp), containerColor = Color.White, shadowElevation = 8.dp,
-            modifier = Modifier.width(290.dp)) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title, fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
-                if (people.size > 6) SearchField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = "Find someone", height = 38.dp)
-            }
-            val choices = people.filter { it.id !in onShift && (query.isBlank() || it.name.contains(query.trim(), ignoreCase = true)) }
-                .sortedWith(compareBy({ it.id in elsewhere }, { it.id in busyAt }, { staffGroupOf(it.roles).order }, { it.name.lowercase() }))
-            if (choices.isEmpty()) Text(if (query.isBlank()) "Everyone is on this shift." else "Nobody matches.", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted)
-            choices.forEach { person ->
-                val away = elsewhere[person.id]
-                val busy = away?.let { "at $it · not here then" } ?: busyAt[person.id]
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 6.dp).alpha(if (away != null) 0.55f else 1f).clip(RoundedCornerShape(8.dp)).clickable {
-                        if (away != null) ShiftMock.say("${person.name.substringBefore(' ')} works at $away. Nobody works in two places at once.", warning = true)
-                        else { onDismiss(); onPick(person) }
-                    }.padding(horizontal = 8.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    ShiftAvatar(person.name, 30.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(person.name, fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis)
-                        Text(if (busy != null) "Works $busy" else roleName(person.roles), fontFamily = Inter(), fontSize = 11.sp, letterSpacing = 0.sp,
-                            color = if (busy != null) Kit.Amber else Kit.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Icon(Icons.Outlined.Add, null, Modifier.size(17.dp), tint = Kit.Green)
+    DropdownMenu(open, onDismiss, offset = DpOffset(0.dp, 6.dp), shape = RoundedCornerShape(12.dp), containerColor = Color.White, shadowElevation = 8.dp,
+        modifier = Modifier.width(264.dp)) {
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 12.5.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (people.size > 6) SearchField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = "Find someone", height = 36.dp)
+        }
+        val choices = people.filter { it.id !in onShift && (query.isBlank() || it.name.contains(query.trim(), ignoreCase = true)) }
+        val groups = choices.groupBy { staffGroupOf(it.roles) }.toList().sortedBy { (g, _) -> g.order }
+            .map { (g, list) -> g to list.sortedWith(compareBy({ it.id in elsewhere }, { it.id in busyAt }, { it.name.lowercase() })) }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
+        if (choices.isEmpty()) Text(if (query.isBlank()) "Everyone is on this shift." else "Nobody matches.", Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted)
+        else AnswersForScrollbar(264.dp, 300.dp) {
+            ScrollColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
+                groups.forEach { (group, list) ->
+                    GroupHeading(group, list.size)
+                    list.forEach { person -> key(person.id) { PickPersonRow(person, elsewhere[person.id], busyAt[person.id], onDismiss, onPick) } }
                 }
+                Spacer(Modifier.height(4.dp))
             }
         }
+    }
+}
+
+/**
+ * A DropdownMenu asks its content how wide it would like to be, and a scrollbar can't answer (it throws): this answers for it,
+ * [width] wide and up to [height] high, and lays the content out as usual.
+ */
+@Composable
+private fun AnswersForScrollbar(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    val policy = remember(width, height) {
+        object : androidx.compose.ui.layout.MeasurePolicy {
+            override fun androidx.compose.ui.layout.MeasureScope.measure(measurables: List<androidx.compose.ui.layout.Measurable>,
+                                                                        constraints: androidx.compose.ui.unit.Constraints): androidx.compose.ui.layout.MeasureResult {
+                val placed = measurables.map { it.measure(constraints) }
+                return layout(placed.maxOfOrNull { it.width } ?: constraints.minWidth, placed.maxOfOrNull { it.height } ?: constraints.minHeight) {
+                    placed.forEach { it.place(0, 0) }
+                }
+            }
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicWidth(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, height: Int) = width.roundToPx()
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicWidth(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, height: Int) = width.roundToPx()
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicHeight(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, width: Int) = height.roundToPx()
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicHeight(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, width: Int) = height.roundToPx()
+        }
+    }
+    androidx.compose.ui.layout.Layout(content, measurePolicy = policy)
+}
+
+/** A role's heading in the pick list: its colour, its name and how many can be picked. */
+@Composable
+private fun GroupHeading(group: StaffGroup, count: Int) {
+    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(groupIcon(group), null, Modifier.size(13.dp), tint = groupColor(group))
+        Text(group.readable(), Modifier.weight(1f), fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, letterSpacing = 0.sp,
+            color = Kit.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("$count", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.sp, color = Kit.Faint, translate = false)
+    }
+}
+
+/** "Extra worker" for a role the restaurant made or a code like EXTRA_WORKER; the built-in groups keep their names. */
+internal fun StaffGroup.readable(): String =
+    if (label.any { it.isLowerCase() }) label else label.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
+
+@Composable
+private fun PickPersonRow(person: ShiftStaff, away: String?, busyAt: String?, onDismiss: () -> Unit, onPick: (ShiftStaff) -> Unit) {
+    val busy = away?.let { "at $it · not here then" } ?: busyAt
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 6.dp).alpha(if (away != null) 0.55f else 1f).clip(RoundedCornerShape(8.dp)).clickable {
+            if (away != null) ShiftMock.say("${person.name.substringBefore(' ')} works at $away. Nobody works in two places at once.", warning = true)
+            else { onDismiss(); onPick(person) }
+        }.padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        ShiftAvatar(person.name, 28.dp)
+        Column(Modifier.weight(1f)) {
+            Text(person.name, fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (busy != null) Text("Works $busy", fontFamily = Inter(), fontSize = 11.sp, letterSpacing = 0.sp, color = Kit.Amber, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.Outlined.Add, null, Modifier.size(16.dp), tint = Kit.Green)
     }
 }
 
@@ -577,9 +633,9 @@ private fun RowAction(icon: ImageVector, description: String, tint: Color, onCli
 
 /** Puts one person on [day] for specific hours, without a usual shift: from, until, who, then Add. */
 @Composable
-private fun SpecificHoursDialog(day: LocalDate, people: List<ShiftStaff>, busyAt: Map<String, String>, elsewhere: Map<String, String>, onDismiss: () -> Unit,
-                                onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit) {
-    var chosen by remember { mutableStateOf<String?>(null) }
+internal fun SpecificHoursDialog(day: LocalDate, people: List<ShiftStaff>, busyAt: Map<String, String>, elsewhere: Map<String, String>, onDismiss: () -> Unit,
+                                 preselected: String? = null, onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit) {
+    var chosen by remember { mutableStateOf(preselected) }
     var query by remember { mutableStateOf("") }
     var start by remember { mutableStateOf(LocalTime(12, 0)) }
     var end by remember { mutableStateOf(LocalTime(16, 0)) }
