@@ -25,6 +25,7 @@ import com.saporini.mobile_desktop.core.components.ButtonStyle
 import com.saporini.mobile_desktop.core.components.FieldPair
 import com.saporini.mobile_desktop.core.components.Kit
 import com.saporini.mobile_desktop.core.components.KitButton
+import com.saporini.mobile_desktop.core.components.LocalNarrowDialog
 import com.saporini.mobile_desktop.core.components.SelectInput
 import com.saporini.mobile_desktop.core.components.TextInput
 import com.saporini.mobile_desktop.core.i18n.Text
@@ -128,7 +129,7 @@ internal fun FixHoursWindow(item: ShiftItem, forgot: Boolean, me: CurrentUserRes
         }
         if (f.paidMonth) Notice(Icons.Outlined.Paid, Kit.Amber, "This month is already paid", line = "You can still fix it. The difference goes into the next pay.")
         if (forgot || f.leftAt != null) {
-            val said = f.leftAt ?: "16:05"
+            val said = f.leftAt ?: "17:05"
             Notice(Icons.Outlined.DirectionsWalk, Kit.Blue, "$first says: left at $said", line = "Only a suggestion. You set the real time.") {
                 MiniButton("Use $said", { clockOut = said }, icon = Icons.Outlined.Check, filled = clockOut != said, enabled = clockOut != said)
             }
@@ -219,59 +220,153 @@ internal fun NotWorkedWindow(item: ShiftItem, me: CurrentUserResponse, onClose: 
     }
 }
 
-/** A shift someone worked but never clocked in for (the till was broken, the internet was down all day). */
+/** A shift someone worked but never clocked in for (the till was broken, the internet was down all day): what's being typed in
+ *  Hours → Add worked hours, kept while the window switches between its two parts. */
+internal class AddWorkedDraft(person: ShiftStaff, day: LocalDate) {
+    var person by mutableStateOf(person)
+    var day by mutableStateOf(day)
+    var from by mutableStateOf("18:00")
+    var to by mutableStateOf("23:00")
+    var reason by mutableStateOf("")
+    val valid: Boolean get() = TimeFormat.matches(from) && TimeFormat.matches(to) && reason.isNotBlank()
+    val fake: ShiftItem get() = ShiftItem("mock-new", 0, person.id, person.name, "CLOSED")
+}
+
+private fun addablePeople() = ShiftMock.staff.filterNot { it.name.contains("(removed)") }
+
 @Composable
-internal fun AddWorkedWindow(personId: String?, me: CurrentUserResponse, onClose: () -> Unit) {
+internal fun rememberAddWorked(personId: String?): AddWorkedDraft {
+    val people = addablePeople()
+    val today = Clock.System.now().toLocalDateTime(ShiftMock.zone).date
+    return remember { AddWorkedDraft(people.firstOrNull { it.id == personId } ?: people.first(), today.minus(DatePeriod(days = 1))) }
+}
+
+/** Whether this person may not add these hours (their own, no "Fix worked hours", a PIN sign-in): then only the reason shows. */
+@Composable
+internal fun addWorkedRefused(d: AddWorkedDraft, me: CurrentUserResponse): Boolean = FixRefusalState(d.fake, me)
+
+internal fun AddWorkedDraft.save(me: CurrentUserResponse) {
     val m = ShiftMock
-    val people = m.staff.filterNot { it.name.contains("(removed)") }
-    var person by remember { mutableStateOf(people.firstOrNull { it.id == personId } ?: people.first()) }
-    val today = Clock.System.now().toLocalDateTime(m.zone).date
+    m.addWorked(person, day, LocalTime(from.take(2).toInt(), from.drop(3).toInt()), LocalTime(to.take(2).toInt(), to.drop(3).toInt()),
+        me.fullName(), reason.trim(), m.zone)
+    m.say("Added. ${person.name.substringBefore(' ')} sees it in My shift.")
+}
+
+/** Hours → Add worked hours: the form on the left, what will be added on the right (under it in a narrow window). */
+@Composable
+internal fun AddWorkedPart(d: AddWorkedDraft, me: CurrentUserResponse) {
+    if (FixRefusal(d.fake, me, "add worked hours")) return
+    val narrow = LocalNarrowDialog.current
+    val form: @Composable (Modifier) -> Unit = { mod ->
+        Column(mod, verticalArrangement = Arrangement.spacedBy(16.dp)) { AddWorkedForm(d) }
+    }
+    if (narrow) {
+        form(Modifier.fillMaxWidth())
+        AddedPreview(d, Modifier.fillMaxWidth())
+    } else Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Top) {
+        form(Modifier.weight(1f))
+        AddedPreview(d, Modifier.width(270.dp))
+    }
+}
+
+@Composable
+private fun AddWorkedForm(d: AddWorkedDraft) {
+    val people = addablePeople()
+    val today = Clock.System.now().toLocalDateTime(ShiftMock.zone).date
     val days = (0..6).map { today.minus(DatePeriod(days = it)) }
-    var day by remember { mutableStateOf(today.minus(DatePeriod(days = 1))) }
-    var from by remember { mutableStateOf("18:00") }
-    var to by remember { mutableStateOf("23:00") }
-    var reason by remember { mutableStateOf("") }
-    val fake = ShiftItem("mock-new", 0, person.id, person.name, "CLOSED")
-    val refused = FixRefusalState(fake, me)
-    val valid = TimeFormat.matches(from) && TimeFormat.matches(to) && reason.isNotBlank()
-    AppDialog("Add worked hours", onClose, maxWidth = 560.dp, subtitle = "A shift worked without clocking in", buttons = {
-        KitButton(if (refused) "Close" else "Cancel", onClose, style = ButtonStyle.SECONDARY)
-        if (!refused) KitButton("Add", {
-            val a = LocalTime(from.take(2).toInt(), from.drop(3).toInt())
-            val b = LocalTime(to.take(2).toInt(), to.drop(3).toInt())
-            m.addWorked(person, day, a, b, me.fullName(), reason.trim(), m.zone)
-            m.say("Added. ${person.name.substringBefore(' ')} sees it in My shift.")
-            onClose()
-        }, icon = Icons.Outlined.AddTask, enabled = valid)
-    }) {
-        if (FixRefusal(fake, me, "add worked hours")) return@AppDialog
-        SelectInput(person, people, { "${it.name} · ${it.roles.firstOrNull() ?: ""}" }, { person = it }, Modifier.fillMaxWidth(), label = "Who",
-            icon = Icons.Outlined.Person)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Day", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Kit.Ink)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                days.forEach { d ->
-                    val on = d == day
-                    Column(Modifier.width(56.dp).clip(RoundedCornerShape(10.dp)).background(if (on) Kit.GreenSoft else Color.White)
-                        .border(if (on) 1.5.dp else 1.dp, if (on) Kit.Green else Kit.Border, RoundedCornerShape(10.dp)).clickable { day = d }.padding(vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(if (d == today) "Today" else d.weekdayShort(), fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 10.sp,
-                            color = if (on) Kit.Green else Kit.Muted)
-                        Text("${d.day}", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (on) Kit.Green else Kit.Ink)
-                    }
+    SelectInput(d.person, people, { "${it.name} · ${it.roles.firstOrNull() ?: ""}" }, { d.person = it }, Modifier.fillMaxWidth(), label = "Who",
+        icon = Icons.Outlined.Person)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Day", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Kit.Ink)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            days.forEach { day ->
+                val on = day == d.day
+                Column(Modifier.width(54.dp).clip(RoundedCornerShape(10.dp)).background(if (on) Kit.GreenSoft else Color.White)
+                    .border(if (on) 1.5.dp else 1.dp, if (on) Kit.Green else Kit.Border, RoundedCornerShape(10.dp)).clickable { d.day = day }.padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(if (day == today) "Today" else day.weekdayShort(), fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 10.sp,
+                        color = if (on) Kit.Green else Kit.Muted)
+                    Text("${day.day}", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (on) Kit.Green else Kit.Ink)
                 }
             }
         }
-        FieldPair(
-            { mod -> TextInput(from, { from = it.take(5) }, mod, label = "From", placeholder = "HH:mm", icon = Icons.Outlined.Login) },
-            { mod -> TextInput(to, { to = it.take(5) }, mod, label = "Until", placeholder = "HH:mm", icon = Icons.Outlined.Logout,
-                hint = if (minutesOf(to) != null && minutesOf(from) != null && minutesOf(to)!! <= minutesOf(from)!!) "The next day" else null) }
-        )
-        span(from, to)?.let { Text("${hoursText(it.toLong())} worked", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Kit.Ink) }
-        TextInput(reason, { reason = it.take(500) }, Modifier.fillMaxWidth(), label = "Why", required = true, singleLine = false, minLines = 2,
-            placeholder = "e.g. The till was broken, so nobody could clock in")
-        Text("It shows as added by you, with the reason. It's never counted twice: someone can't work at two places at once.",
-            fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted)
+    }
+    FieldPair(
+        { mod -> TextInput(d.from, { d.from = it.take(5) }, mod, label = "From", placeholder = "HH:mm", icon = Icons.Outlined.Login) },
+        { mod -> TextInput(d.to, { d.to = it.take(5) }, mod, label = "Until", placeholder = "HH:mm", icon = Icons.Outlined.Logout,
+            hint = if (crossesMidnight(d.from, d.to)) "The next day" else null) }
+    )
+    TextInput(d.reason, { d.reason = it.take(500) }, Modifier.fillMaxWidth(), label = "Why", required = true, singleLine = false, minLines = 3,
+        placeholder = "e.g. The till was broken, so nobody could clock in")
+}
+
+private fun crossesMidnight(from: String, to: String): Boolean {
+    val a = minutesOf(from) ?: return false
+    val b = minutesOf(to) ?: return false
+    return b <= a
+}
+
+/** The shift as it will be added: who (their role's picture), the day, the times on a day's line, and the hours. */
+@Composable
+private fun AddedPreview(d: AddWorkedDraft, modifier: Modifier) {
+    val role = d.person.roles.maxByOrNull { ShiftVisibility.rankOf(it) }
+    val a = minutesOf(d.from)
+    val b = minutesOf(d.to)
+    val worked = span(d.from, d.to)
+    val night = crossesMidnight(d.from, d.to)
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Kit.Canvas).border(1.dp, Kit.Border, RoundedCornerShape(14.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RoleFace(d.person.name, role, 48.dp)
+            Column(Modifier.weight(1f)) {
+                Text(d.person.name, fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Kit.Ink, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(role ?: "Team member", fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted)
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(d.day.longDay(), fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Kit.Muted)
+            Text(if (a != null && b != null) "${d.from} – ${d.to}" else "–", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 24.sp,
+                color = Kit.Ink)
+            if (night) Text("Ends the next day", fontFamily = Inter(), fontSize = 12.sp, color = Kit.Purple)
+        }
+        DayLine(a, b)
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(worked?.let { hoursText(it.toLong()) } ?: "–", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Kit.Green)
+            Text("worked", Modifier.padding(bottom = 3.dp), fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted)
+        }
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Outlined.Info, null, Modifier.size(15.dp).padding(top = 1.dp), tint = Kit.Faint)
+            Text("It shows on the shift as added by you, with the reason. Hours are never counted twice.", fontFamily = Inter(), fontSize = 11.5.sp,
+                lineHeight = 16.sp, color = Kit.Muted)
+        }
+    }
+}
+
+/** A day as a line with the hours worked on it; a shift past midnight is shown from noon to noon, so it stays in one piece. */
+@Composable
+private fun DayLine(from: Int?, to: Int?) {
+    val night = from != null && to != null && to <= from
+    val origin = if (night) 12 * 60 else 0
+    val marks = if (night) listOf("12", "18", "00", "06", "12") else listOf("00", "06", "12", "18", "24")
+    val track = Kit.Border
+    val fill = Kit.Green
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(10.dp)) {
+            val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+            drawRoundRect(track, cornerRadius = r)
+            if (from != null && to != null) {
+                val day = 24 * 60f
+                val a = ((from - origin + 24 * 60) % (24 * 60)) / day
+                val len = (if (to > from) to - from else to + 24 * 60 - from) / day
+                drawRoundRect(fill, topLeft = androidx.compose.ui.geometry.Offset(size.width * a, 0f),
+                    size = androidx.compose.ui.geometry.Size((size.width * len).coerceAtLeast(size.height), size.height), cornerRadius = r)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            marks.forEach { Text(it, fontFamily = Inter(), fontSize = 10.sp, color = Kit.Faint, translate = false) }
+        }
     }
 }
 

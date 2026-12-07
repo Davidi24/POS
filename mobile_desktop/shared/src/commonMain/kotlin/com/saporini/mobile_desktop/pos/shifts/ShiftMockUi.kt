@@ -247,13 +247,14 @@ internal fun SwapSteps(s: SwapAsk, mine: Boolean) {
 
 /** The amber pill that opens every case of this step on screen (MOCK: only while the screens are looked at). */
 @Composable
-internal fun PreviewCasesButton(modifier: Modifier = Modifier, height: Dp = 38.dp) {
+internal fun PreviewCasesButton(modifier: Modifier = Modifier, height: Dp = 38.dp, iconOnly: Boolean = false) {
     if (!ShiftMock.on) return
-    Surface(onClick = { ShiftMock.window = ShiftWindow.Cases }, modifier = modifier.height(height), shape = RoundedCornerShape(8.dp),
-        color = Color(0xFFFFF6E6), border = BorderStroke(1.dp, Kit.Amber.copy(alpha = 0.5f))) {
-        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Icon(Icons.Outlined.Science, null, Modifier.size(17.dp), tint = Kit.Amber)
-            Text("Preview cases", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Kit.Amber, maxLines = 1)
+    Surface(onClick = { ShiftMock.window = ShiftWindow.Cases }, modifier = if (iconOnly) modifier.size(height) else modifier.height(height),
+        shape = RoundedCornerShape(8.dp), color = Color(0xFFFFF6E6), border = BorderStroke(1.dp, Kit.Amber.copy(alpha = 0.5f))) {
+        Row(if (iconOnly) Modifier.fillMaxSize() else Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally)) {
+            Icon(Icons.Outlined.Science, if (iconOnly) "Preview cases" else null, Modifier.size(17.dp), tint = Kit.Amber)
+            if (!iconOnly) Text("Preview cases", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Kit.Amber, maxLines = 1)
         }
     }
 }

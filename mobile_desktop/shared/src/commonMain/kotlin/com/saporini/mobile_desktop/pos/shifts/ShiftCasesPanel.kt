@@ -243,7 +243,7 @@ private fun GroupBody(group: CaseGroup, me: CurrentUserResponse, go: (ShiftPlace
             }
         }
         CaseGroup.QUESTIONS -> {
-            Heading("Admin Hub → Shifts → To answer", "Each question also comes as a notification. Someone above the person's role answers.")
+            Heading("Admin Hub → Shifts → Hours → To answer", "Each question also comes as a notification. Someone above the person's role answers.")
             CaseLine("Open the questions", "${m.asks.size} waiting: early time, staying longer, clock-outs, swaps, another branch, refused, removed.",
                 "Open", icon = Icons.Outlined.Inbox) { m.over = ShiftWindow.Answers }
             CaseLine("Put every question back", "After answering them all.", "Put back", icon = Icons.Outlined.Replay) { m.resetAsks(); m.say("Every question is back.") }
@@ -252,11 +252,11 @@ private fun GroupBody(group: CaseGroup, me: CurrentUserResponse, go: (ShiftPlace
         }
         CaseGroup.FIXING -> {
             Heading("Fix worked hours", "The plan stays as it was; a reason is always written; the person sees each change.")
-            m.item("mock-a-mira")?.let { CaseLine("A forgotten clock-out", "Mira Leka says they left at 16:05: “Use it”, or set another time.",
+            m.item("mock-a-mira")?.let { CaseLine("A forgotten clock-out", "Mira Leka says they left at 17:05: “Use it”, or set another time.",
                 icon = Icons.Outlined.TimerOff) { m.over = ShiftWindow.Fix(it, forgot = true) } }
             m.item("mock-a-mira-y3")?.let { CaseLine("A shift in a month already paid", "Still fixable: the difference goes into the next pay.", icon = Icons.Outlined.Paid) {
                 m.over = ShiftWindow.Fix(it) } }
-            m.item("mock-a-dritan-y")?.let { CaseLine("A shift past midnight", "18:00 – 02:00 (next day), night hours counted apart.", icon = Icons.Outlined.Bedtime) {
+            m.item("mock-a-dritan-y")?.let { CaseLine("A shift past midnight", "17:00 – 01:00 (next day), night hours counted apart.", icon = Icons.Outlined.Bedtime) {
                 m.over = ShiftWindow.Fix(it) } }
             m.item("mock-m-y")?.let { CaseLine("Your own shift", "Nobody fixes their own hours.", icon = Icons.Outlined.Block) { m.over = ShiftWindow.Fix(it) } }
             CaseLine("Add worked hours", "A shift worked without clocking in (the till was broken).", icon = Icons.Outlined.AddTask) { m.over = ShiftWindow.AddWorked() }
@@ -274,7 +274,7 @@ private fun GroupBody(group: CaseGroup, me: CurrentUserResponse, go: (ShiftPlace
             CaseLine("Open today's day window", "Fact pills on each person; a click opens the shift.", "Open", icon = Icons.Outlined.CalendarMonth) {
                 m.openTodayInCalendar = true; onClose(); go(ShiftPlace.SHIFTS)
             }
-            CaseLine("Busy at another branch", "Tomorrow, + or Add now: Luan works at Blloku 18:00 – 23:00, so is greyed out.", "Open",
+            CaseLine("Busy at another branch", "Tomorrow, + or Add now: Luan works at Blloku 17:00 – 23:00, so is greyed out.", "Open",
                 icon = Icons.Outlined.Storefront) { m.openDayOffset = 1; m.openTodayInCalendar = true; onClose(); go(ShiftPlace.SHIFTS) }
             GoLine("Open Admin Hub → Shifts", ShiftPlace.SHIFTS, go, onClose)
         }
@@ -289,10 +289,10 @@ private fun GroupBody(group: CaseGroup, me: CurrentUserResponse, go: (ShiftPlace
             NoteLine("Ilir Marku set your clock-out to 23:15", "“You left after closing the till.”", "HISTORY:mock-m-y3")
             NoteLine("Sara Basha asks you to take a shift", "Friday 18:00 – 23:00. Say yes or no in My shift.", "MY_SHIFT")
             Heading("For the managers")
-            NoteLine("Sara Basha hasn't clocked in", "The shift started at 18:00.", "ANSWERS", team = true)
-            NoteLine("Arben Hoxha came 40 min early. Count it?", "Clocked in at 17:20.", "ANSWERS", team = true)
-            NoteLine("Mira Leka works 1 more hour, till 00:00", "The shift shows the extra time.", "ANSWERS", team = true)
-            NoteLine("Mira Leka hasn't clocked out", "The shift ended at 16:00. Set the time.", "FIX:mock-a-mira", team = true)
+            NoteLine("Sara Basha hasn't clocked in", "The shift started at 17:00.", "ANSWERS", team = true)
+            NoteLine("Arben Hoxha came 40 min early. Count it?", "Clocked in at 16:20.", "ANSWERS", team = true)
+            NoteLine("Arben Hoxha works 1 more hour, till 00:00", "The shift shows the extra time.", "ANSWERS", team = true)
+            NoteLine("Mira Leka hasn't clocked out", "The shift ended at 17:00. Set the time.", "FIX:mock-a-mira", team = true)
             NoteLine("Luan Berisha from Blloku clocked in here", "Not planned at Main Branch today.", "ANSWERS", team = true)
             NoteLine("Olsi Tafa's 6 shifts next week are gone", "Plan someone else.", "ANSWERS", team = true)
             CaseSwitch("Reminders in Profile", "Each person can switch reminders off in Profile → Notifications; changes always come.", true) {

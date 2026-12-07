@@ -62,13 +62,13 @@ fun HoursAndPayScreen(modifier: Modifier = Modifier) {
 @Composable
 internal fun ShiftContent(
     state: ShiftState, management: Boolean, model: ShiftScreenModel, modifier: Modifier = Modifier,
-    startOnTeam: Boolean = false, openDay: kotlinx.datetime.LocalDate? = null
+    startOnTeam: Boolean = false, openDay: kotlinx.datetime.LocalDate? = null, startView: ShiftView = ShiftView.WEEK
 ) {
     if (!management) { MyShiftContent(state, model, modifier, startOnTeam, openDay); return }
     // Admin Hub → Shifts: the usual shifts and the month calendar, under its own title row with Plan shifts. Salary is its own
     // section in the Admin Hub bar.
     ShiftPage(null, null, modifier) { size, side ->
-        ShiftSchedule(state, model, size, Modifier.weight(1f), side = side, openDay = openDay)
+        ShiftSchedule(state, model, size, Modifier.weight(1f), side = side, openDay = openDay, startView = startView)
     }
 }
 
@@ -155,7 +155,11 @@ private fun ShiftPage(title: String?, subtitle: String?, modifier: Modifier,
 }
 @Composable internal fun ShiftDetails(item: ShiftItem, zone: TimeZone, state: ShiftState, now: Instant, onDismiss: () -> Unit, onEdit: () -> Unit, onCorrect: () -> Unit, onAction: (String) -> Unit) {
     val day = item.start.shiftLocal(zone)?.date
-    val role = state.board?.staff?.firstOrNull { it.id == item.userId }?.roles?.firstOrNull()
+    // Their highest role (the made-up week's people too), and its picture as their face (user, 2026-12-03: "the logo of the person
+    // based on the role"): the same pictures as Users and Salary.
+    val roles = (state.board?.staff.orEmpty() + ShiftMock.staff).firstOrNull { it.id == item.userId }?.roles.orEmpty()
+    val role = roles.maxByOrNull { ShiftVisibility.rankOf(it) }
+    val look = role?.let { com.saporini.mobile_desktop.admin.people.ui.roleLookOf(ShiftVisibility.code(it), it) }
     com.saporini.mobile_desktop.core.components.AppDialog(
         "Shift", onDismiss, busy = state.busy, maxWidth = 580.dp,
         subtitle = day?.let { "${it.dayOfWeek.name.lowercase().replaceFirstChar { c -> c.uppercase() }}, ${it.day} ${it.month.name.lowercase().replaceFirstChar { c -> c.uppercase() }} · times in ${zone.id}" }
@@ -163,7 +167,13 @@ private fun ShiftPage(title: String?, subtitle: String?, modifier: Modifier,
         // Who, and where the shift stands.
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(FormGreenSoft.copy(alpha = 0.6f)).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ShiftAvatar(item.userName, 46.dp)
+            if (look != null) Box(
+                Modifier.size(58.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).border(1.dp, look.color.copy(alpha = 0.25f), RoundedCornerShape(14.dp)),
+                Alignment.Center
+            ) {
+                Image(org.jetbrains.compose.resources.painterResource(look.image), role, Modifier.fillMaxSize().padding(5.dp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+            } else ShiftAvatar(item.userName, 46.dp)
             Column(Modifier.weight(1f)) {
                 Text(item.userName, fontFamily = Inter(), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = FormInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(role ?: "Team member", fontFamily = Inter(), fontSize = 12.sp, color = FormMuted)

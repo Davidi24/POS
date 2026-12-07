@@ -233,12 +233,21 @@ internal object ShiftMock {
         ShiftStaff("mock-p-arben", "Arben Hoxha", listOf("Kitchen")),
         ShiftStaff("mock-p-mira", "Mira Leka", listOf("Kitchen")),
         ShiftStaff("mock-p-ilir", "Ilir Marku", listOf("Manager")),
-        ShiftStaff("mock-p-olsi", "Olsi Tafa (removed)", listOf("Waiter"))
+        ShiftStaff("mock-p-olsi", "Olsi Tafa (removed)", listOf("Waiter")),
+        // More people so a busy shift lists more than fits (user, 2026-12-03: "add some more data").
+        ShiftStaff("mock-p-erjon", "Erjon Shehu", listOf("Waiter")),
+        ShiftStaff("mock-p-blerta", "Blerta Kola", listOf("Waiter")),
+        ShiftStaff("mock-p-redi", "Redi Hasa", listOf("Waiter")),
+        ShiftStaff("mock-p-ornela", "Ornela Pjetri", listOf("Waiter")),
+        ShiftStaff("mock-p-genti", "Genti Rama", listOf("Kitchen")),
+        ShiftStaff("mock-p-elona", "Elona Meta", listOf("Kitchen")),
+        ShiftStaff("mock-p-besnik", "Besnik Duka", listOf("Kitchen")),
+        ShiftStaff("mock-p-dafina", "Dafina Lleshi", listOf("Cleaner"))
     )
 
     /** Someone at another branch who can't be planned here then (decision 8). */
     fun busyElsewhere(day: LocalDate, today: LocalDate): Map<String, String> =
-        if (day == today.plus(DatePeriod(days = 1))) mapOf("mock-p-luan" to "Blloku 18:00–23:00") else emptyMap()
+        if (day == today.plus(DatePeriod(days = 1))) mapOf("mock-p-luan" to "Blloku 17:00–23:00") else emptyMap()
 
     /** The made-up shifts for Admin Hub → Shifts and My shift → Team, around [today]. */
     fun adminItems(zone: TimeZone): List<ShiftItem> {
@@ -282,26 +291,26 @@ internal object ShiftMock {
         asks.clear()
         asks += listOf(
             ManagerAsk("a-early", AskKind.EARLY, "Arben Hoxha", "Kitchen", "Arben Hoxha came 40 min early. Count it?",
-                "Clocked in at 17:20 for an 18:00 shift. No answer means it isn't counted.", "17:21", roleCode = "KITCHEN", shiftId = "mock-a-arben"),
+                "Clocked in at 16:20 for a 17:00 shift. No answer means it isn't counted.", "16:21", roleCode = "KITCHEN", shiftId = "mock-a-arben"),
             ManagerAsk("a-early-m", AskKind.EARLY_MANAGER, "Ilir Marku", "Manager", "Ilir Marku came 25 min early. Count it?",
                 "Clocked in at 16:35 for a 17:00 shift. Only an admin or the owner answers a manager's early time.", "16:36",
                 roleCode = "MANAGER", shiftId = "mock-a-ilir"),
-            ManagerAsk("a-extra", AskKind.EXTRA_ASK, "Mira Leka", "Kitchen", "Mira Leka wants to stay 1 more hour, till 00:00",
+            ManagerAsk("a-extra", AskKind.EXTRA_ASK, "Arben Hoxha", "Kitchen", "Arben Hoxha wants to stay 1 more hour, till 00:00",
                 "Kitchen's staying longer needs a yes (Settings → Shifts).", "22:58", roleCode = "KITCHEN"),
             ManagerAsk("a-extra-info", AskKind.EXTRA_INFO, "Klea Dervishi", "Waiter", "Klea Dervishi works 1 more hour, till 18:00",
                 "Waiters don't need a yes to stay longer. The shift shows the extra time.", "16:59"),
             ManagerAsk("a-forgot", AskKind.FORGOT, "Mira Leka", "Kitchen", "Mira Leka hasn't clocked out",
-                "The shift ended at 16:00. Mira says: left at 16:05.", "16:30", roleCode = "KITCHEN", shiftId = "mock-a-mira"),
+                "The shift ended at 17:00. Mira says: left at 17:05.", "17:30", roleCode = "KITCHEN", shiftId = "mock-a-mira"),
             ManagerAsk("a-notin", AskKind.NOT_IN, "Sara Basha", "Waiter", "Sara Basha hasn't clocked in",
-                "The shift started at 18:00. Sara was told too.", "18:15", shiftId = "mock-a-sara"),
+                "The shift started at 17:00. Sara was told too.", "17:15", shiftId = "mock-a-sara"),
             ManagerAsk("a-swap", AskKind.SWAP, "Sara Basha", "Waiter", "Sara Basha and Dritan Gjoka want to swap",
-                "Sara's Friday 18:00–23:00 for Dritan's Saturday 12:00–18:00. Dritan said yes.", "11:02", other = "Dritan Gjoka"),
-            ManagerAsk("a-take", AskKind.TAKE, "Klea Dervishi", "Waiter", "Klea Dervishi gives a Sunday shift to Sara Basha",
-                "Sunday 12:00–18:00. Sara said yes.", "09:40", other = "Sara Basha"),
+                "Sara's Sunday 17:00–23:00 for Dritan's Monday 09:00–17:00. Dritan said yes.", "11:02", other = "Dritan Gjoka"),
+            ManagerAsk("a-take", AskKind.TAKE, "Klea Dervishi", "Waiter", "Klea Dervishi gives a Tuesday shift to Sara Basha",
+                "Tuesday 09:00–17:00. Sara said yes.", "09:40", other = "Sara Basha"),
             ManagerAsk("a-branch", AskKind.OTHER_BRANCH, "Luan Berisha", "Waiter", "Luan Berisha from Blloku clocked in here",
-                "Not planned at Main Branch today: it shows as a not planned shift.", "18:02", shiftId = "mock-a-luan"),
+                "Not planned at Main Branch today: it shows as a not planned shift.", "17:02", shiftId = "mock-a-luan"),
             ManagerAsk("a-refused", AskKind.REFUSED, "Klea Dervishi", "Waiter", "Klea Dervishi isn't clocked in: the hours aren't recorded",
-                "The clock-in was refused at 12:01: still clocked in at Blloku. Klea keeps working.", "12:01"),
+                "The clock-in was refused at 09:01: still clocked in at Blloku. Klea keeps working.", "09:01"),
             ManagerAsk("a-removed", AskKind.REMOVED, "Olsi Tafa", "Waiter", "Olsi Tafa's 6 shifts next week are gone",
                 "Olsi Tafa was removed from the staff. Plan someone else for Mon, Tue, Thu, Fri, Sat and Sun.", "10:15")
         )
@@ -336,51 +345,135 @@ internal object ShiftMock {
         val t5 = day.plus(DatePeriod(days = 5))
         fun dayName(d: LocalDate) = d.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
 
-        // ---- Admin Hub → Shifts: today
-        shift("mock-a-dritan", "mock-p-dritan", "Dritan Gjoka", "OPEN", day, 18 to 0, 23 to 0, 18 to 40, null, worked = 140,
+        val t2 = day.plus(DatePeriod(days = 2))
+        // The made-up week runs two usual shifts that meet (user, 2026-12-03: "when the morning finishes the afternoon starts"):
+        // Morning 09:00 – 17:00 and Evening 17:00 – 23:00; the manager closes till 01:00 on busy nights. The saved plans add
+        // Demo Waiter, Nora Gashi and Demo Manager on weekday mornings. Everyone has a day or two off.
+        val m = (9 to 0) to (17 to 0)
+        val e = (17 to 0) to (23 to 0)
+        val people = staff.associate { it.id.removePrefix("mock-p-") to it.name }
+        fun late(t: Pair<Int, Int>, minutes: Int) = (t.first * 60 + t.second + minutes).let { (it / 60) % 24 to it % 60 }
+        fun length(part: Pair<Pair<Int, Int>, Pair<Int, Int>>) =
+            ((part.second.first * 60 + part.second.second) - (part.first.first * 60 + part.first.second)).toLong()
+        /** A plain shift of the rota: worked on the days gone (in [inBy] minutes after the start), planned on the days to come. */
+        fun rota(who: String, d: LocalDate, part: Pair<Pair<Int, Int>, Pair<Int, Int>>, inBy: Int = 0, over: Boolean = d < day) {
+            val id = "mock-a-$who-${d.day}"
+            if (over) shift(id, "mock-p-$who", people.getValue(who), "CLOSED", d, part.first, part.second, late(part.first, inBy), part.second,
+                worked = length(part) - inBy, f = ShiftFacts(normalMinutes = (length(part) - inBy).toInt(), look = ShiftLook.WORKED))
+            else shift(id, "mock-p-$who", people.getValue(who), "SCHEDULED", d, part.first, part.second, null, null, f = ShiftFacts(look = ShiftLook.PLANNED))
+        }
+
+        // ---- Admin Hub → Shifts: today. Morning: Klea stayed longer, Mira forgot to clock out. Evening: late, early, not in, not planned.
+        shift("mock-a-klea", "mock-p-klea", "Klea Dervishi", "CLOSED", day, 9 to 0, 17 to 0, 9 to 0, 18 to 10, worked = 550,
+            f = ShiftFacts(extraMinutes = 70, extraUntil = "18:10", normalMinutes = 480, look = ShiftLook.WORKED))
+        shift("mock-a-mira", "mock-p-mira", "Mira Leka", "OPEN", day, 9 to 0, 17 to 0, 9 to 0, null, worked = 480,
+            f = ShiftFacts(forgotClockOut = true, leftAt = "17:05", look = ShiftLook.NO_CLOCK_IN))
+        shift("mock-a-dritan", "mock-p-dritan", "Dritan Gjoka", "OPEN", day, 17 to 0, 23 to 0, 17 to 40, null, worked = 140,
             f = ShiftFacts(lateMinutes = 40, look = ShiftLook.ON_DUTY))
-        shift("mock-a-arben", "mock-p-arben", "Arben Hoxha", "OPEN", day, 18 to 0, 23 to 0, 17 to 20, null, worked = 220,
+        shift("mock-a-arben", "mock-p-arben", "Arben Hoxha", "OPEN", day, 17 to 0, 23 to 0, 16 to 20, null, worked = 220,
             f = ShiftFacts(earlyMinutes = 40, early = EarlyAnswer.WAITING, look = ShiftLook.ON_DUTY))
-        shift("mock-a-klea", "mock-p-klea", "Klea Dervishi", "CLOSED", day, 11 to 0, 17 to 0, 11 to 0, 18 to 10, worked = 430,
-            f = ShiftFacts(extraMinutes = 70, extraUntil = "18:10", normalMinutes = 360, look = ShiftLook.WORKED))
-        shift("mock-a-mira", "mock-p-mira", "Mira Leka", "OPEN", day, 10 to 0, 16 to 0, 10 to 0, null, worked = 480,
-            f = ShiftFacts(forgotClockOut = true, leftAt = "16:05", look = ShiftLook.NO_CLOCK_IN))
-        shift("mock-a-sara", "mock-p-sara", "Sara Basha", "SCHEDULED", day, 18 to 0, 23 to 0, null, null,
+        shift("mock-a-sara", "mock-p-sara", "Sara Basha", "SCHEDULED", day, 17 to 0, 23 to 0, null, null,
             f = ShiftFacts(notClockedIn = true, look = ShiftLook.LATE))
-        shift("mock-a-luan", "mock-p-luan", "Luan Berisha", "OPEN", day, null, null, 18 to 0, null, worked = 150,
+        shift("mock-a-luan", "mock-p-luan", "Luan Berisha", "OPEN", day, null, null, 17 to 2, null, worked = 150,
             f = ShiftFacts(notPlanned = true, branch = "Blloku", barEnd = at(day, 23, 0), look = ShiftLook.ON_DUTY))
         shift("mock-a-ilir", "mock-p-ilir", "Ilir Marku", "OPEN", day, 17 to 0, 1 to 0, 16 to 35, null, worked = 260, endsNext = true,
             f = ShiftFacts(earlyMinutes = 25, early = EarlyAnswer.WAITING, endsNextDay = dayName(next(day)), look = ShiftLook.ON_DUTY))
-        // Yesterday: past midnight, a fixed clock-out, a removed person's worked shift.
-        shift("mock-a-dritan-y", "mock-p-dritan", "Dritan Gjoka", "CLOSED", y, 18 to 0, 2 to 0, 18 to 0, 2 to 0, worked = 480, endsNext = true,
-            f = ShiftFacts(endsNextDay = dayName(day), normalMinutes = 240, nightMinutes = 240, look = ShiftLook.WORKED))
-        shift("mock-a-klea-y", "mock-p-klea", "Klea Dervishi", "CLOSED", y, 17 to 0, 22 to 0, 17 to 0, 22 to 15, worked = 315,
-            f = ShiftFacts(normalMinutes = 300, extraMinutes = 15, look = ShiftLook.WORKED, changes = listOf(
-                ShiftChange("Clock-out", "Still clocked in", "22:15", "Ilir Marku", "Forgot to clock out. Left at 22:15 after closing the last tables.", "Yesterday 22:51")
+        // More of today: three more on the morning (over), and the evening full, on now, one on a break.
+        rota("erjon", day, m, over = true); rota("genti", day, m, inBy = 6, over = true); rota("dafina", day, (9 to 0) to (17 to 0), over = true)
+        shift("mock-a-blerta", "mock-p-blerta", "Blerta Kola", "OPEN", day, 17 to 0, 23 to 0, 16 to 55, null, worked = 155, f = ShiftFacts(look = ShiftLook.ON_DUTY))
+        shift("mock-a-elona", "mock-p-elona", "Elona Meta", "ON_BREAK", day, 17 to 0, 23 to 0, 17 to 0, null, worked = 120, f = ShiftFacts(look = ShiftLook.ON_BREAK))
+        shift("mock-a-redi", "mock-p-redi", "Redi Hasa", "OPEN", day, 17 to 0, 23 to 0, 17 to 4, null, worked = 146, f = ShiftFacts(look = ShiftLook.ON_DUTY))
+        shift("mock-a-ornela", "mock-p-ornela", "Ornela Pjetri", "OPEN", day, 17 to 0, 23 to 0, 16 to 58, null, worked = 152, f = ShiftFacts(look = ShiftLook.ON_DUTY))
+        shift("mock-a-besnik", "mock-p-besnik", "Besnik Duka", "OPEN", day, 17 to 0, 23 to 0, 17 to 12, null, worked = 138,
+            f = ShiftFacts(lateMinutes = 12, look = ShiftLook.ON_DUTY))
+        // Yesterday: a shift past midnight, a fixed clock-out, a removed person's worked shift, early time counted.
+        shift("mock-a-dritan-y", "mock-p-dritan", "Dritan Gjoka", "CLOSED", y, 17 to 0, 1 to 0, 17 to 0, 1 to 0, worked = 480, endsNext = true,
+            f = ShiftFacts(endsNextDay = dayName(day), normalMinutes = 300, nightMinutes = 180, look = ShiftLook.WORKED))
+        shift("mock-a-klea-y", "mock-p-klea", "Klea Dervishi", "CLOSED", y, 17 to 0, 23 to 0, 17 to 0, 23 to 15, worked = 375,
+            f = ShiftFacts(normalMinutes = 360, extraMinutes = 15, look = ShiftLook.WORKED, changes = listOf(
+                ShiftChange("Clock-out", "Still clocked in", "23:15", "Ilir Marku", "Forgot to clock out. Left at 23:15 after closing the last tables.", "Yesterday 23:51")
             )))
-        shift("mock-a-olsi-y", "mock-p-olsi", "Olsi Tafa (removed)", "CLOSED", y, 12 to 0, 18 to 0, 12 to 0, 18 to 0, worked = 360,
-            f = ShiftFacts(removed = true, normalMinutes = 360, look = ShiftLook.WORKED))
-        shift("mock-a-arben-y", "mock-p-arben", "Arben Hoxha", "CLOSED", y, 12 to 0, 18 to 0, 11 to 30, 18 to 0, worked = 390,
-            f = ShiftFacts(earlyMinutes = 30, early = EarlyAnswer.COUNTED, normalMinutes = 360, look = ShiftLook.WORKED))
-        // Two days ago: marked not worked, and one in a paid month to fix.
-        shift("mock-a-sara-y2", "mock-p-sara", "Sara Basha", "CLOSED", y2, 12 to 0, 18 to 0, null, null, worked = 0,
+        shift("mock-a-olsi-y", "mock-p-olsi", "Olsi Tafa (removed)", "CLOSED", y, 9 to 0, 17 to 0, 9 to 0, 17 to 0, worked = 480,
+            f = ShiftFacts(removed = true, normalMinutes = 480, look = ShiftLook.WORKED))
+        shift("mock-a-arben-y", "mock-p-arben", "Arben Hoxha", "CLOSED", y, 9 to 0, 17 to 0, 8 to 30, 17 to 0, worked = 510,
+            f = ShiftFacts(earlyMinutes = 30, early = EarlyAnswer.COUNTED, normalMinutes = 480, look = ShiftLook.WORKED))
+        rota("sara", y, e, inBy = 2)
+        rota("genti", y, m); rota("erjon", y, m, 4); rota("dafina", y, m)
+        rota("blerta", y, e); rota("elona", y, e, 3); rota("redi", y, e); rota("besnik", y, e, 9); rota("ornela", y, e)
+        // Someone between the shifts: Luan helped through lunch and the early evening yesterday.
+        rota("luan", y, (12 to 0) to (20 to 0), inBy = 1)
+        // Two days ago: Sara was ill (marked not worked), Luan took the evening.
+        shift("mock-a-sara-y2", "mock-p-sara", "Sara Basha", "CLOSED", y2, 17 to 0, 23 to 0, null, null, worked = 0,
             f = ShiftFacts(notWorked = true, look = ShiftLook.MISSED, changes = listOf(
-                ShiftChange("Marked as not worked", "Planned 12:00 – 18:00", "Not worked", "Ilir Marku", "Ill: called in the morning.", "${y2.day} ${y2.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)} 09:12")
+                ShiftChange("Marked as not worked", "Planned 17:00 – 23:00", "Not worked", "Ilir Marku", "Ill: called in the morning.", "${y2.day} ${y2.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)} 09:12")
             )))
-        shift("mock-a-mira-y3", "mock-p-mira", "Mira Leka", "CLOSED", y3, 10 to 0, 16 to 0, 10 to 0, 16 to 0, worked = 360,
-            f = ShiftFacts(paidMonth = true, normalMinutes = 360, look = ShiftLook.WORKED))
-        // Coming days.
-        shift("mock-a-dritan-t1", "mock-p-dritan", "Dritan Gjoka", "SCHEDULED", t1, 12 to 0, 18 to 0, null, null, f = ShiftFacts(look = ShiftLook.PLANNED))
-        shift("mock-a-sara-t1", "mock-p-sara", "Sara Basha", "SCHEDULED", t1, 18 to 0, 23 to 0, null, null, f = ShiftFacts(look = ShiftLook.PLANNED))
-        shift("mock-a-arben-t1", "mock-p-arben", "Arben Hoxha", "SCHEDULED", t1, 18 to 0, 23 to 0, null, null, f = ShiftFacts(look = ShiftLook.PLANNED))
-        shift("mock-a-sara-t3", "mock-p-sara", "Sara Basha", "SCHEDULED", t3, 18 to 0, 23 to 0, null, null,
-            f = ShiftFacts(look = ShiftLook.PLANNED, swap = SwapAsk(SwapKind.SWAP, "Dritan Gjoka", "${dayName(t4)} 12:00–18:00", SwapStep.OTHER_YES)))
-        shift("mock-a-dritan-t4", "mock-p-dritan", "Dritan Gjoka", "SCHEDULED", t4, 12 to 0, 18 to 0, null, null, f = ShiftFacts(look = ShiftLook.PLANNED))
-        shift("mock-a-klea-t5", "mock-p-klea", "Klea Dervishi", "SCHEDULED", t5, 12 to 0, 18 to 0, null, null,
-            f = ShiftFacts(look = ShiftLook.PLANNED, swap = SwapAsk(SwapKind.TAKE, "Sara Basha", step = SwapStep.OTHER_YES)))
-        shift("mock-a-mira-t1", "mock-p-mira", "Mira Leka", "SCHEDULED", t1, 10 to 0, 16 to 0, null, null, f = ShiftFacts(look = ShiftLook.PLANNED))
+        rota("klea", y2, m, 3); rota("mira", y2, m); rota("dritan", y2, e); rota("luan", y2, e, 5); rota("arben", y2, e, 1); rota("ilir", y2, e)
+        rota("erjon", y2, m); rota("besnik", y2, m, 2); rota("dafina", y2, m); rota("blerta", y2, e); rota("redi", y2, e, 7); rota("ornela", y2, e)
+        // Three days ago, in a month already paid.
+        shift("mock-a-mira-y3", "mock-p-mira", "Mira Leka", "CLOSED", y3, 9 to 0, 17 to 0, 9 to 0, 17 to 0, worked = 480,
+            f = ShiftFacts(paidMonth = true, normalMinutes = 480, look = ShiftLook.WORKED))
+        rota("klea", y3, m, 1); rota("dritan", y3, e, 4); rota("sara", y3, e); rota("ilir", y3, e)
+        rota("erjon", y3, m); rota("genti", y3, m); rota("blerta", y3, e); rota("elona", y3, e); rota("redi", y3, e, 2)
+        // Coming days: Luan is at Blloku tomorrow evening; Sara asks to swap her evening for Dritan's morning; Klea gives a shift away.
+        rota("mira", t1, m); rota("klea", t1, e); rota("sara", t1, e); rota("arben", t1, e); rota("luan", t1, (11 to 0) to (15 to 0)); rota("dritan", t1, (10 to 0) to (20 to 0))
         shift("mock-a-ilir-t1", "mock-p-ilir", "Ilir Marku", "SCHEDULED", t1, 17 to 0, 1 to 0, null, null, endsNext = true,
             f = ShiftFacts(endsNextDay = dayName(next(t1)), look = ShiftLook.PLANNED))
+        rota("erjon", t1, m); rota("genti", t1, m); rota("blerta", t1, m); rota("dafina", t1, m)
+        rota("redi", t1, e); rota("elona", t1, e); rota("besnik", t1, e); rota("ornela", t1, e)
+        // Saturday has an afternoon too, 12:00 – 20:00, beside the morning and the evening.
+        rota("luan", t2, m); rota("mira", t2, m); rota("dritan", t2, e); rota("klea", t2, (12 to 0) to (20 to 0)); rota("arben", t2, e); rota("ilir", t2, e)
+        rota("erjon", t2, m); rota("besnik", t2, m); rota("ornela", t2, (12 to 0) to (20 to 0)); rota("genti", t2, (12 to 0) to (20 to 0))
+        rota("blerta", t2, e); rota("redi", t2, e); rota("elona", t2, e); rota("sara", t2, e)
+        shift("mock-a-sara-t3", "mock-p-sara", "Sara Basha", "SCHEDULED", t3, 17 to 0, 23 to 0, null, null,
+            f = ShiftFacts(look = ShiftLook.PLANNED, swap = SwapAsk(SwapKind.SWAP, "Dritan Gjoka", "${dayName(t4)} 09:00–17:00", SwapStep.OTHER_YES)))
+        rota("luan", t3, m); rota("mira", t3, m); rota("dritan", t3, e); rota("arben", t3, e)
+        rota("genti", t3, m); rota("ornela", t3, m); rota("blerta", t3, e); rota("redi", t3, e); rota("elona", t3, e)
+        shift("mock-a-dritan-t4", "mock-p-dritan", "Dritan Gjoka", "SCHEDULED", t4, 9 to 0, 17 to 0, null, null, f = ShiftFacts(look = ShiftLook.PLANNED))
+        rota("mira", t4, m); rota("sara", t4, e); rota("luan", t4, e); rota("arben", t4, e); rota("ilir", t4, e)
+        rota("erjon", t4, m); rota("genti", t4, m); rota("blerta", t4, e); rota("besnik", t4, e)
+        shift("mock-a-klea-t5", "mock-p-klea", "Klea Dervishi", "SCHEDULED", t5, 9 to 0, 17 to 0, null, null,
+            f = ShiftFacts(look = ShiftLook.PLANNED, swap = SwapAsk(SwapKind.TAKE, "Sara Basha", step = SwapStep.OTHER_YES)))
+        rota("mira", t5, m); rota("dritan", t5, e); rota("luan", t5, e); rota("arben", t5, e); rota("ilir", t5, e)
+        rota("erjon", t5, m); rota("besnik", t5, m); rota("redi", t5, e); rota("ornela", t5, e); rota("elona", t5, e)
+
+        // ---- The weeks around (user, 2026-12-06: "add some shifts, same as the week one, so month and week show the same; I want
+        // to compare them"): a plain rota like the made-up week's, from seven weeks back to nine ahead, on the days the cases above
+        // don't cover. Each one works mornings one week and evenings the next, with two days off that move along each week; the
+        // manager closes Wednesday to Sunday (till 01:00 on Friday and Saturday), the cleaner does weekday mornings, and Saturday has
+        // two on 12:00 – 20:00. Done on the days gone (a few minutes late at times), planned on the days to come.
+        val rotaPeople = listOf("dritan", "sara", "klea", "luan", "erjon", "blerta", "redi", "ornela", "arben", "mira", "genti", "elona", "besnik")
+        val noon = (12 to 0) to (20 to 0)
+        fun fill(who: String, d: LocalDate, part: Pair<Pair<Int, Int>, Pair<Int, Int>>, inBy: Int, endsNext: Boolean = false) {
+            val id = "mock-f-$who-$d"
+            val minutes = if (endsNext) (24 * 60 - (part.first.first * 60 + part.first.second) + part.second.first * 60 + part.second.second).toLong() else length(part)
+            // Night hours from 22:00 (as the made-up 17:00 – 01:00 above: 180 of them).
+            val night = if (endsNext) 120 + part.second.first * 60 + part.second.second else 0
+            if (d < day) shift(id, "mock-p-$who", people.getValue(who), "CLOSED", d, part.first, part.second, late(part.first, inBy), part.second,
+                worked = minutes - inBy, endsNext = endsNext,
+                f = ShiftFacts(normalMinutes = (minutes - inBy - night).toInt(), nightMinutes = night, endsNextDay = if (endsNext) dayName(next(d)) else null, look = ShiftLook.WORKED))
+            else shift(id, "mock-p-$who", people.getValue(who), "SCHEDULED", d, part.first, part.second, null, null, endsNext = endsNext,
+                f = ShiftFacts(endsNextDay = if (endsNext) dayName(next(d)) else null, look = ShiftLook.PLANNED))
+        }
+        val firstMonday = day.minus(DatePeriod(days = 49)).weekStart()
+        generateSequence(firstMonday) { next(it) }.takeWhile { it <= day.plus(DatePeriod(days = 63)) }.filter { it < y3 || it > t5 }.forEach { d ->
+            val week = ((d.toEpochDays() - firstMonday.toEpochDays()) / 7).toInt()
+            val weekday = d.dayOfWeek.ordinal
+            rotaPeople.forEachIndexed { i, who ->
+                // Two days off in a row, a different pair for each person and moving on a day each week.
+                val off = (weekday - i - week).mod(7)
+                if (off >= 5) return@forEachIndexed
+                val inBy = if ((i + d.day) % 6 == 0) (i + d.day) % 9 + 1 else 0
+                val part = when {
+                    weekday == 5 && (i + week) % 4 == 1 -> noon
+                    (i + week) % 2 == 0 -> m
+                    else -> e
+                }
+                fill(who, d, part, inBy)
+            }
+            if (weekday >= 2) fill("ilir", d, if (weekday == 4 || weekday == 5) (17 to 0) to (1 to 0) else e, if (d.day % 5 == 0) 3 else 0,
+                endsNext = weekday == 4 || weekday == 5)
+            if (weekday <= 4) fill("dafina", d, m, 0)
+        }
 
         // ---- My shift (the signed-in person)
         shift("mock-m-today", userId, userName, "OPEN", day, 18 to 0, 23 to 0, 18 to 0, null, worked = 135, mine = true,
@@ -400,6 +493,16 @@ internal object ShiftMock {
     }
 
     fun update(id: String, change: (ShiftFacts) -> ShiftFacts) { facts[id] = change(facts[id] ?: ShiftFacts()) }
+
+    /** Change this shift: the made-up shifts in [ids] get the new hours on [day] (someone already in keeps their start). */
+    fun retime(ids: Set<String>, day: LocalDate, start: LocalTime, end: LocalTime, zone: TimeZone) {
+        for (i in adminShifts.indices) {
+            val item = adminShifts[i]
+            if (item.id !in ids) continue
+            val (s, e) = retimed(item, day, start, end, zone)
+            adminShifts[i] = item.copy(version = item.version + 1, scheduledStart = s, scheduledEnd = e)
+        }
+    }
 
     /** Someone above the role answers its questions and fixes its hours (the admin is above the manager). */
     fun mayAnswer(viewerRank: Int, roleCode: String) = viewerRank > ShiftVisibility.rankOf(roleCode)

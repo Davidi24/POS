@@ -183,9 +183,9 @@ internal fun ShiftMock.open(w: ShiftWindow) { if (window == null) window = w els
 private fun ShiftWindowView(w: ShiftWindow, me: CurrentUserResponse, go: (ShiftPlace) -> Unit, onClose: () -> Unit) {
     when (w) {
         ShiftWindow.Cases -> ShiftCasesWindow(me, go, onClose)
-        ShiftWindow.Answers -> AnswersWindow(me, onClose)
+        ShiftWindow.Answers -> HoursWindow(HoursTab.ANSWER, null, me, onClose)
         is ShiftWindow.Fix -> FixHoursWindow(w.item, w.forgot, me, onClose)
-        is ShiftWindow.AddWorked -> AddWorkedWindow(w.personId, me, onClose)
+        is ShiftWindow.AddWorked -> HoursWindow(HoursTab.ADD, w.personId, me, onClose)
         is ShiftWindow.NotWorked -> NotWorkedWindow(w.item, me, onClose)
         is ShiftWindow.Swap -> SwapWindow(w.item, w.kind, onClose)
         is ShiftWindow.History -> HistoryWindow(w.item, onClose)
