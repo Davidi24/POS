@@ -154,18 +154,47 @@ class ShiftsGalleryTest {
         model.start(true); settle()
         model.date(model.state.value.date, true); settle()
         listOf("desktop" to (1440 to 1900), "big" to (1920 to 1700), "tablet" to (1024 to 1800), "phone" to (390 to 1900), "phone-screen" to (390 to 844)).forEach { (name, size) ->
-            render("shifts-month-$name", size.first, size.second, required = listOf("Shifts", if (name.startsWith("phone")) "Plan" else "Plan shifts", "Search staff")) {
+            render("shifts-month-$name", size.first, size.second, required = listOf("Week", if (name.startsWith("phone")) "Plan" else "Plan shifts", "Search staff")) {
                 val state by model.state.collectAsState()
-                ShiftContent(state, true, model)
+                ShiftContent(state, true, model, startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.MONTH)
             }
             settle()
         }
+        // Week and By person on a computer: the header, the small month and filters on the left, the calendar on the right.
+        model.date(model.state.value.date, false); settle()
+        listOf(
+            Triple("shifts-layout-week", com.saporini.mobile_desktop.pos.shifts.ShiftView.WEEK, 1440 to 1500),
+            Triple("shifts-layout-person", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1440 to 1500),
+            Triple("shifts-layout-person-big", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1920 to 1300),
+            Triple("shifts-person-tablet", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1024 to 1400),
+            Triple("shifts-person-phone", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 390 to 1400),
+            // A short window: the sideways bar stays at the window's bottom edge instead of at the end of the week.
+            Triple("shifts-layout-week-short", com.saporini.mobile_desktop.pos.shifts.ShiftView.WEEK, 1100 to 760),
+            Triple("shifts-layout-person-short", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1100 to 640)
+        ).forEach { (name, view, size) ->
+            render(name, size.first, size.second, required = listOf("By person")) {
+                val state by model.state.collectAsState()
+                ShiftContent(state, true, model, startView = view)
+            }
+            settle()
+        }
+        // The year: every month small, today's month says so (user, 2026-12-07).
+        model.date(model.state.value.date, monthView = false, yearView = true); settle()
+        listOf("shifts-layout-year" to (1440 to 1300), "shifts-year-phone" to (390 to 1400)).forEach { (name, size) ->
+            render(name, size.first, size.second, required = listOf("This month", "People working")) {
+                val state by model.state.collectAsState()
+                ShiftContent(state, true, model, startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.YEAR)
+            }
+            settle()
+        }
+        model.date(model.state.value.date, monthView = false, yearView = false); settle()
+        model.date(model.state.value.date, true); settle()
         // A day opened from the month: who works, and who can still be added.
         val today = kotlin.time.Clock.System.now().toLocalDateTime(model.state.value.zone).date
         listOf("desktop" to (1440 to 1100), "phone" to (390 to 1200)).forEach { (name, size) ->
             render("shifts-day-$name", size.first, size.second, required = listOf("No shift", "Table", "Manager", "Kitchen"), absent = listOf("In a shift")) {
                 val state by model.state.collectAsState()
-                ShiftContent(state, true, model, openDay = today)
+                ShiftContent(state, true, model, openDay = today, startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.MONTH)
             }
             // Everyone on the clock (user, 2026-10-31).
             render("shifts-timeline-$name", size.first, 700, required = listOf("Team", ":00")) {
@@ -185,7 +214,7 @@ class ShiftsGalleryTest {
         }
         render("shifts-day-none-empty-desktop", 1440, 1100, required = listOf("No shift")) {
             val state by model.state.collectAsState()
-            ShiftContent(state, true, model, openDay = today.plus(DatePeriod(days = 5)))
+            ShiftContent(state, true, model, openDay = today.plus(DatePeriod(days = 5)), startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.MONTH)
         }
         fillUsualShifts()
         // Hours & pay takes its repository and the session from Koin.

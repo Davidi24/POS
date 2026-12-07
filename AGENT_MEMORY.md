@@ -1,3 +1,394 @@
+## 2026-12-06 — Everything started again, then week view rounds (Claude; `shifts-production`, not committed)
+- Month's today and the same shifts in both (user, 2026-12-06: "the current date the same colour as the week's current shift;
+  add some shifts, same as the week one, so month and week show the same; I want to compare them"): `MonthCell` (ShiftCalendarViews.kt)
+  paints today with `LiveBrush` (made internal in ShiftWeekView.kt), white words, white day circle with a green number, the "N on"
+  pill and part counts turned round (white boxes), a light red problem dot; also in POS → My shift → Team (same cell). The month
+  now takes `records` like the week (past days: only who worked), not `shown` (My shift → Team still `shown`). `ShiftMock.build`
+  adds a plain rota (`fill`, ids `mock-f-<who>-<date>`) from 7 weeks back to 9 ahead outside y3..t5: 13 people, mornings one
+  week and evenings the next, two days off moving each week, Saturday 12–20 for a few, Ilir Wed–Sun evenings (Fri/Sat till 01:00),
+  Dafina weekday mornings; worked on past days (a few minutes late now and then), planned after. Render `shifts-month-desktop`.
+- Month on the week's page (user, 2026-12-06: "remove preview for the moment; here show only what the week has, others put
+  them down; make it smooth from week to month"): on a computer (≥ 1100 dp, not phone) Week, By person and Month share one page
+  in `ShiftAdminCalendar.kt`: `WeekHeader` (title "This month" / "Weeks 49 – 53" for the month, crossfades, min 240 dp so the
+  view switch never moves; Hours + Plan shifts), the left column (small month + filters) slides away for Month
+  (`AnimatedVisibility`, expand/shrink horizontally), and the card's top is `ShiftWeekLayout.CalendarCardTop` (was
+  `WeekCardTop`): the dates (a month's is a button with the date picker), for Month search + Filters + shift times sliding in,
+  then ‹ Today › and refresh; the card's content is an `AnimatedContent` on the view (fade, height follows). The page keeps
+  the last board while the next range loads (`kept`), so a view switch or the arrows never flash a spinner. Phones and
+  tablets keep `CalendarBar`. Preview cases is hidden from the Shifts bar (button kept; My shift still shows it). New
+  strings: "Weeks {} – {}", "In {} months", "{} months ago", "Pick a date". Renders `shifts-month-desktop`, `shifts-layout-week`.
+- Week card's Today (user, 2026-12-06: "make it in the middle and better"): `ShiftWeekLayout.kt` `WeekStepper` = ‹ Today › as one
+  joined control (white, 1 dp line, 10 dp corners, thin lines between, parts tinted on hover), Today in the middle: on this
+  week green with a dot and not clickable (was a greyed-out button), else a plain button back; `ArrowSquare` removed. Render
+  `shifts-layout-week`. ShiftsGalleryTest's two My shift renders fail with "KoinApplication has not been started" (old).
+- Reopening the app later the same day: the backend was gone and `pos-db`/`pos-mailhog` said Up but nothing listened on
+  15432/8025 (their port forwarders had died). `podman restart` failed ("conmon process killed"), then `podman start` brought
+  them back; Postgres recovered by itself. If the backend says "Connection to localhost:15432 refused", check `ss -ltn` first.
+- 2026-12-07, the chosen week survives Month and Year (user: "if I choose a specific week and move to month or year, it removes
+  that filter; when I come back to week it starts like from the beginning"): the arrows' marked day was screen-only
+  (`selectedDay` in `ShiftSchedule`) and in Month/Year only moved there, so Week went back to the model's `state.date` (today).
+  Now `selectedDay = state.date`: every arrow step, Today, the date pickers, the small month and Year → month go through
+  `model.date` (it reloads only when the range changes), and the reset effect is gone. Checked with a temporary scripted test
+  (small month pick, arrows in Week/Month/Year, switching back; deleted). Not done: leaving the Shifts page (Salary, Users…) and
+  coming back still starts on today's week, since `AdminScreen` rebuilds `ShiftScreen` with a new model (Koin factory).
+- 2026-12-07, Year → month zooms (user: "by the year, when you click it, it opens smoother, like from the year to the month"):
+  the computer's calendar card wraps its `AnimatedContent` in `SharedTransitionLayout`; `ShiftYearView.kt` `MonthZoom` /
+  `LocalMonthZoom` / `Modifier.monthZoom(first)` = `sharedBounds` keyed "month-yyyy-m" on the year's `MonthCard` and on a white
+  box round the month's `MonthGrid`, 480 ms (`MonthZoomMillis`), so the card grows into the month and the month shrinks back into
+  its card (the Year tab); the rest fades; `openMonth` also glides the page up to 0. Found while checking frames: changing range
+  set `board = null` with `loading` still false for a frame, so the page showed "Couldn't load the schedule" for one frame and
+  rebuilt the calendar with no animation (every week/month step too). `ShiftScreenModel.date` now sets `loading = true` in the
+  same update; the screen's `zone` comes from the board kept on screen. A view on its way out keeps the shifts it had
+  (`SlotShifts`, frozen once `transition.targetState` isn't Visible; `weekGrid/personGrid/yearGrid` take a slot,
+  `personItemsOf`), so the year no longer empties to "No shifts" as the month's shifts arrive. Phones: no zoom (plain `when`).
+  Checked with a temporary frames test (deleted).
+- 2026-12-07, a day has a widest size (user: "make a maximum width for a day, so if it passes you scroll"): `ShiftWeekView.kt`
+  `MaxDayWidth` 360 dp (`PhoneMaxDayWidth` 300). `WeekSchedule` keeps `fulls` (what a day's content needs, as before) and
+  `widths` = min(full, max(cap, fit)), so days still fill a very wide window. `DayColumn(…, width = full, shown, inner, …)`: the
+  column is `shown` wide and its cards sit in a `horizontalScroll(inner)` box `full` wide, faded at the edge where more waits
+  (`fadingEdges`, only when capped); one `ScrollState` per day (`inner`, keyed on the week). `DayHead(inner = …)` draws
+  `DayInnerBar` along its foot (thin, draggable, desktop only, only while that day scrolls). In the mock week Tuesday (own-hours
+  lane) and Wednesday (Morning + Afternoon side by side) are capped. Render `shifts-week-next-day`.
+- 2026-12-07, the week's first day gets more room on the left (user: "make the shift a little more space in the left only when
+  the day is the first day of the week"): Monday has no gutter before it, only the hours, so its cards sat 10 dp from them.
+  `ShiftWeekView.kt` `FirstDayLead` (8 dp): `DayColumn(…, lead, …)` takes `Pad + FirstDayLead` for the first day (else `Pad`)
+  for the cards' x, the crew area and the own-hours lane; that day's width needs the 8 dp too. Render `shifts-week-next-day`.
+- 2026-12-07, the arrows name their day and a step is seen moving (user: "it stays Today all the time; when I change the day a
+  better animation so I understand the day is changing"). `ShiftWeekLayout.kt`: `WeekStepper(day, today, …)`'s middle (132 dp,
+  `StepperDayWidth`) reads Today (green, dot) / Tomorrow / Yesterday / "Wed 9 Dec" (+ year when not this year's,
+  `stepperDayName`) and slides in from the side you moved to (`AnimatedContent`), no longer clickable; away from today a
+  `TodayButton` (Today icon + word) comes out to its left. `CalendarCardTop(label, day, today, …)` (was `todayShown`).
+  `ShiftWeekView.kt` `focusGlow(day, focus)` + `focusBar`: the soft green eases out of the old day and into the new one (the
+  new 80 ms later), the 3 dp top bar shrinks toward and grows from the side the arrows went; used by `DayHead`, `DayColumn`
+  (and its own-hours lane) and By person's `DayCell`. Month cells fade their frame (now with the soft green) and year days their
+  ring. A step into another week/month/year slides the computer's card that way (`ShownPeriod(view, start)` as the
+  `AnimatedContent` key, ⅓ width + fade; another view still fades); the grids take their days from the key (`weekGrid(days)`,
+  `personGrid(days)` with `personRowsFor`, `monthDaysOf(first)`, `yearGrid(year)`, `weekOf`). A week stepped into on a day that
+  isn't today opens with that day in view (`rememberScrollState(startAt)`; Sunday when going back), no glide to today. Narrow
+  layout (`CalendarBar`) unchanged: its date button still shows the week. Renders `shifts-week-next-day`, `shifts-layout-week`.
+- 2026-12-07, Shifts → Year (user: "make it by the year also; when it opens it shows all the months, I select one and it
+  opens"): `ShiftView.YEAR`, switch Week | By person | Month | Year (`ViewSwitchWidth` 400 dp, header and narrow bar).
+  `ShiftState.yearView` + `ShiftScreenModel.date(date, monthView, yearView)` / `rangeOf`: the year loads as its 12 months at
+  once (`coroutineScope` + `async`, the server's board takes ≤ 31 days; managers aren't held to the team-only month limit),
+  joined (items/staff distinct by id). `ShiftYearView.kt` `YearOverview`: a key (People working Less→More, Today), 12 month
+  cards (4/3/2/1 a row by width, always six weeks high): name (green + "This month" pill on today's, "Open ›" on hover),
+  "N shifts · hours" or "Nothing planned yet" / "No shifts", day squares tinted in 4 steps by people that day against the
+  busiest day, today `LiveBrush`, the arrows' day ringed, past days faded; today's month brought into view on open. A month
+  click → `openMonth` = Month on it (today marked if it's this month, else the 1st); a day click → its month with that day
+  marked. Header "This year · 2026" / "Next year" / "In 3 years"…; card title "2026" with the date picker; no left column
+  (search, filters, shift times in the card top like Month); arrows still step one day. 6 strings added. Renders
+  `shifts-layout-year`, `shifts-year-phone` (ShiftsGalleryTest; its fake board gives every month the same shifts).
+- 2026-12-07, the arrows move one day (user: "this changes by the day; when I click next it emphasises the next day"):
+  `ShiftSchedule.stepDay(±1)` moves `selectedDay` and calls `go` only when the day leaves the week/month (not while busy);
+  both ‹ Today › (`WeekStepper`, labels Previous/Next day) and the narrow `CalendarBar` (`byDay = true`; My shift → Team keeps
+  months). Today is green and inactive while `selectedDay == today`. The marked day is passed as `focus` to `WeekSchedule`,
+  `PersonWeek` and `MonthGrid`/`MonthOverview`: in the week and By person the soft green column and the bar on top of its
+  heading follow it (`DayHead(focus)`, `DayColumn(focus)`, `DayCell(focus)`; today keeps its green weekday/date and Today
+  tag), and it slides into view when off to the side (skipped on first show, so the opening glide to today stays); the month
+  frames it in green (`MonthCell(picked)`), today keeps its `LiveBrush`. Renders `shifts-week-next-day`,
+  `shifts-person-next-day` added to ShiftWeekGalleryTest.
+- 2026-12-07, By person's shift chips redone (user: "this I don't like, make it look better, make like an edit icon"):
+  `ShiftPersonView.kt` `ShiftChip` = white, 10 dp corners, hours + the shift's own icon (`ShiftTemplate.picture`, now
+  internal, else the day part's) and name; on now = `LiveBrush` with white words and a pulse (as the week's current shift
+  and the month's today); late / on a break / no clock-in / missed = a short rounded bar inside the left side + icon and word
+  in amber/red (no more pink or green tinted boxes); worked = soft grey with a tick. A pencil at the end (`ChipAction`: faint,
+  a white button when the chip is pointed at, green under the pointer): planned → Change hours (`editShift`), over today →
+  Fix worked hours (`fixShift`), the week's rules (`canEdit`/`canFix`), never on days before today nor on days narrower than
+  160 dp (phones: a tap opens the shift). `ShiftAdminCalendar` shares `editShift`/`fixShift` between the week and By person
+  (By person hands the windows the shift as it is, `asItIs`, since made-up shifts carry the real person's id there).
+  Chip height 44 dp. Renders `shifts-layout-person`, `shifts-person-phone` checked.
+- 2026-12-07, Week | By person | Month centred in the page header (user: "send this one the center"): `WeekHeader` = title
+  in a weight(1f) box, the switch, the buttons in a weight(1f) box at the end, so it sits in the exact middle and doesn't move
+  with the title (the title's 240 dp minimum width is gone). Render `shifts-layout-week` checked.
+- 2026-12-07, app run again: both containers had exited (no reboot). `podman start pos-db` failed with "replacing mount point
+  …/overlay/14aa780f…/merged: directory not empty", then "docker-entrypoint.sh not found": a failed start had left empty
+  mount stubs (dev, etc, proc, run, sys, var; 0 bytes) in the container's `merged` folder. Deleting those stubs (not the
+  folder, never the `pos_postgres_data` volume) let it start; data intact. Then backend and app as usual.
+- User: "run the whole web one more time". `web/` is still placeholder pages (each `page.tsx` one line of text, the storefront's
+  menu/reserve pages empty, never `pnpm install`ed), so nothing there to run; the whole system was started instead. `pos-db`
+  and `pos-mailhog` had been stopped for 2 days (no reboot): `podman start pos-db pos-mailhog`, the backend from the current
+  jar (2 Dec, no newer sources) with `.env.mail.local`, local profile, `DB_PORT=15432`, MailHog for guest mail, Flyway
+  `*:missing` ignored, `-Xmx1024m` (log `back-end/app.out.log`, up in 17 s), then the desktop app restarted
+  (`build/run-desktop.sh`). Something else (not ours) listens on port 3000.
+- A shift's + list (`AddPersonMenu` in `ShiftDayPanel.kt`, the day window's and the week's; user, 2026-12-06: "a little smaller,
+  only the names scroll, divided manager …"): 264 dp wide (was 290); the title and search stay, a line, then only the names
+  scroll (`ScrollColumn`, at most 300 dp); people under their role (`staffGroupOf`: icon and colour from `groupIcon`/`groupColor`,
+  name, count; groups by `order`), inside a role the free ones first, then those working another time that day ("Works
+  09:00–17:00", amber), then those at another branch (greyed); no role line under each name any more; 28 dp faces, tighter rows.
+  A DropdownMenu measures its content's intrinsic width and the desktop scrollbar throws on that ("Size(0 x 2147483647) is out
+  of range"), so the list sits in `AnswersForScrollbar(width, height)`, a `Layout` that answers intrinsics itself. Render
+  `shifts-add-person`. The made-up people and the demo staff share names (two Mira Leka, two Klea Dervishi): not changed.
+- The week's sideways bar no longer waits at the end of the week (user, 2026-12-06: "I don't like you have to scroll till the end
+  to go right"): `DaysScrollbar(slide, page)` (`ShiftWeekView.kt`, used by `WeekSchedule` and `PersonWeek`, which now takes
+  `page = weekPage` too) rises from its place to the window's bottom edge while its grid is in view, on a white strip with a
+  thin line over the cards, never higher than the days' headings (`BarSpot.lift`: page `state.value + viewportSize` against
+  the bar's place in the page content; `BarSpot.coords` is state and the scroll is read first every time, or it never placed
+  itself again after the first frame). Shift + wheel and a touchpad's sideways swipe should scroll the days too (Compose's own, not tried). Renders
+  `shifts-layout-week-short` (1100 × 760) and `shifts-layout-person-short` (1100 × 640).
+- A shift card's people are under their role too (user, 2026-12-06: "even here show categorized like manager …"): `ShiftCard`'s
+  list groups `crew.items` by `staffGroupOf(roleOf[userId])` in group order, each with `CrewGroupHeading` (group icon in its
+  colour, white-muted on the green Now card, name via `StaffGroup.readable()` (now internal, `ShiftDayPanel.kt`), count); the
+  role line under each name is gone (`PersonRow` lost its `role` parameter, rows min 34 dp). Unknown roles fall under "Team".
+- The day window opens only from Month (user, 2026-12-06: "this does not have to show in the week, only in the month"):
+  `WeekSchedule`/`PersonWeek` take `onDay: ((LocalDate) -> Unit)?` and `ShiftAdminCalendar` passes null for both, so in Week and
+  By person the day heads, a shift card's top, its "N people" line and empty space open nothing (no hover tint on the heads;
+  `DayHead(onClick = null)`, `DayColumn`/`ShiftCard` `onDay` nullable). Clicking a person still opens their shift; Preview
+  cases' "Open today's day window" still opens it. By person's Add → "Other hours" (was "open the day") now opens
+  `SpecificHoursDialog` (internal, new `preselected`) for that person and day. In Week, adding someone at their own hours (the
+  day window's "No shift → Add now") is now only through Month's day window.
+- Now on the week (user, 2026-12-06: "a yellow line that shows what time it is right now, so light it doesn't affect the screen,
+  or just a small one"): replaces the red line and dot that sat behind the cards in today's column. `NowYellow` #F5B700: a
+  1.5 dp line at 42 % across every day (drawn over the days' grid row, so over the cards), at 50 % again in today's column with a
+  3.5 dp dot at its start, and the time as a small tag in the hours column (`HourLabels(nowY, nowText)`, fill #FFF1C2, words
+  #8A6200, it covers an hour label it sits on). Only when the week holds today. Render `shifts-week`.
+- Every shift card at least as tall as an eight-hour one (user, 2026-12-06: "I like how big the top one is, make the bottom one
+  the same … even if it's only four hours, still make it a minimum height"): the week's clock is no longer even. `TimeAxis`
+  (heights per hour, `y(minute)`, `top(i)`, `total`) from `timeAxisOf(fromHour, hours, crews)`: every hour starts at 64 dp and
+  each shift card shorter than `LeastShiftHours` (8) on the clock multiplies the hours it covers until it's 8 × 64 dp (hours only
+  grow, so one pass, shortest first). Only shift cards stretch it; own-hours cards and the now line follow. Used by the hour
+  labels and lines, the cards' place and height, the now line and the glide down. One axis for the whole week, so a short shift
+  on one day stretches those hours on every day. Render `shifts-week-whole` (1600 × 2600): Morning 9–17 and Evening 17–23 the same
+  height. Not tried: a 1–2 hour shift would give its hours 256–512 dp each (no half-hour lines yet).
+
+## 2026-12-03 — Step 7 Shifts: the week view redone (wide days, white shift cards that list who works, own hours) (Claude; `shifts-production`, not committed)
+- User, on the earlier version: it looked "like HTML without CSS"; "give it a width even if you have to scroll"; "you have the shift,
+  and it's obvious it's a shift, but someone can work between shifts … show only the shifts, and if you expand it, who works and the
+  others working"; "check the image yourself".
+- `ShiftWeekView.kt` rewritten. The hours stay on the left and the days slide sideways. Each day is at least 250 dp wide (210 on
+  phones) or fills the width when there's room. A thin draggable bar under the days (`DaysScrollbar`, desktop only) shows there's
+  more. On open, the view scrolls only when today doesn't fit, and then to today's left edge.
+- Shifts are coloured blocks at their hours (`Tone` per part of the day: cream/amber morning, teal afternoon, lavender evening).
+  Each block has an accent bar, a tinted shadow, an icon tile, the name, "09:00 – 17:00 · 8h", faces with "N people", state chips
+  ("N on now", "N not in yet", "N to check", "All worked"), "Show who ›" and a + to add someone. The shift running now has a green
+  frame and a "Now" pill; a usual shift nobody is on yet is dashed amber.
+- A shift = people who start together, if a usual shift starts then or 2+ people do (`planOf`; the most common end, later ends
+  shown as "until 01:00"; an unplanned clock-in joins the shift it falls in). Anyone else is on their own hours (`Own`): a slim
+  slate span with face and times at the side of a shut day, a card at their real hours in an open day.
+- Open a day with the button in its header, a click on a shift, or "Open every day" in the corner (with the week number). Opened,
+  it widens (animated): the shift blocks on the left (`RailWidth` 178), who works each beside it on a light band of its colour
+  (white name chips with a mark for what's going on, "+N more", "Add someone"), and own-hours cards to the right. The day
+  header still opens the day window.
+- `ShiftMock`: in-between hours added (Luan Wed 12:00–20:00 and Fri 11:00–15:00, Klea Sat 12:00–20:00 instead of the
+  evening). 10 translation rows added.
+- Look check: `jvmTest/.../gallery/ShiftWeekGalleryTest.kt` renders the week inside the calendar's card, shut and open
+  (`shifts-week-shut.png`, `shifts-week-open.png`), with the saved weekday mornings added like the DB plans. Rendered and looked
+  at three times; fixed so far: days cut at the left edge, "+1 5" counts cut, shift names cut when open, own-hours spans that
+  looked like empty scrollbars, no sideways scrollbar.
+- Second round, same day (user: "the card that contains the users looks so ugly again … at the end it expands only if it has users
+  that don't work in that shift, and there can be more than one, like someone from 10 a.m. to 8 p.m.: put it there as separate …
+  do it shadcn UI style"): the slim side pill is gone. A day gets a lane at its end (`OwnLane` 158 dp each, a light zinc-50
+  background) only when someone works outside the shifts, one lane per overlap. Each person there is a shadcn-style card at
+  their real hours (`OwnCard`: white, zinc-200 line, soft shadow, face, name, clock + hours in muted zinc, an outline badge
+  "Own hours" or a green "On now" / "On break"). Days with nobody outside the shifts stay narrow; an open day puts the lane after
+  the names. The faces on shift cards are `FaceStack` (white ring, less overlap, so the letters stay readable). Mock: Dritan
+  Fri 10:00–20:00 beside Luan 11:00–15:00 (two lanes). Gallery adds `shifts-week-shut-end` (Thu–Sun). Shift blocks' colours
+  are unchanged.
+- Third round, same day (user, on the Morning card: "the card looks so bad; use the best skill of Claude to build UI, download it
+  if needed"): Anthropic's `frontend-design` skill was downloaded from github.com/anthropics/skills and installed at
+  `~/.claude/skills/frontend-design/` (SKILL.md + LICENSE.txt), then applied. The shift card (`ShiftBlock`) is now flat: no
+  accent bar, frame, shadow, icon tile or fading. Its colour follows the light of the day (`toneOf(part, done)`): morning pale
+  sky #DCEAFA with navy text, afternoon apricot, evening deep indigo #2F2C6E with white text. A shift that's over (past days,
+  or ended today) takes a quiet light version instead of being faded. Top: icon, name, the length at the right edge, the hours
+  under the name. Then the states as icon + words (`StatusLines`, colours that read on light or dark). Foot, under a thin line:
+  faces (`FaceStack` 30 dp, ring in the card's colour, as many as fit so "5 people" is never cut) and the +. The footer's
+  open icon shows only on an open day (to shut it). Corners 8 dp. The open-day name band uses `tone.band`; name chips are zinc.
+  Two layout bugs found in the renders and fixed: a weighted Spacer beside a weighted Text took half the room (titles
+  "Morn…", count "5 peo…").
+- Fourth round, same day (user: "fill the card; make the card white, no need for colours; a 3D icon of the morning; list the
+  users there, make them scrollable; and add some more data"). Replaces rounds 1–3's blocks and the open/shut mode.
+  - Each shift is a white card (`ShiftCard`): zinc line #E4E4E7, 12 dp corners and a faint shadow. The one running now has a
+    2 dp green frame and "Now"; a usual shift nobody is on yet has a dashed frame and "Nobody on it yet".
+  - Top: a 3D picture of the part of the day (44 dp; faded a little once over), the name, the hours, and the length on the right.
+  - Then a line of figures (`CrewFigures`): N people; hours planned, or worked once it's over; and only when there are some,
+    "N on now" (green, pulsing), "N not in yet" (amber) and "N to check" (red).
+  - Under a line, everyone on the shift in a list that scrolls inside the card (`ScrollColumn`). Each row (`PersonRow`): face
+    with a green dot while on now, name, role (from `addable`'s roles), and on the right what it is now plus a detail.
+    Examples: On now + "40 min early" / "until 01:00" / "in at 16:55"; On break; Not in yet + "from 17:00"; Not clocked out +
+    "left at 17:05"; a worked shift's hours + its real times (only when they differ from the shift's) or its first fact.
+  - Add someone sits at the card's foot.
+  - Only colours that say something (on now, late, a problem).
+  - A click on the card's top opens the day window, a row opens that shift.
+  - The open/shut mode is gone (`startOpen`, the open buttons, the name rail, `Tone`, `FaceStack`).
+  - A day is as wide as its cards: 276 dp per lane where shifts meet (240 on phones), plus the own-hours lane.
+  - An hour is 52 dp now, so an evening shows about 4 rows before it scrolls.
+  - Today's red line is drawn behind the cards.
+  - Own-hours cards (`OwnCard`, 184 dp lanes) match: face, name, role, hours and length, "Outside the shifts", and a badge
+    (On now / Worked / Planned).
+- 3D pictures: `drawable/shift_morning.png` (sun behind a cloud), `shift_afternoon.png` (sun), `shift_evening.png` (moon and
+  stars), 256 px. The app had no sun or moon picture, so Claude drew them in the clay look of the others. The script is
+  `scratchpad/make_day_icons.py` of session 8cb00399 (PIL + numpy, output folder as its argument). The user may swap in their own.
+- `ShiftMock`: 8 more people (Erjon, Blerta, Redi, Ornela: Waiter; Genti, Elona, Besnik: Kitchen; Dafina Lleshi: Cleaner), on
+  every day of the made-up fortnight.
+  - Today's evening has 10 (on now, one on a break, one 12 min late).
+  - Saturday has an Afternoon 12:00–20:00 (Klea, Ornela, Genti), beside the morning and the evening.
+  - `rota(…, over = …)` lets today's morning be worked.
+- Gallery `ShiftWeekGalleryTest` now renders `shifts-week.png` (Mon–Sun) and `shifts-week-end.png` (Thu–Sun) at 1600 × 1080.
+  Rendered and looked at twice. Fixed: repeated "8h · 09:00–17:00" on every row, the now line through names, the own card's
+  doubled hours and a cut "Outside the shifts".
+- 9 translation rows added.
+- Fifth round, same day (user: "the names are so big; an add button, or remove, it should be very changeable; someone working
+  outside the shifts, like Dritan on Friday, takes so much space, it should take very little, and expanding it opens another
+  form; make it final; generate other pictures with Codex from the existing icons, these look like the weather, not a POS").
+  - Rows are smaller (`PersonRow`): face 26 dp, name 12 sp, role 10.5 sp, at least 38 dp a row, so a morning shows about 8.
+    The card's picture is 40 dp and the name 14 sp.
+  - Pointing at a row swaps its words for buttons, the same as the day window's row: a planned shift gets Change hours
+    (`ShiftEditor`) and Remove from this shift (asks first, `pending = "cancel"`); a worked one gets Fix worked hours (mock:
+    `ShiftWindow.Fix`, else the correcting editor). Touch screens get a ⋮ (`RowActionsMenu`). `WeekSchedule` takes
+    `onEdit/onRemove/onFix` (default no-ops; `ShiftAdminCalendar` passes the real ones) through `RowChanges`.
+  - Own hours are a slim lane (`OwnLane` 62 dp): a narrow white card at their hours with face, first name and start/end
+    (green frame while on now). A click opens the shift's details window.
+  - Pictures: Claude's sun/moon pictures were deleted (`drawable/shift_morning|afternoon|evening.png`). Every card shows
+    `settings_shifts` (calendar + clock) through `pictureOf` until real ones exist.
+  - Codex could not make pictures from here, so this is still open:
+    - `codex exec` on gpt-6-luna and on gpt-5.6-terra (with `--enable image_generation`) both said the built-in image tool
+      isn't available in exec mode. Its CLI fallback needs an `OPENAI_API_KEY`, and the sign-in is ChatGPT with no key.
+    - Codex's interactive mode, run in a real terminal (tmux, same prompt and references), read its imagegen skill and
+      answered the same: no image tool in this session, the fallback needs `OPENAI_API_KEY`. That run left the user under
+      5% of Codex's monthly limit (resets 5 Dec), so don't try again from here.
+    - The Higgsfield connector was "not connected".
+    - The prompt (cappuccino cup, plate under a cloche, wine glass with a candle, each with a small clock badge, the app's
+      clay style, transparent 1024 px) was in `scratchpad/codex-icons/prompt.txt` of session 8cb00399, with the reference
+      pictures in `refs/`.
+    - Drop the results in as `drawable/shift_morning|afternoon|evening.png` and make `pictureOf` pick by part again.
+    - Only free route (user asked): the user makes them in ChatGPT / the Codex app with that prompt and references.
+  - 4 translation rows added.
+- Sixth round, same day (user: "I like this, but some padding, make it better; when it's separate make it look better; and I can
+  change a specific shift and apply it to all users").
+  - Room: `Pad` 10 dp, `CardGap` 10 dp between shifts that meet, `CardTopGap` 4 dp above and below each card (8 dp between
+    back-to-back shifts).
+  - Own-hours lane: `OwnCardWidth` 60, `OwnCardGap` 6, `OwnInset` 8 on both sides inside the lane, `OwnGap` 10 before it; the
+    lane runs to the day's edge (`afterCrews`, `ownLaneWidth`). `OwnCard` is a small timeline: face 30 dp, first name, start,
+    a 2 dp line down to the end time at the foot (green to now with a dot while they work); frame green on now, amber not in
+    yet, red to check. Shorter cards show start/end as two lines, the shortest only face and name.
+  - Change this shift (new `pos/shifts/ShiftChangeDialog.kt`): pointing at a shift card's top swaps its length for a pencil
+    (touch: ⋮ "Change this shift"); only while the shift isn't over and someone on it is planned, not in yet or on now
+    (`changeableOn`). The window: Starts (locked once it has begun, "It has started, so only the end can change.") and Ends
+    ("The next day" when past midnight; an end before now refused), then "Who it changes" as one checklist, all ticked, with
+    Select all; who finished is left out with a line under it. Save: `WeekSchedule(onRetime)` → `ShiftAdminCalendar` sends
+    made-up shifts to `ShiftMock.retime` and real ones to `ShiftScreenModel.retime` (one `schedule` PUT per shift, `retimed`
+    keeps the start of anyone already in). That day only; changing the usual shift itself stays in Plan shifts.
+  - Gallery: `ShiftWeekGalleryTest` also renders `shifts-change-started` and `shifts-change-planned`.
+  - Days apart (user: "make the separation day to day clearer"): `DayGutter`, an 8 dp grey strip (`GutterFill` #EEF0ED,
+    6 dp on phones) with a `GutterLine` on each side between two days, from the headings (keeping their bottom line) to the
+    bottom; `fit` and the slide to today count the strips.
+  - One bar (user: "make only one nav bar"): the page's title row ("Shifts", its line, Preview cases, To answer, Add worked
+    hours, Plan shifts) is gone; those buttons sit at the end of `CalendarBar` (`actions` slot, after a thin divider). One row
+    from 1190 dp of bar (Preview cases and Add worked hours as icon squares below 1410 dp, `PreviewCasesButton(iconOnly)`),
+    two rows in the same bar below that (search + buttons, then Week | Month, the date, Filters, refresh), phones as before plus
+    To answer and Plan beside the search. `ShiftsGalleryTest.scheduleAtEverySize` now checks for "Week" instead of "Shifts".
+  - 12 translation rows added (one later removed).
+  - Calendar-app layout + By person (user, from a "My Calendar" picture: "follow this layout only, not how the calendar looks;
+    filters under the calendar; add another one by person with the users on the left"). Views are `ShiftView` WEEK / PERSON /
+    MONTH (`ShiftWeekLayout.kt`; saved by name, Month by default; `ShiftContent/ShiftSchedule(startView)` for galleries); Week
+    and By person load the week. On a computer (≥ 1100 dp, Week and By person only; the Month keeps `CalendarBar`):
+    `WeekHeader` (This week / Next week / Last week / Week N, with "Week N" or "In N weeks" under it; figures Hours, People
+    working, Shifts (from 1480 dp), On now (this week), Needs a look (click = Show only those); the page's buttons on the right,
+    icons only below 1480 dp), then a 288 dp left column (`MiniMonth`: week numbers, the shown week a solid green band, today
+    a ring, a click shows that day's week, its arrows only turn the small month; `ShiftFiltersCard`: search, Team as ticks in
+    the team's colour (all ticked = everyone, hover "Only"), Show as radio lines with counts, Edit shift times) and the
+    calendar card (`WeekCardTop`: dates, Week | By person | Month, Today, ‹ ›, refresh). While a week loads, the header and
+    left column stay and the card shows the spinner. Team filter is now a set (`teams`, empty = everyone; the narrow Filters
+    menu: a first pick = only that team, then add/remove). By person (`ShiftPersonView.kt` `PersonWeek`): people down the left
+    (236 dp; phones 132 dp with "Demo M.") grouped by team with week hours, the days across (≥ 150 dp, one shared sideways
+    scroll for headings, rows and totals, today in view), shifts as small blocks (hours + shift name; green on now, amber not
+    in yet, red no clock-in/missed, grey worked), an empty day to come shows a dashed Add on hover (always on touch): the usual
+    shifts that person fits (that day's first) or "open the day"; totals row at the foot. Rows: who works that week plus,
+    with Show = All, the rest of the rota (`usuallyOnRota`). MOCK: made-up people with a demo person's name go on the real
+    person's row in By person (`sameAs`), so names aren't listed twice. Week view pieces made internal for reuse (`DayHead`,
+    `DayGutter`, `DaysScrollbar`, `weekNumber`, `WeekHeadHeight`, `TodayCanvas`). Renders: `ShiftsGalleryTest`
+    `shifts-layout-week|person|person-big`, `shifts-person-tablet|phone`. 12 translation rows.
+  - Next round (user: "the top bar is for important things like Plan shifts"; "why does Wednesday take so much there, give the
+    room to the cards"; "when it opens it goes exactly to today"; "the days before are records, like disabled: only who worked,
+    nothing to change"; "scrolling smoother"): the top bar's figures are gone (`WeekHeader(title, sub, actions)`: "This week"
+    with "Week 49" beside it, buttons with words from 980 dp). Day headings are one slim line (`WeekHeadHeight` 80 → 50 dp:
+    weekday + date, Today tag (not in By person, `DayHead(todayTag)`), "N working"/"N worked" and on now or hours on the
+    right). Shifts opens on Week (`startView` default WEEK; galleries pass MONTH for the month renders) and both Week and By
+    person glide (650 ms) to today's column. Days before today: with Show = All shifts only worked shifts (or still on from the
+    night before) are kept (`records` in `ShiftSchedule`; Show → Missed etc. still brings the others), the column gets a grey
+    wash (`PastCanvas`), cards fade to 62 % and rows have no buttons (`RowChanges.off()`); a click still opens the shift;
+    By person fades past cells the same way. `PulseDot` now reads its alpha in `graphicsLayer` (it recomposed every frame for
+    every "on now" dot, which made scrolling stutter). Person view's day width at least 176 dp. Render `shifts-week-past`.
+- Own-hours lane cards smaller and the one happening now tinted (user, 2026-12-03: "make this smaller and the one that is
+  right now a different background"): `OwnCard` 60 → 46 dp wide (gap 4, inset 6), face 24 dp, name 10 sp, times 9.5 sp,
+  10 dp corners; background `NowFill` #D8EAD0 while on duty or on a break, `LateFill` #FCEBD2 when it started and they're
+  not in yet, white otherwise (frames as before). A lighter green (#EAF4E6) was tried first and disappeared on today's
+  column. Render `shifts-week-own-now` (today with one done, one on, one not in yet, one to come).
+- The week's hours are labelled every hour again (user, 2026-12-03: "change the time back to 9, 10 … now"): `HourStep` 2 → 1
+  in `ShiftWeekView.kt` (labels and grid lines). Then (user: "make the space of the dates a little bigger") `HourHeight`
+  52 → 64 dp, and every time label sits just under its line (`+3.dp`; the others used to be centred on it, so 09:00 → 10:00
+  looked shorter than the rest).
+- Week | By person | Month moved up (user, 2026-12-03: "put this up"): `WeekHeader(title, sub, view, onView, actions)` shows it
+  24 dp after "This week · Week 49", the buttons stay at the right; `WeekCardTop` keeps only the dates, Today, ‹ › and refresh.
+  The buttons go icon-only below 1180 dp (was 980) so the row still fits from 1100 dp, where this layout starts. Month view
+  keeps its own `CalendarBar` with the switch, as before.
+- Own-hours cards have coloured frames (user, 2026-12-03: "the border with the colours of manager … you made on the left", then,
+  seeing two waiters both blue, "not the same colours, all different colours"): each person on their own hours that week gets
+  a colour of their own from `OwnPalette` (Kit.Blue, Purple, Amber, magenta #BE185D, indigo #4F46E5, Kit.Green, brown
+  #8B5E3C, Grey; cycles after 8), given by name in `WeekSchedule` (`ownColors`, the same on every day of the week) and passed
+  through `DayColumn` to `OwnCard(own, team, …)`; 1.5 dp, 2 dp on hover. The state lives only in the background (on now
+  `NowFill`, not in yet `LateFill`, no clock-in / missed `ProblemFill` #FBE4E1, else white). Team colours (by role) were tried
+  first and dropped.
+- The Shift window (`ShiftDetails` in `ShiftScreen.kt`) shows the person's role picture instead of the initials (user,
+  2026-12-03: "put the logo of the person based on the role"): `roleLookOf(code, name)` from Users (salary_kitchen /
+  salary_waiters / salary_managers / users_owner …) in a 58 dp white tile with a role-coloured line; initials only when no role
+  is known. The role is the person's highest (`ShiftVisibility.rankOf`), looked up in `board.staff` and `ShiftMock.staff`, so
+  the made-up people no longer read "Team member". Renders `shifts-details-kitchen|manager`.
+- Opening the week also goes down to the shift on now (user, 2026-12-03: "it scrolls even down to the current shift", then
+  "make it smoother"): one glide, sideways and down at the same time, 1000 ms ease-in-out (`CubicBezierEasing(0.65, 0, 0.35,
+  1)`), 250 ms after the page draws. The page's scroll is shared: `PageScroll(state, content)` made in `ShiftSchedule`
+  (`weekPage`, used by both page branches, whose scrolling `Column` sets `content` with `onGloballyPositioned` after
+  `verticalScroll`), passed as `WeekSchedule(page = …)`; the grid row's coordinates (`GridSpot`) give its place in the content
+  (`localPositionOf`), and the page scrolls to 34 dp above that shift's top. Target: the earliest shift (crew or own hours) on
+  now today, else the next one today, else the moment now; no going down when it's within the grid's first 4 hours. Without
+  a `page` (gallery) it falls back to `bringIntoView` with a 100 000 px rect. The first try (sideways, then bringIntoView's
+  own spring down) was the one called not smooth. Not checked by a render (it's motion).
+- The shift card running now has Finance's Next to pay background (user, 2026-12-03: "the current one with this background"):
+  `LiveBrush` = the same `linearGradient(#2F5D2A, Kit.Green, #6E9A5E)` as `FinanceWorkspace.kt`'s hero, a green shadow, no
+  frame; "Now" is a white pill with green words. Words and lines come from `CardInk` (`PlainInk` for white cards, `LiveInk`:
+  white, white 78 % / 55 %, lines white 20 %, states light green #CDEFBE / amber #FFDDA3 / red #FFBDB3; `tone()` maps
+  `rowWords` colours), passed to `CrewFigures`, `Figure`, `PersonRow` and `AddRow`.
+- To answer and Add worked hours are one button and one window, **Hours** (user, 2026-12-03: "merge them in one button and
+  one form, make them look better, a name like Hours"). `HoursButton` (`ShiftAnswers.kt`, icon PendingActions, blue count of
+  `ShiftMock.asks`, words off on phones) replaces `ToAnswerButton` and the Add worked hours button/square in
+  `ShiftAdminCalendar`'s actions. `HoursWindow(initial: HoursTab, personId, me, onClose)` (820 × 780, `scrollKey = tab`):
+  two tiles on top (To answer · "N questions wait" + badge | Add worked hours · "Worked without clocking in"; the chosen one
+  green), then the part. To answer = the group pills and `AskCard`s, redone: no colour strip, the person's role picture
+  (`RoleFace`, shared, 24 % corners; initials without a role) with the kind's badge, the kind's word in its colour, role, the
+  time at the right, a frame in the kind's colour on hover; "All answered" offers Add worked hours. Add worked hours
+  (`FixHoursDialog.kt`: `AddWorkedDraft` kept while switching parts, `rememberAddWorked`, `addWorkedRefused`, `save`,
+  `AddWorkedPart`) = the old form (Who, Day, From/Until, Why, now 3 lines) beside a 270 dp summary (`AddedPreview`: role
+  picture, name, role, the day, "18:00 – 23:00", "Ends the next day", `DayLine` = the day as a bar with the hours in green,
+  noon to noon when it runs past midnight, hours worked, one line about the reason and counting once); under the form in a
+  narrow window. Buttons: Done | Cancel + Add hours. `ShiftWindow.Answers` / `AddWorked(personId)` both open it (Preview
+  cases, the "ANSWERS" notification), on their part. `AnswersWindow` and `AddWorkedWindow` are gone. Renders
+  `shifts-hours-answer|add|add-phone`. 9 strings.tsv rows.
+- Left: the same week view for POS → My shift → Team is only offered.
+
+## 2026-12-03 — Step 7 Shifts: the week view's colours, 2-hour axis and a realistic week (Claude; `shifts-production`, not committed)
+- User: "I don't like the colors … put some real data … make the time less bigger: from 9 it goes to 11 … on the 30th we
+  have two mornings … when the morning finishes the afternoon starts … unfuck these colors".
+- `ShiftWeekView.kt`: white cards with a soft shadow and a `Kit.Border` frame on a `Kit.Canvas` day (today a light green
+  canvas, no green side lines). The part of the day is now only a small icon tile (`partTones`: soft and deep amber/blue/
+  violet), the count is a neutral pill with a person icon, the shift running now has a green frame and a pulse by its name,
+  and an empty usual shift is dashed amber. 40 dp an hour, with labels and lines every 2 hours (`HourStep`). The people
+  who start together make one card (`slotsOf` groups by start; the end is the one most of them have; someone ending later
+  shows "until 01:00" on their line; a not planned clock-in joins the card it falls in). `Slot.templates` keeps every
+  usual shift at those hours, so the two roles' "Morning" (managers and waiters) share one card and its + offers both
+  roles (it used to take only the first one's).
+- `ShiftMock.build`: the made-up week is Morning 09:00–17:00 then Evening 17:00–23:00 (Ilir closes till 01:00 on busy nights),
+  each person with a day or two off (`rota(who, day, part)` helper), today's cases moved to those times (Klea stayed till
+  18:10, Mira forgot to clock out at 17:05, Dritan 40 min late, Arben 40 min early, Sara not in, Luan from Blloku 17:02,
+  Ilir till 01:00). Ask, case and Fix texts follow (16:20 for a 17:00 shift, ended at 17:00, Arben's "1 more hour till
+  00:00", Sunday-evening-for-Monday-morning swap, Tuesday give-away, Olsi's removed shifts). My shift's own story (18:00–23:00)
+  is unchanged. 13 translation rows added.
+- Local DB, by SQL (`scratchpad/week_rota.sql` of session 8cb00399): the saved plans keep the user's two "Morning"
+  09:00–17:00 (Mon–Fri) but now only with Demo Waiter, Nora Gashi (waiters) and Demo Manager. Dritan, Sara, Klea and Ilir
+  were taken off (the made-up cases use them) and their shifts from 30 Nov on deleted. 128 past plan shifts that had never
+  been clocked are now CLOSED, a few minutes either side of the hours, with wage and minutes. Today's three mornings are OPEN
+  (they go stale tomorrow like the other demo live states). The 10 shifts left on duty or on a break since 26 Oct (all
+  branches) were closed that day, with their breaks ended.
+- Left: the same week view for POS → My shift → Team is only offered, not built.
+
 ## 2026-12-02 — Step 7 Shifts: Week | Month in Admin Hub → Shifts (Claude; `shifts-production`, nothing committed)
 - User: "make calendar that I can see for a week and for a month like it is now". Month is unchanged and stays the default.
 - `ShiftAdminCalendar.kt`: `ShiftSchedule` keeps `weekView` (rememberSaveable) and loads the week through
