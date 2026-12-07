@@ -1172,8 +1172,8 @@ private fun startIconKey(start: LocalTime) = when (dayPartOf(start)) {
     DayPart.EVENING -> "moon"
 }
 
-/** The icon this shift shows. */
-private val ShiftTemplate.picture: androidx.compose.ui.graphics.vector.ImageVector
+/** The icon this shift shows (also on its shifts in Shifts → By person). */
+internal val ShiftTemplate.picture: androidx.compose.ui.graphics.vector.ImageVector
     get() = ShiftIcons.firstOrNull { it.first == icon }?.second ?: dayPartIcon(dayPartOf(start))
 
 /** The icons as a grid of tiles; the chosen one has a green frame, in the colour of its part of the day. */
