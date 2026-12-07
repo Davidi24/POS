@@ -11,6 +11,8 @@ import kotlin.time.Clock
 internal data class ShiftState(
     val date: LocalDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date,
     val monthView: Boolean = false, val boardFrom: LocalDate? = null, val boardTo: LocalDate? = null,
+    // Admin Hub → Shifts → Year: the whole year (user, 2026-12-07: "make it by the year also").
+    val yearView: Boolean = false,
     val board: ShiftBoard? = null, val loading: Boolean = true, val busy: Boolean = false,
     // My shift (POS): my pay for the week shown; null until loaded or when it couldn't be read.
     val pay: PayReport? = null,
@@ -62,22 +64,29 @@ internal class ShiftScreenModel(private val repository: ShiftRepository, private
             }
         }
     }
-    fun date(date: LocalDate, monthView: Boolean = mutable.value.monthView) {
+    fun date(date: LocalDate, monthView: Boolean = mutable.value.monthView, yearView: Boolean = mutable.value.yearView) {
         if (mutable.value.busy) return
         val old = mutable.value
-        val nextFrom = if (monthView) LocalDate(date.year, date.month, 1) else date.minus(DatePeriod(days = date.dayOfWeek.ordinal))
-        val nextTo = if (monthView) nextFrom.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1)) else nextFrom.plus(DatePeriod(days = weekSpan()))
-        mutable.update { it.copy(date = date, monthView = monthView) }
+        val (nextFrom, nextTo) = rangeOf(date, monthView, yearView)
+        mutable.update { it.copy(date = date, monthView = monthView, yearView = yearView) }
         if (old.boardFrom != nextFrom || old.boardTo != nextTo || old.board == null) {
             generation++
             // Pay belongs to the selected date range too. Clear it before loading a new range so an API failure
             // cannot leave the previous week's wages and tips visible under the newly selected dates.
-            mutable.update { it.copy(board = null, boardFrom = null, boardTo = null, pay = null) }
+            // Loading from this moment: the screen keeps showing the last range meanwhile, never "Couldn't load" for a frame
+            // (which also cut the year → month zoom short).
+            mutable.update { it.copy(board = null, boardFrom = null, boardTo = null, pay = null, loading = true) }
             refresh()
         }
     }
     // My shift also loads the following week, so the next shift shows even when it isn't this week.
     private fun weekSpan() = if (admin) 6 else 13
+    /** The days loaded for [date]: its year, its month, or its week. */
+    private fun rangeOf(date: LocalDate, monthView: Boolean, yearView: Boolean): Pair<LocalDate, LocalDate> = when {
+        yearView -> LocalDate(date.year, 1, 1) to LocalDate(date.year, 12, 31)
+        monthView -> LocalDate(date.year, date.month, 1).let { it to it.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1)) }
+        else -> date.minus(DatePeriod(days = date.dayOfWeek.ordinal)).let { it to it.plus(DatePeriod(days = weekSpan())) }
+    }
         fun clearError() { mutable.update { it.copy(error = null, notice = null) } }
     fun refresh() {
         if (mutable.value.busy) return
@@ -91,9 +100,15 @@ internal class ShiftScreenModel(private val repository: ShiftRepository, private
         if ((admin && !s.canRead) || (!admin && !s.canSelf)) { mutable.update { it.copy(loading = false, error = "You do not have access to this shift view. Sign in again if your permissions recently changed.") }; return }
         mutable.update { it.copy(loading = true) }
         try {
-            val from = if (s.monthView) LocalDate(s.date.year, s.date.month, 1) else s.weekStart
-            val to = if (s.monthView) from.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1)) else from.plus(DatePeriod(days = weekSpan()))
-            val board = repository.board(r, b, from.toString(), to.toString(), !admin)
+            val (from, to) = rangeOf(s.date, s.monthView, s.yearView)
+            // The server gives at most a month at a time, so a year comes as its twelve months at once, put together.
+            val board = if (s.yearView) coroutineScope {
+                (1..12).map { m ->
+                    val first = LocalDate(from.year, m, 1)
+                    async { repository.board(r, b, first.toString(), first.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1)).toString(), !admin) }
+                }.awaitAll()
+            }.let { months -> months.first().copy(items = months.flatMap { it.items }.distinctBy { it.id }, staff = months.flatMap { it.staff }.distinctBy { it.id }) }
+            else repository.board(r, b, from.toString(), to.toString(), !admin)
             // The usual shifts come from the server too; the shifts still show when they can't be read.
             ShiftTemplates.connect(repository, r, b)
             runCatching { repository.templates(r, b) }.onFailure { if (it is CancellationException) throw it }.getOrNull()?.let(ShiftTemplates::fill)
@@ -189,6 +204,9 @@ internal class ShiftScreenModel(private val repository: ShiftRepository, private
     fun action(item: ShiftItem, action: String, reason: String?, done: () -> Unit) = mutate("Shift updated.", done) { r, b -> repository.action(r, b, item.id, action, ShiftAction(item.version, reason)) }
     fun startBreak(item: ShiftItem, type: String, done: () -> Unit) = mutate("Your break has started.", done) { r, b -> repository.startBreak(r, b, item.id, ShiftBreakRequest(item.version, type)) }
     fun schedule(id: String?, request: ShiftSchedule, done: () -> Unit) = mutate("Shift saved.", done) { r, b -> repository.schedule(r, b, id, request) }
+    /** Change this shift: each shift in [items] saved with its new hours ([hours] gives them). */
+    fun retime(items: List<ShiftItem>, hours: (ShiftItem) -> ShiftSchedule, done: () -> Unit) =
+        mutate(if (items.size == 1) "Shift saved." else "${items.size} shifts saved.", done) { r, b -> items.forEach { repository.schedule(r, b, it.id, hours(it)) } }
     fun correct(item: ShiftItem, request: ShiftCorrection, done: () -> Unit) = mutate("Attendance corrected. The change has been recorded.", done) { r, b -> repository.correct(r, b, item.id, request) }
     override fun onDispose() { work.cancel() }
     private fun friendly(e: Exception) = if (e is ApiException) e.message else "Couldn't connect to shifts. Check your connection and try again."
