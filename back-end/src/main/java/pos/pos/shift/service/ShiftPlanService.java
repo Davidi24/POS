@@ -195,6 +195,18 @@ public class ShiftPlanService {
         int every = Math.max(1, plan.getTurnEvery());
         int added = 0;
         int skipped = 0;
+        // Who is taken when, read once for the whole plan and kept up to date as shifts are added (a query and a flush per shift
+        // took 10 seconds for 720 shifts, past the app's wait: user, 2026-12-09 "Couldn't save the shift").
+        Map<UUID, List<OffsetDateTime[]>> busy = new HashMap<>();
+        if (!users.isEmpty() && !from.isAfter(until)) {
+            OffsetDateTime rangeFrom = from.minusDays(1).atStartOfDay(zone).toOffsetDateTime();
+            OffsetDateTime rangeTo = until.plusDays(2).atStartOfDay(zone).toOffsetDateTime();
+            for (Object[] row : shifts.busyBetween(users.keySet(), rangeFrom, rangeTo)) {
+                List<OffsetDateTime[]> theirs = busy.computeIfAbsent((UUID) row[0], k -> new ArrayList<>());
+                if (row[1] != null && row[2] != null) theirs.add(new OffsetDateTime[]{(OffsetDateTime) row[1], (OffsetDateTime) row[2]});
+                if (row[3] != null && row[4] != null) theirs.add(new OffsetDateTime[]{(OffsetDateTime) row[3], (OffsetDateTime) row[4]});
+            }
+        }
         for (LocalDate date = from; !date.isAfter(until); date = date.plusDays(1)) {
             if (!weekdays.contains(date.getDayOfWeek().getValue() - 1)) continue;
             long week = ChronoUnit.WEEKS.between(firstMonday, date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)));
@@ -203,7 +215,8 @@ public class ShiftPlanService {
                 OffsetDateTime start = date.atTime(turn.getStartTime()).atZone(zone).toOffsetDateTime();
                 OffsetDateTime end = (turn.getEndTime().isAfter(turn.getStartTime()) ? date : date.plusDays(1)).atTime(turn.getEndTime()).atZone(zone).toOffsetDateTime();
                 if (!end.isAfter(now)) continue;
-                if (shifts.plannedOverlaps(person.getKey(), start, end) > 0) {
+                List<OffsetDateTime[]> taken = busy.computeIfAbsent(person.getKey(), k -> new ArrayList<>());
+                if (taken.stream().anyMatch(t -> t[0].isBefore(end) && t[1].isAfter(start))) {
                     skipped++;
                     continue;
                 }
@@ -218,10 +231,13 @@ public class ShiftPlanService {
                 shift.setPlanId(plan.getId());
                 shift.setCreatedBy(plan.getUpdatedBy());
                 shift.setUpdatedBy(plan.getUpdatedBy());
-                shifts.saveAndFlush(shift);
+                // persist, not save: the id is set here, so save would merge (a select per shift).
+                em.persist(shift);
+                taken.add(new OffsetDateTime[]{start, end});
                 added++;
             }
         }
+        em.flush();
         if (plan.getPlannedUntil() == null || until.isAfter(plan.getPlannedUntil())) plan.setPlannedUntil(until);
         return new int[]{added, skipped};
     }

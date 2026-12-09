@@ -154,18 +154,53 @@ class ShiftsGalleryTest {
         model.start(true); settle()
         model.date(model.state.value.date, true); settle()
         listOf("desktop" to (1440 to 1900), "big" to (1920 to 1700), "tablet" to (1024 to 1800), "phone" to (390 to 1900), "phone-screen" to (390 to 844)).forEach { (name, size) ->
-            render("shifts-month-$name", size.first, size.second, required = listOf("Shifts", if (name.startsWith("phone")) "Plan" else "Plan shifts", "Search staff")) {
+            render("shifts-month-$name", size.first, size.second, required = listOf("Week", if (name.startsWith("phone")) "Plan" else "Plan shifts", "Search staff")) {
                 val state by model.state.collectAsState()
-                ShiftContent(state, true, model)
+                ShiftContent(state, true, model, startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.MONTH)
             }
             settle()
         }
+        // Week and By person on a computer: the header, the small month and filters on the left, the calendar on the right.
+        model.date(model.state.value.date, false); settle()
+        listOf(
+            Triple("shifts-layout-week", com.saporini.mobile_desktop.pos.shifts.ShiftView.WEEK, 1440 to 1500),
+            Triple("shifts-layout-person", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1440 to 1500),
+            Triple("shifts-layout-person-big", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1920 to 1300),
+            Triple("shifts-person-tablet", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1024 to 1400),
+            Triple("shifts-person-phone", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 390 to 1400),
+            // A short window: the sideways bar stays at the window's bottom edge instead of at the end of the week.
+            Triple("shifts-layout-week-short", com.saporini.mobile_desktop.pos.shifts.ShiftView.WEEK, 1100 to 760),
+            Triple("shifts-layout-person-short", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1100 to 640)
+        ).forEach { (name, view, size) ->
+            render(name, size.first, size.second, required = listOf("By person")) {
+                val state by model.state.collectAsState()
+                ShiftContent(state, true, model, startView = view)
+            }
+            settle()
+        }
+        // Scrolled down the hours: the days' headings stay at the top (user, 2026-12-09).
+        render("shifts-layout-week-scrolled", 1100, 760, required = listOf("By person"), scrollDown = 12f) {
+            val state by model.state.collectAsState()
+            ShiftContent(state, true, model, startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.WEEK)
+        }
+        settle()
+        // The year: every month small, today's month says so (user, 2026-12-07).
+        model.date(model.state.value.date, monthView = false, yearView = true); settle()
+        listOf("shifts-layout-year" to (1440 to 1300), "shifts-year-phone" to (390 to 1400)).forEach { (name, size) ->
+            render(name, size.first, size.second, required = listOf("This month", "People working")) {
+                val state by model.state.collectAsState()
+                ShiftContent(state, true, model, startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.YEAR)
+            }
+            settle()
+        }
+        model.date(model.state.value.date, monthView = false, yearView = false); settle()
+        model.date(model.state.value.date, true); settle()
         // A day opened from the month: who works, and who can still be added.
         val today = kotlin.time.Clock.System.now().toLocalDateTime(model.state.value.zone).date
         listOf("desktop" to (1440 to 1100), "phone" to (390 to 1200)).forEach { (name, size) ->
             render("shifts-day-$name", size.first, size.second, required = listOf("No shift", "Table", "Manager", "Kitchen"), absent = listOf("In a shift")) {
                 val state by model.state.collectAsState()
-                ShiftContent(state, true, model, openDay = today)
+                ShiftContent(state, true, model, openDay = today, startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.MONTH)
             }
             // Everyone on the clock (user, 2026-10-31).
             render("shifts-timeline-$name", size.first, 700, required = listOf("Team", ":00")) {
@@ -185,7 +220,7 @@ class ShiftsGalleryTest {
         }
         render("shifts-day-none-empty-desktop", 1440, 1100, required = listOf("No shift")) {
             val state by model.state.collectAsState()
-            ShiftContent(state, true, model, openDay = today.plus(DatePeriod(days = 5)))
+            ShiftContent(state, true, model, openDay = today.plus(DatePeriod(days = 5)), startView = com.saporini.mobile_desktop.pos.shifts.ShiftView.MONTH)
         }
         fillUsualShifts()
         // Hours & pay takes its repository and the session from Koin.
@@ -210,43 +245,67 @@ class ShiftsGalleryTest {
         model.start(true); settle()
         val today = Clock.System.now().toLocalDateTime(Zone).date
         listOf("desktop" to (1440 to 1100), "phone" to (390 to 1400)).forEach { (name, size) ->
-            render("shifts-planner-$name", size.first, size.second, required = listOf("Plan shifts", "Shift", "Who", "Take turns", "Days", "How long", "Save changes"), absent = listOf("Repeat", "Add shifts")) {
+            // Planning a shift goes in four steps (user, 2026-12-09): it opens on the first, the shift itself.
+            render("shifts-planner-$name", size.first, size.second, required = listOf("Name and hours", "Icon", "Shift", "Days", "How long", "Mon – Fri", "Forever", "Next") + if (name == "desktop") listOf("Who works", "Review") else emptyList(),
+                absent = listOf("Save changes", "Take turns", "Anyone who gets paid")) {
                 val state by model.state.collectAsState()
                 PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning", onDismiss = {})
             }
+            render("shifts-planner-new-$name", size.first, size.second, required = listOf("New shift", "Name and hours", "Select hour", "Next")) {
+                val state by model.state.collectAsState()
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today,
+                    initialTemplate = com.saporini.mobile_desktop.pos.shifts.DraftId, onDismiss = {})
+            }
+            render("shifts-planner-who-$name", size.first, size.second, required = listOf("For", "Everyone", "Who works it", "Take turns", "Next")) {
+                val state by model.state.collectAsState()
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning",
+                    initialStep = com.saporini.mobile_desktop.pos.shifts.PlanStep.WHO, onDismiss = {})
+            }
+            render("shifts-planner-review-$name", size.first, size.second, required = listOf("Ready to save", "Who works it", "Change", "Save changes")) {
+                val state by model.state.collectAsState()
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning",
+                    initialStep = com.saporini.mobile_desktop.pos.shifts.PlanStep.REVIEW, onDismiss = {})
+            }
             // A restaurant starts with no usual shifts (user, 2026-10-31).
             com.saporini.mobile_desktop.pos.shifts.ShiftTemplates.fill(com.saporini.mobile_desktop.pos.shifts.ShiftTemplatesDto(templates = emptyList()))
-            render("shifts-planner-none-$name", size.first, size.second, required = listOf("No shifts for them yet", "Add shift"), absent = listOf("Other times")) {
+            render("shifts-planner-none-$name", size.first, size.second, required = listOf("No shifts set yet", "Add shift"), absent = listOf("Other times")) {
                 val state by model.state.collectAsState()
                 PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, onDismiss = {})
             }
             fillUsualShifts()
-            // The planner opens on the shift cards first (user, 2026-10-31).
-            render("shifts-planner-pick-$name", size.first, size.second, required = listOf("Pick the shift", "Add shift"), absent = listOf("Other times")) {
+            // The planner opens on every shift (user, 2026-12-09).
+            render("shifts-planner-pick-$name", size.first, size.second, required = listOf("Pick a shift to plan it", "Add shift"), absent = listOf("Other times", "Whose shifts?")) {
                 val state by model.state.collectAsState()
                 PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, onDismiss = {})
             }
+            // A shift left half way is a draft to come back to (user, 2026-12-09).
+            val drafts = com.saporini.mobile_desktop.pos.shifts.ShiftDrafts
+            drafts.put(com.saporini.mobile_desktop.pos.shifts.ShiftDraft("__draft__:late", "Late bar", kotlinx.datetime.LocalTime(20, 0), kotlinx.datetime.LocalTime(2, 0),
+                null, emptySet(), setOf(4, 5), today, true, com.saporini.mobile_desktop.pos.shifts.LengthUnit.WEEKS, 1, emptyMap(), false, emptyList(), com.saporini.mobile_desktop.pos.shifts.TurnBy.WEEK,
+                com.saporini.mobile_desktop.pos.shifts.PlanStep.SHIFT, com.saporini.mobile_desktop.pos.shifts.PlanStep.SHIFT))
+            drafts.put(com.saporini.mobile_desktop.pos.shifts.ShiftDraft("__draft__:turn", "", null, null, null, emptySet(), setOf(0, 1, 2, 3, 4), today, true,
+                com.saporini.mobile_desktop.pos.shifts.LengthUnit.WEEKS, 1, emptyMap(), false, emptyList(), com.saporini.mobile_desktop.pos.shifts.TurnBy.WEEK,
+                com.saporini.mobile_desktop.pos.shifts.PlanStep.SHIFT, com.saporini.mobile_desktop.pos.shifts.PlanStep.SHIFT))
+            render("shifts-planner-drafts-$name", size.first, size.second, required = listOf("2 drafts", "Late bar", "Untitled shift", "Add shift")) {
+                val state by model.state.collectAsState()
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, onDismiss = {})
+            }
+            drafts.remove("__draft__:late"); drafts.remove("__draft__:turn")
             render("shifts-times-$name", size.first, if (name == "phone") 1000 else 900) { ShiftTimesDialog {} }
-            // Whose shifts first, when the restaurant's paid roles are known (user, 2026-10-31).
+            // Every shift with its roles' figures, whatever role it's for (user, 2026-12-09).
             com.saporini.mobile_desktop.pos.shifts.ShiftTemplates.fill(com.saporini.mobile_desktop.pos.shifts.ShiftTemplatesDto(
                 templates = listOf(
                     com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("t1", "Waiters' morning", "09:00:00", "17:00:00",
-                        listOf(com.saporini.mobile_desktop.pos.shifts.TemplateRoleDto("r-w", "Waiter", "WAITER")), "coffee"),
+                        listOf(com.saporini.mobile_desktop.pos.shifts.TemplateRoleDto("r-w", "Waiter", "WAITER")), "coffee", weekdays = listOf(0, 1, 2, 3, 4), startsOn = today.toString()),
                     com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("t2", "Kitchen evening", "16:00:00", "23:30:00",
-                        listOf(com.saporini.mobile_desktop.pos.shifts.TemplateRoleDto("r-k", "Kitchen", "KITCHEN"))),
-                    com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("t3", "Closing", "17:00:00", "00:30:00")),
+                        listOf(com.saporini.mobile_desktop.pos.shifts.TemplateRoleDto("r-k", "Kitchen", "KITCHEN")), weekdays = listOf(0, 1, 2, 3, 4), startsOn = today.toString()),
+                    com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("t3", "Closing", "17:00:00", "00:30:00", weekdays = listOf(0, 1, 2, 3, 4), startsOn = today.toString())),
                 roles = listOf("r-m" to "Manager" to "MANAGER", "r-w" to "Waiter" to "WAITER", "r-k" to "Kitchen" to "KITCHEN",
                     "r-c" to "Cleaner" to "CLEANER", "r-e" to "Extra worker" to "EXTRA_WORKER")
                     .map { (idName, code) -> com.saporini.mobile_desktop.pos.shifts.TemplateRoleDto(idName.first, idName.second, code) }))
-            render("shifts-planner-whose-$name", size.first, size.second, required = listOf("Whose shifts?", "Waiter shift", "Shift for anyone", "people")) {
+            render("shifts-planner-roles-$name", size.first, size.second, required = listOf("Waiters' morning", "Kitchen evening", "Closing", "For everyone"), absent = listOf("Whose shifts?")) {
                 val state by model.state.collectAsState()
                 PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, onDismiss = {})
-            }
-            // Copying another role's shifts (user, 2026-10-31).
-            render("shifts-import-$name", size.first, 800, required = listOf("Import shifts to Kitchen", "Waiters' morning", "Import 1 shift")) {
-                val roles by com.saporini.mobile_desktop.pos.shifts.ShiftTemplates.roles.collectAsState()
-                val templates by com.saporini.mobile_desktop.pos.shifts.ShiftTemplates.all.collectAsState()
-                com.saporini.mobile_desktop.pos.shifts.ImportShiftsDialog(roles.first { it.id == "r-k" }, roles, templates, onDismiss = {}) {}
             }
             // Back to the usual shifts and no roles, for the next size's renders.
             fillUsualShifts()
@@ -255,21 +314,53 @@ class ShiftsGalleryTest {
                 com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("morning", "Morning", "09:00:00", "17:00:00", weekdays = listOf(0, 1, 2, 3, 4), startsOn = today.toString(),
                     people = listOf(com.saporini.mobile_desktop.pos.shifts.PlanPersonDto("sara", 0), com.saporini.mobile_desktop.pos.shifts.PlanPersonDto("dritan", 1)),
                     turnEvery = 1, turnShifts = listOf("evening")),
-                com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("evening", "Evening", "16:00:00", "23:30:00"))))
-            render("shifts-planner-turns-$name", size.first, if (name == "phone") 2400 else 1700, required = listOf("Take turns", "Who starts on which", "Week of", "Split them evenly")) {
+                com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("evening", "Evening", "16:00:00", "23:30:00", weekdays = listOf(5, 6), startsOn = today.toString()))))
+            render("shifts-planner-turns-$name", size.first, size.second, scrollDown = 30f, required = listOf("Take turns", "The shifts, in turn", "This shift",
+                "Every day", "Every week", "Who works which", "Week 1", "Week 2", "Then it starts again", "Split them evenly"), absent = listOf("Week 3", "Swap every")) {
                 val state by model.state.collectAsState()
-                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning", onDismiss = {})
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning",
+                    initialStep = com.saporini.mobile_desktop.pos.shifts.PlanStep.WHO, onDismiss = {})
+            }
+            // The review with taking turns: people grouped by the shift they start on (user, 2026-12-09: "make it look much better").
+            render("shifts-planner-review-turns-$name", size.first, size.second, required = listOf("Ready to save", "Take turns", "Swap every week",
+                "Start on Morning in week 1", "Start on Evening in week 1", "Starts", "Lasts")) {
+                val state by model.state.collectAsState()
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning",
+                    initialStep = com.saporini.mobile_desktop.pos.shifts.PlanStep.REVIEW, onDismiss = {})
+            }
+            // Swapping every day: day 1 and day 2 (user, 2026-12-09), opened as it was left.
+            com.saporini.mobile_desktop.pos.shifts.ShiftDrafts.put(com.saporini.mobile_desktop.pos.shifts.ShiftDraft("morning", "Morning", kotlinx.datetime.LocalTime(9, 0),
+                kotlinx.datetime.LocalTime(17, 0), null, emptySet(), setOf(0, 1, 2, 3, 4), today, true, com.saporini.mobile_desktop.pos.shifts.LengthUnit.WEEKS, 1,
+                mapOf("sara" to 0, "dritan" to 1), true, listOf("evening"), com.saporini.mobile_desktop.pos.shifts.TurnBy.DAY,
+                com.saporini.mobile_desktop.pos.shifts.PlanStep.WHO, com.saporini.mobile_desktop.pos.shifts.PlanStep.REVIEW))
+            render("shifts-planner-turns-day-$name", size.first, size.second, scrollDown = 30f, required = listOf("Who works which", "Day 1", "Day 2", "Then it starts again"),
+                absent = listOf("Week 1", "Day 3")) {
+                val state by model.state.collectAsState()
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning",
+                    initialStep = com.saporini.mobile_desktop.pos.shifts.PlanStep.WHO, onDismiss = {})
+            }
+            com.saporini.mobile_desktop.pos.shifts.ShiftDrafts.remove("morning")
+            // Only one shift: taking turns can't be switched on and says to create another shift, no button (user, 2026-12-09).
+            com.saporini.mobile_desktop.pos.shifts.ShiftTemplates.fill(com.saporini.mobile_desktop.pos.shifts.ShiftTemplatesDto(templates = listOf(
+                com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("morning", "Morning", "09:00:00", "17:00:00", weekdays = listOf(0, 1, 2, 3, 4), startsOn = today.toString(),
+                    people = listOf(com.saporini.mobile_desktop.pos.shifts.PlanPersonDto("sara", 0), com.saporini.mobile_desktop.pos.shifts.PlanPersonDto("dritan", 0))))))
+            render("shifts-planner-turns-one-$name", size.first, size.second, scrollDown = 30f, required = listOf("Take turns", "Create another shift to do this"),
+                absent = listOf("New shift", "The shifts, in turn")) {
+                val state by model.state.collectAsState()
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning",
+                    initialStep = com.saporini.mobile_desktop.pos.shifts.PlanStep.WHO, onDismiss = {})
             }
             // A shift that runs for a time (user, 2026-10-31).
             com.saporini.mobile_desktop.pos.shifts.ShiftTemplates.fill(com.saporini.mobile_desktop.pos.shifts.ShiftTemplatesDto(templates = listOf(
                 com.saporini.mobile_desktop.pos.shifts.ShiftTemplateDto("timed", "Afternoon", "15:00:00", "23:00:00", weekdays = listOf(0, 1, 2, 3, 4), startsOn = today.toString(), lengthUnit = "WEEKS", lengthCount = 3))))
-            render("shifts-planner-time-$name", size.first, size.second, required = listOf("For a time", "Weeks", "This will last till", "Save changes")) {
+            render("shifts-planner-time-$name", size.first, size.second, required = listOf("For a time", "Weeks", "This will last till", "Next")) {
                 val state by model.state.collectAsState()
-                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "timed", onDismiss = {})
+                PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "timed",
+                    initialStep = com.saporini.mobile_desktop.pos.shifts.PlanStep.SHIFT, onDismiss = {})
             }
             fillUsualShifts()
             // Adding a shift inside a role: no For (user, 2026-10-31).
-            render("shifts-template-role-$name", size.first, 900, required = listOf("Add Manager shift", "Starts", "Ends", "Icon", "New shift"), absent = listOf("Everyone", "Only people")) {
+            render("shifts-template-role-$name", size.first, 900, required = listOf("Add Manager shift", "Starts", "Ends", "Icon", "Select hour"), absent = listOf("Everyone", "Only people")) {
                 ShiftTemplateDialog(null, forRole = com.saporini.mobile_desktop.pos.shifts.TemplateRoleDto("r-m", "Manager", "MANAGER"), onDismiss = {}) {}
             }
             // A usual shift and who it's for (user, 2026-10-31).

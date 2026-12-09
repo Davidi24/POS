@@ -76,7 +76,7 @@ class AdminResponsiveGalleryTest {
                 val state by model.state.collectAsState()
                 ShiftContent(state, true, model, openDay = today)
             }
-            render("size-shifts-planner-$width", width, height, required = listOf("Plan shifts")) {
+            render("size-shifts-planner-$width", width, height, required = listOf("Name and hours")) {
                 val state by model.state.collectAsState()
                 PlanShiftsDialog(state, repository.staff.filter { it.id != "owner" }, Clock.System.now(), today, initialTemplate = "morning", onDismiss = {})
             }

@@ -105,6 +105,8 @@ internal fun AppDialog(
     // A window whose content goes through steps (Statistics' Every day → a day): each key keeps its own scroll place, so
     // going back finds a list where it was left and a new step starts at its top.
     scrollKey: Any? = null,
+    // With a [height]: no room under the content, so what scrolls inside it runs down to the buttons (the shift planner's steps).
+    flushBottom: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -151,7 +153,8 @@ internal fun AppDialog(
                         }
                         val body: @Composable BoxScope.() -> Unit = {
                             Column(
-                                Modifier.verticalScroll(scroll).padding(horizontal = side, vertical = DialogContentPadding),
+                                Modifier.verticalScroll(scroll).padding(start = side, end = side, top = DialogContentPadding,
+                                    bottom = if (flushBottom && height != null) 0.dp else DialogContentPadding),
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
                                 content = content
                             )
@@ -159,7 +162,7 @@ internal fun AppDialog(
                         }
                         if (height == null) Box(Modifier.weight(1f, fill = false), content = body)
                         else BoxWithConstraints(Modifier.weight(1f)) {
-                            CompositionLocalProvider(LocalDialogRoom provides (maxHeight - DialogContentPadding * 2).coerceAtLeast(0.dp)) { body() }
+                            CompositionLocalProvider(LocalDialogRoom provides (maxHeight - DialogContentPadding * (if (flushBottom) 1 else 2)).coerceAtLeast(0.dp)) { body() }
                         }
                         buttons?.let {
                             KitDivider()

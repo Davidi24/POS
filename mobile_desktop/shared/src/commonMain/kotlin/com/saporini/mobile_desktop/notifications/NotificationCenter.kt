@@ -64,6 +64,18 @@ class NotificationCenter(
     private var streamJob: Job? = null
     private var seenIds: Set<String>? = null
 
+    // MOCK (step 7, screens first, 2026-12-02): shift messages made up on the device (Preview cases), kept above the
+    // server's until the server sends them. Never sent anywhere.
+    private val local = mutableListOf<StaffNotification>()
+
+    /** Shows a made-up notification in the bell and pops it up, as one from the server would. */
+    fun showLocal(note: StaffNotification) {
+        local.removeAll { it.id == note.id }
+        local.add(0, note)
+        _state.update { it.copy(items = listOf(note) + it.items.filter { i -> i.id != note.id }, unreadCount = it.unreadCount + 1, available = true, loading = false) }
+        _arrivals.tryEmit(note)
+    }
+
     init {
         scope.launch {
             sessionManager.currentUser.collectLatest { user ->
@@ -116,7 +128,7 @@ class NotificationCenter(
         val known = seenIds
         if (known != null) items.filter { !it.read && it.id !in known }.forEach { _arrivals.tryEmit(it) }
         seenIds = items.map { it.id }.toSet() + (known ?: emptySet())
-        _state.update { it.copy(items = items, unreadCount = unread.toInt(), loading = false) }
+        _state.update { it.copy(items = local + items, unreadCount = unread.toInt() + local.count { n -> !n.read }, loading = false) }
     }
 
     /** A platform admin's bell reads their own feed from every restaurant, so it marks through that feed too. */
@@ -126,6 +138,14 @@ class NotificationCenter(
 
     fun markRead(notification: StaffNotification) {
         if (!notification.canMarkRead) return
+        local.indexOfFirst { it.id == notification.id }.takeIf { it >= 0 }?.let { i ->
+            local[i] = local[i].copy(read = true)
+            _state.update { state ->
+                state.copy(items = state.items.map { if (it.id == notification.id) it.copy(read = true) else it },
+                    unreadCount = (state.unreadCount - 1).coerceAtLeast(0))
+            }
+            return
+        }
         // Shown read at once; the server follows.
         _state.update { state ->
             state.copy(items = state.items.map { if (it.id == notification.id) it.copy(read = true) else it },
@@ -149,6 +169,7 @@ class NotificationCenter(
     }
 
     fun markAllRead() {
+        local.replaceAll { it.copy(read = true) }
         _state.update { state -> state.copy(items = state.items.map { it.copy(read = true) }, unreadCount = 0) }
         if (outside()) {
             scope.launch { runCatching { api.markAllMineRead() }; refreshMine() }

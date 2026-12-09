@@ -87,6 +87,11 @@ object PosScreen : Screen {
                         selected = PosSection.ORDERS
                     }
                 }
+                // MOCK (step 7): a made-up shift message opens My shift.
+                "MOCK_SHIFT" -> {
+                    showPaymentScreen = false
+                    selected = if (request.referenceId == "TABLES") PosSection.TABLES else PosSection.SHIFT
+                }
                 "TABLE" -> {
                     showPaymentScreen = false
                     // "T04" or "T04 + T05": the first table of a group.
@@ -176,15 +181,20 @@ object PosScreen : Screen {
                                 openOrderItems = true
                                 selected = PosSection.ORDERS
                             },
+                            // MOCK (step 7): the first work action asks to clock in (decisions 1 and 2).
                             onStartOrderRequested = { tableId, guests ->
-                                startOrder = tableId to guests
-                                selected = PosSection.ORDERS
+                                com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("start the order") {
+                                    startOrder = tableId to guests
+                                    selected = PosSection.ORDERS
+                                }
                             },
                             onGoToOrders = { selected = PosSection.ORDERS },
                             onPaymentRequested = { orderId ->
-                                selected = PosSection.ORDERS
-                                paymentOrderId = orderId
-                                showPaymentScreen = true
+                                com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("take the payment") {
+                                    selected = PosSection.ORDERS
+                                    paymentOrderId = orderId
+                                    showPaymentScreen = true
+                                }
                             },
                             onReservationRequested = { reservationId ->
                                 focusReservationId = reservationId
@@ -217,9 +227,11 @@ object PosScreen : Screen {
                                 selected = PosSection.TABLES
                             },
                             onPaymentRequested = { orderId ->
-                                selected = PosSection.ORDERS
-                                paymentOrderId = orderId
-                                showPaymentScreen = true
+                                com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("take the payment") {
+                                    selected = PosSection.ORDERS
+                                    paymentOrderId = orderId
+                                    showPaymentScreen = true
+                                }
                             }
                         )
                         PosSection.RESERVATIONS -> ReservationsScreen(
@@ -246,9 +258,11 @@ object PosScreen : Screen {
                             historySearch = historyTable,
                             onHistorySearchHandled = { historyTable = null },
                             onPaymentRequested = { orderId ->
-                                selected = PosSection.ORDERS
-                                paymentOrderId = orderId
-                                showPaymentScreen = true
+                                com.saporini.mobile_desktop.pos.shifts.ClockInGate.before("take the payment") {
+                                    selected = PosSection.ORDERS
+                                    paymentOrderId = orderId
+                                    showPaymentScreen = true
+                                }
                             },
                             onOrderReopened = { orderId ->
                                 focusOrderId = orderId

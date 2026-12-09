@@ -77,10 +77,14 @@ internal fun ShiftDayDialog(
     val working = dayItems.map { it.userId }.distinct().size
     // Who already works that day, and when (shown, muted, in the + lists).
     val busyAt = dayItems.groupBy { it.userId }.mapValues { (_, shifts) -> shifts.joinToString(", ") { "${it.start.clock(zone)}–${(it.scheduledEnd ?: it.endedAt).clock(zone)}" } }
+    // MOCK (step 7, decision 8): people working at another branch then can't be put here; they show greyed with where they are.
+    val elsewhere = if (ShiftMock.on) ShiftMock.busyElsewhere(day, today) else emptyMap()
     // Only the shifts that run this day (their days are set in Plan shifts, user 2026-10-31). Someone sits under the first of
     // them with their times that's for them; anyone else is at specific hours.
     val dayTemplates = templates.runningOn(day)
-    val home = dayItems.associateWith { item -> dayTemplates.firstOrNull { t -> item.matches(t, zone) && byId[item.userId]?.let(t::fits) == true } }
+    // A role's own version comes before the shared shift it was changed from, so its people sit under their own (user, 2026-12-09).
+    val homeOrder = dayTemplates.sortedBy { it.shared }
+    val home = dayItems.associateWith { item -> homeOrder.firstOrNull { t -> item.matches(t, zone) && byId[item.userId]?.let(t::fits) == true } }
     val usual = dayTemplates.associate { t -> t.id to dayItems.filter { home[it]?.id == t.id } }
     val other = dayItems.filter { home[it] == null }
     val inRole = { userId: String, role: TemplateRoleDto -> byId[userId]?.roles?.any { it.equals(role.name, ignoreCase = true) } == true }
@@ -150,7 +154,10 @@ internal fun ShiftDayDialog(
             }
             val tabTemplates = when {
                 tab == OthersTab -> emptyList()
-                tabRole != null -> dayTemplates.filter { t -> t.roles.isEmpty() || t.roles.any { it.id == tabRole.id } }
+                // The role's own shifts and the shared ones it hasn't its own version of; one its people still sit on stays too.
+                tabRole != null -> templates.forRole(tabRole.id).let { theirs ->
+                    dayTemplates.filter { t -> t in theirs || usual[t.id].orEmpty().any { inRole(it.userId, tabRole) } }
+                }
                 else -> dayTemplates
             }
             val tabOther = other.filter(mine)
@@ -166,7 +173,7 @@ internal fun ShiftDayDialog(
                     if (canAdd || shifts.isNotEmpty()) add(shifts.size to {
                         // Who it's for shows under its times, and its + offers only them (user, 2026-10-31).
                         ShiftSection(template.name, "${template.times} · ${hoursText(template.minutes)} · ${template.forWhom}", shifts.size,
-                            add = if (canAdd) { { AddToShiftButton(template.name, template.times, tabPeople.filter(template::fits), shifts.map { it.userId }.toSet(), busyAt) { onQuickAdd(it, template) } } } else null
+                            add = if (canAdd) { { AddToShiftButton(template.name, template.times, tabPeople.filter(template::fits), shifts.map { it.userId }.toSet(), busyAt, elsewhere) { onQuickAdd(it, template) } } } else null
                         ) { shifts.forEach { row(it, false) } }
                     })
                 }
@@ -187,7 +194,7 @@ internal fun ShiftDayDialog(
         }
     }
     specificFor?.let { who ->
-        SpecificHoursDialog(day, who, busyAt, onDismiss = { specificFor = null }) { person, start, end ->
+        SpecificHoursDialog(day, who, busyAt, elsewhere, onDismiss = { specificFor = null }) { person, start, end ->
             specificFor = null
             onAddAt(person, start, end)
         }
@@ -292,7 +299,7 @@ internal fun DayTimeline(groups: List<Pair<String, List<ShiftItem>>>, day: Local
     val nowMinute = (now - dayStart).inWholeMinutes.toInt()
     val barOf = { item: ShiftItem ->
         minuteOf(item.start)?.let { from ->
-            TimelineBar(item, from, (minuteOf(item.scheduledEnd ?: item.endedAt) ?: if (item.active) nowMinute else from + 60).coerceAtLeast(from + 15))
+            TimelineBar(item, from, (minuteOf(item.scheduledEnd ?: item.endedAt ?: item.facts()?.barEnd) ?: if (item.active) nowMinute else from + 60).coerceAtLeast(from + 15))
         }
     }
     val bars = groups.flatMap { it.second }.mapNotNull(barOf)
@@ -404,6 +411,8 @@ private fun DayStrip(day: LocalDate, firstDay: LocalDate, lastDay: LocalDate, sh
         DayArrow(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Previous day", day > firstDay) { onDay(day.minus(DatePeriod(days = 1))) }
         DayArrow(Icons.AutoMirrored.Outlined.KeyboardArrowRight, "Next day", day < lastDay) { onDay(day.plus(DatePeriod(days = 1))) }
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // A holiday or an event night first (user, 2026-12-09: "when I open it I see the event").
+            specialDayOf(day)?.let { SpecialChip(it) }
             if (onNow > 0) StripChip(Icons.Outlined.PlayCircle, "$onNow on now", Kit.Green)
             if (review > 0) StripChip(Icons.Outlined.ReportProblem, "$review need a look", Kit.Danger)
         }
@@ -456,40 +465,112 @@ private fun ShiftSection(title: String, detail: String, count: Int, add: (@Compo
 
 /** The green + of a shift: who can be put on it (people already working that day come last, with their times). */
 @Composable
-private fun AddToShiftButton(shift: String, times: String, people: List<ShiftStaff>, onShift: Set<String>, busyAt: Map<String, String>, onPick: (ShiftStaff) -> Unit) {
+private fun AddToShiftButton(shift: String, times: String, people: List<ShiftStaff>, onShift: Set<String>, busyAt: Map<String, String>,
+                             elsewhere: Map<String, String> = emptyMap(), onPick: (ShiftStaff) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
     Box {
-        AddButton("Add someone to $shift") { open = true; query = "" }
-        DropdownMenu(open, { open = false }, offset = DpOffset(0.dp, 6.dp), shape = RoundedCornerShape(12.dp), containerColor = Color.White, shadowElevation = 8.dp,
-            modifier = Modifier.width(290.dp)) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Add to $shift · $times", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
-                if (people.size > 6) SearchField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = "Find someone", height = 38.dp)
-            }
-            val choices = people.filter { it.id !in onShift && (query.isBlank() || it.name.contains(query.trim(), ignoreCase = true)) }
-                .sortedWith(compareBy({ it.id in busyAt }, { staffGroupOf(it.roles).order }, { it.name.lowercase() }))
-            if (choices.isEmpty()) Text(if (query.isBlank()) "Everyone is on this shift." else "Nobody matches.", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted)
-            choices.forEach { person ->
-                val busy = busyAt[person.id]
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 6.dp).clip(RoundedCornerShape(8.dp)).clickable { open = false; onPick(person) }
-                        .padding(horizontal = 8.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    ShiftAvatar(person.name, 30.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(person.name, fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis)
-                        Text(if (busy != null) "Works $busy" else roleName(person.roles), fontFamily = Inter(), fontSize = 11.sp, letterSpacing = 0.sp,
-                            color = if (busy != null) Kit.Amber else Kit.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Icon(Icons.Outlined.Add, null, Modifier.size(17.dp), tint = Kit.Green)
+        AddButton("Add someone to $shift") { open = true }
+        AddPersonMenu(open, { open = false }, "Add to $shift · $times", people, onShift, busyAt, elsewhere, onPick)
+    }
+}
+
+/**
+ * Who can be put on a shift, to pick one, under their role (user, 2026-12-06: "a little smaller, only the names scroll, divided
+ * manager …"): the title and the search stay, the names scroll below them. People already on it are left out; inside a role,
+ * those working another time that day come after the others with when, and those working elsewhere then last, greyed.
+ * Shared by the day window's + and the week's.
+ */
+@Composable
+internal fun AddPersonMenu(open: Boolean, onDismiss: () -> Unit, title: String, people: List<ShiftStaff>, onShift: Set<String>, busyAt: Map<String, String>,
+                           elsewhere: Map<String, String> = emptyMap(), onPick: (ShiftStaff) -> Unit) {
+    var query by remember(open) { mutableStateOf("") }
+    DropdownMenu(open, onDismiss, offset = DpOffset(0.dp, 6.dp), shape = RoundedCornerShape(12.dp), containerColor = Color.White, shadowElevation = 8.dp,
+        modifier = Modifier.width(264.dp)) {
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 12.5.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (people.size > 6) SearchField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = "Find someone", height = 36.dp)
+        }
+        val choices = people.filter { it.id !in onShift && (query.isBlank() || it.name.contains(query.trim(), ignoreCase = true)) }
+        val groups = choices.groupBy { staffGroupOf(it.roles) }.toList().sortedBy { (g, _) -> g.order }
+            .map { (g, list) -> g to list.sortedWith(compareBy({ it.id in elsewhere }, { it.id in busyAt }, { it.name.lowercase() })) }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
+        if (choices.isEmpty()) Text(if (query.isBlank()) "Everyone is on this shift." else "Nobody matches.", Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted)
+        else AnswersForScrollbar(264.dp, 300.dp) {
+            ScrollColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
+                groups.forEach { (group, list) ->
+                    GroupHeading(group, list.size)
+                    list.forEach { person -> key(person.id) { PickPersonRow(person, elsewhere[person.id], busyAt[person.id], onDismiss, onPick) } }
                 }
+                Spacer(Modifier.height(4.dp))
             }
         }
+    }
+}
+
+/**
+ * A DropdownMenu asks its content how wide it would like to be, and a scrollbar can't answer (it throws): this answers for it,
+ * [width] wide and up to [height] high, and lays the content out as usual.
+ */
+@Composable
+private fun AnswersForScrollbar(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    val policy = remember(width, height) {
+        object : androidx.compose.ui.layout.MeasurePolicy {
+            override fun androidx.compose.ui.layout.MeasureScope.measure(measurables: List<androidx.compose.ui.layout.Measurable>,
+                                                                        constraints: androidx.compose.ui.unit.Constraints): androidx.compose.ui.layout.MeasureResult {
+                val placed = measurables.map { it.measure(constraints) }
+                return layout(placed.maxOfOrNull { it.width } ?: constraints.minWidth, placed.maxOfOrNull { it.height } ?: constraints.minHeight) {
+                    placed.forEach { it.place(0, 0) }
+                }
+            }
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicWidth(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, height: Int) = width.roundToPx()
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicWidth(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, height: Int) = width.roundToPx()
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicHeight(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, width: Int) = height.roundToPx()
+            override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicHeight(
+                measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, width: Int) = height.roundToPx()
+        }
+    }
+    androidx.compose.ui.layout.Layout(content, measurePolicy = policy)
+}
+
+/** A role's heading in the pick list: its colour, its name and how many can be picked. */
+@Composable
+private fun GroupHeading(group: StaffGroup, count: Int) {
+    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(groupIcon(group), null, Modifier.size(13.dp), tint = groupColor(group))
+        Text(group.readable(), Modifier.weight(1f), fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, letterSpacing = 0.sp,
+            color = Kit.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("$count", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.sp, color = Kit.Faint, translate = false)
+    }
+}
+
+/** "Extra worker" for a role the restaurant made or a code like EXTRA_WORKER; the built-in groups keep their names. */
+internal fun StaffGroup.readable(): String =
+    if (label.any { it.isLowerCase() }) label else label.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
+
+@Composable
+private fun PickPersonRow(person: ShiftStaff, away: String?, busyAt: String?, onDismiss: () -> Unit, onPick: (ShiftStaff) -> Unit) {
+    val busy = away?.let { "at $it · not here then" } ?: busyAt
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 6.dp).alpha(if (away != null) 0.55f else 1f).clip(RoundedCornerShape(8.dp)).clickable {
+            if (away != null) ShiftMock.say("${person.name.substringBefore(' ')} works at $away. Nobody works in two places at once.", warning = true)
+            else { onDismiss(); onPick(person) }
+        }.padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        ShiftAvatar(person.name, 28.dp)
+        Column(Modifier.weight(1f)) {
+            Text(person.name, fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, letterSpacing = 0.sp, color = Kit.Ink, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (busy != null) Text("Works $busy", fontFamily = Inter(), fontSize = 11.sp, letterSpacing = 0.sp, color = Kit.Amber, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.Outlined.Add, null, Modifier.size(16.dp), tint = Kit.Green)
     }
 }
 
@@ -514,7 +595,9 @@ private fun ShiftPersonRow(
     val group = staffGroupOf(person?.roles.orEmpty())
     val ended = item.scheduledEnd?.let { runCatching { Instant.parse(it) }.getOrNull() }?.let { it < now } == true
     val canChange = state.canManage && !state.busy && item.status == "SCHEDULED" && look == ShiftLook.PLANNED
-    val canFix = state.canManage && !state.busy && (item.status == "CLOSED" || item.status == "MISSED" || (item.status == "SCHEDULED" && ended))
+    val facts = item.facts()
+    val canFix = state.canManage && !state.busy && (item.status == "CLOSED" || item.status == "MISSED" || (item.status == "SCHEDULED" && ended) ||
+        facts?.forgotClockOut == true)
     val narrow = LocalNarrowDialog.current
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -526,6 +609,8 @@ private fun ShiftPersonRow(
                 Text(listOfNotNull(roleName(person?.roles.orEmpty()), "${item.start.clock(zone)}–${(item.scheduledEnd ?: item.endedAt).clock(zone)}".takeIf { ownTimes },
                     hoursText(shiftMinutes(item))).joinToString(" · "), fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            // MOCK (step 7): late, early, extra time, not planned, from another branch, past midnight, fixed.
+            facts?.let { FactPills(it, Modifier.padding(top = 2.dp), short = true, limit = 3) }
             // A phone has no room beside the name for what it is now.
             if (narrow && look != ShiftLook.PLANNED) Box(Modifier.padding(top = 2.dp)) { LookPill(look) }
         }
@@ -533,6 +618,11 @@ private fun ShiftPersonRow(
         if (canChange) {
             RowAction(Icons.Outlined.Edit, "Change ${item.userName}'s shift", Kit.Ink, onEdit)
             RowAction(Icons.Outlined.DeleteOutline, "Remove ${item.userName} from this day", Kit.Danger, onRemove)
+        } else if (canFix && ShiftMock.on) {
+            // Decision 9: fixing worked hours has its own window (reason, history, the person told).
+            if (facts?.notWorked != true) RowAction(Icons.Outlined.EditNote, "Fix ${item.userName}'s worked hours", Kit.Ink) {
+                ShiftMock.open(ShiftWindow.Fix(item, forgot = facts?.forgotClockOut == true))
+            }
         } else if (canFix) {
             RowAction(Icons.Outlined.FactCheck, if (item.status == "CLOSED") "Correct ${item.userName}'s hours" else "Record ${item.userName}'s hours", Kit.Ink, onAttendance)
         }
@@ -550,9 +640,9 @@ private fun RowAction(icon: ImageVector, description: String, tint: Color, onCli
 
 /** Puts one person on [day] for specific hours, without a usual shift: from, until, who, then Add. */
 @Composable
-private fun SpecificHoursDialog(day: LocalDate, people: List<ShiftStaff>, busyAt: Map<String, String>, onDismiss: () -> Unit,
-                                onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit) {
-    var chosen by remember { mutableStateOf<String?>(null) }
+internal fun SpecificHoursDialog(day: LocalDate, people: List<ShiftStaff>, busyAt: Map<String, String>, elsewhere: Map<String, String>, onDismiss: () -> Unit,
+                                 preselected: String? = null, onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit) {
+    var chosen by remember { mutableStateOf(preselected) }
     var query by remember { mutableStateOf("") }
     var start by remember { mutableStateOf(LocalTime(12, 0)) }
     var end by remember { mutableStateOf(LocalTime(16, 0)) }
@@ -572,15 +662,19 @@ private fun SpecificHoursDialog(day: LocalDate, people: List<ShiftStaff>, busyAt
         )
         if (people.size > 6) SearchField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = "Find someone", height = 40.dp)
         val shown = people.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
-            .sortedWith(compareBy({ it.id in busyAt }, { staffGroupOf(it.roles).order }, { it.name.lowercase() }))
+            .sortedWith(compareBy({ it.id in elsewhere }, { it.id in busyAt }, { staffGroupOf(it.roles).order }, { it.name.lowercase() }))
         ScrollColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             shown.forEach { option ->
                 val selected = option.id == chosen
-                val busy = busyAt[option.id]
+                val away = elsewhere[option.id]
+                val busy = away?.let { "at $it · not here then" } ?: busyAt[option.id]
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (selected) Kit.GreenSoft else Color.White)
+                    Modifier.fillMaxWidth().alpha(if (away != null) 0.55f else 1f).clip(RoundedCornerShape(10.dp)).background(if (selected) Kit.GreenSoft else Color.White)
                         .border(if (selected) 1.5.dp else 1.dp, if (selected) Kit.Green else Kit.Border, RoundedCornerShape(10.dp))
-                        .clickable { chosen = if (selected) null else option.id }.padding(horizontal = 10.dp, vertical = 8.dp),
+                        .clickable {
+                            if (away != null) ShiftMock.say("${option.name.substringBefore(' ')} works at $away. Nobody works in two places at once.", warning = true)
+                            else chosen = if (selected) null else option.id
+                        }.padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     ShiftAvatar(option.name, 32.dp)

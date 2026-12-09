@@ -66,9 +66,18 @@ fun rememberNotificationOpener(): (StaffNotification) -> Unit {
     val navigator = LocalNavigator.current
     val center = getKoin().getOrNull<NotificationCenter>()
     val user by koinInject<SessionManager>().currentUser.collectAsState()
-    return { note ->
+    return opener@{ note ->
         center?.markRead(note)
         val may = { workspace: Workspace -> user?.let { workspace in accessibleWorkspaces(it) } == true }
+        // MOCK (step 7): made-up shift messages open their own windows or My shift.
+        if (note.referenceType == "MOCK_SHIFT") {
+            com.saporini.mobile_desktop.pos.shifts.ShiftMock.openFromNote(note.referenceId)
+            if (note.referenceId == "MY_SHIFT" && may(Workspace.POS)) {
+                center?.requestOpen(note)
+                if (navigator?.lastItem !== com.saporini.mobile_desktop.pos.ui.PosScreen) navigator?.push(com.saporini.mobile_desktop.pos.ui.PosScreen)
+            }
+            return@opener
+        }
         when (targetOf(note, user)) {
             NoteTarget.POS -> if (may(Workspace.POS)) {
                 center?.requestOpen(note)

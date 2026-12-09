@@ -14,7 +14,7 @@ internal enum class ShiftLook(val label: String) {
     NO_CLOCK_IN("No clock-in"), MISSED("Missed"), CANCELLED("Cancelled")
 }
 
-internal fun lookOf(item: ShiftItem, now: Instant): ShiftLook = when (item.status) {
+internal fun lookOf(item: ShiftItem, now: Instant): ShiftLook = item.facts()?.look ?: when (item.status) {
     "OPEN" -> ShiftLook.ON_DUTY
     "ON_BREAK" -> ShiftLook.ON_BREAK
     "CLOSED" -> ShiftLook.WORKED

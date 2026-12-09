@@ -29,7 +29,7 @@ Done once, after the last step's development, not inside the steps:
 
 ## Where we are
 
-**Now: step 6 ([Notifications](06-notifications.md)). Step 6 is built and committed, waiting to be pushed; step 5 (Devices & printing) is merged, and you look at devices again in step 24, before Web. Every branch together comes after the first launch (step 26).** Keep this list up to date as each part is finished (user, 2026-11-18:
+**Now: step 7 ([Shifts](07-shifts.md)): the plan is written (by Codex) and the 12 decisions are taken; next: PIN or password, then the screens. Step 6 (Notifications) is merged (#111); you look at devices again in step 24, before Web. Every branch together comes after the first launch (step 26).** Keep this list up to date as each part is finished (user, 2026-11-18:
 "check boxes so I know what I have left and where I am").
 
 - [x] 1. [Sign-in & accounts](01-sign-in-and-accounts.md): built and merged (#100, #101); its hard testing list is written.
@@ -72,15 +72,22 @@ Done once, after the last step's development, not inside the steps:
   - [ ] Second look at the devices (step 24, before Web)
   - [ ] Waiting on outside things: a card payment provider (card terminals ask "how did the card go?" until then), DGII for real fiscal numbers on receipts
   - [ ] Hard testing (later, when you say)
-- [ ] 6. [Notifications](06-notifications.md) ← **now**
+- [ ] 6. [Notifications](06-notifications.md)
   - [x] Decisions
   - [x] Screens
   - [x] Development
   - [x] Hard testing list written
-  - [ ] Merged (committed 2026-12-01, to push)
+  - [x] Merged (pull request #111, 2026-12-02)
   - [ ] Waiting on outside things: a Google Firebase project for phone push
   - [ ] Hard testing (later, when you say)
-- [ ] 7. [Shifts](07-shifts.md)
+- [ ] 7. [Shifts](07-shifts.md) ← **now**
+  - [x] Plan with checkboxes (Codex, 2026-12-02)
+  - [x] Decisions (all 12, 2026-12-02)
+  - [ ] Screens
+  - [ ] Development
+  - [ ] Hard testing list written
+  - [ ] Merged
+  - [ ] Hard testing (later, when you say)
 - [ ] 8. [Inventory](08-inventory.md)
 - [ ] 9. [Suppliers](09-suppliers.md)
 - [ ] 10. [Menu & recipes](10-menu-and-recipes.md)
