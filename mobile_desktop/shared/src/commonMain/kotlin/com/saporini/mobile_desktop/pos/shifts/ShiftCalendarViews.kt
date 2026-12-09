@@ -47,7 +47,8 @@ import kotlin.time.Instant
 
 // The month calendar, in the Admin Hub and (read-only) in POS → My shift → Team.
 
-private val Line = Color(0xFFEBEEE8)
+// The lines between days (user, 2026-12-09: "the border of the calendar, make it more obvious"): a clear grey-green, 1 dp.
+private val Line = Color(0xFFE6E9E3)
 private val PastTint = Color(0xFFFBFBFA)
 /** Today's words on its green (the week's shift on now, `LiveBrush`): white, softer white, and a light red for a problem. */
 private val OnLiveSoft = Color.White.copy(alpha = 0.78f)
@@ -60,7 +61,8 @@ internal fun MonthOverview(
     canAdd: Boolean, onDay: (LocalDate) -> Unit, onTodayRow: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit = {},
     // The day the ‹ › arrows are on, framed in green when it isn't today (today keeps its own green).
     focus: LocalDate? = null,
-    onAdd: (LocalDate) -> Unit
+    // Each person's team (Managers, Kitchen, Waiters…) for the day's team box; empty = no box.
+    teams: Map<String, StaffGroup> = emptyMap()
 ) {
     // A day's cell gets narrow on tablets (about 80 dp at 600 wide), so it shows less there: see CellRoom.
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -69,6 +71,24 @@ internal fun MonthOverview(
         maxWidth / 7 >= 118.dp -> CellRoom.MEDIUM
         else -> CellRoom.SMALL
     }
+    val byDay = days.associateWith { day -> items.filter { it.start.localDate(zone) == day && it.status != "CANCELLED" }.sortedBy { it.start } }
+    // The team box (user, 2026-12-09: "a box that shows Managers 2, Waiters 2, with their icon; the box can be a little bigger"):
+    // names beside the counts when a day has the room (two columns), else the team's icon and its count only. Every week row grows
+    // by the box of the month's busiest day, so the rows stay one height.
+    // Always with the team's name (user, 2026-12-09: "make it read Waiter…"): two a line when a day has the room, else one.
+    // Two teams a line (user, 2026-12-09: "you can put two in a row"): the name and the count side by side when a column has the
+    // room (about 96 dp), else the count under the name; one a line only on the narrowest days (phones).
+    val cell = maxWidth / 7
+    val column = (cell - 36.dp) / 2
+    val perRow = if (column >= 58.dp) 2 else 1
+    val stacked = perRow == 2 && column < 96.dp
+    val line = if (stacked) TeamLineStacked else TeamLine
+    val teamsByDay = if (teams.isEmpty() || room == CellRoom.SMALL) emptyMap() else byDay.mapValues { (_, list) -> teamCounts(list, teams) }
+    val boxRows = days.filter { it.month == anchor.month }.maxOfOrNull { d -> teamsByDay[d].orEmpty().let { (it.size + perRow - 1) / perRow } } ?: 0
+    // As tall as a day needs and no taller (user, 2026-12-09: "why does it have so much space down?"): padding, the date, the
+    // faces (FaceSize) and the parts of the day, with a little slack; narrow days also put the count under the date.
+    val base = if (room == CellRoom.SMALL) 146.dp else 20.dp + 28.dp + 7.dp + FaceSize + 7.dp + 22.dp + 6.dp
+    val rowHeight = base + if (boxRows > 0) line * boxRows + TeamGap * (boxRows - 1) + 10.dp + 7.dp else 0.dp
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().height(36.dp).background(Color.White), verticalAlignment = Alignment.CenterVertically) {
             val todayColumn = if (today in days) today.dayOfWeek.ordinal else -1
@@ -78,15 +98,14 @@ internal fun MonthOverview(
                     fontSize = 12.sp, color = if (index == todayColumn) Kit.Green else Kit.Muted, maxLines = 1)
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
         // The page scrolls, so every week gets a roomy row. Each day shows who works (faces), parts of the day and hours;
         // the names and times are one click away in the day panel (the user preferred this lighter look).
         days.chunked(7).forEach { week ->
-            Row(Modifier.fillMaxWidth().height(146.dp).then(if (today in week) Modifier.onGloballyPositioned(onTodayRow) else Modifier)) {
+            Row(Modifier.fillMaxWidth().height(rowHeight).then(if (today in week) Modifier.onGloballyPositioned(onTodayRow) else Modifier)) {
                 week.forEach { day ->
-                    val dayShifts = items.filter { it.start.localDate(zone) == day && it.status != "CANCELLED" }.sortedBy { it.start }
-                    MonthCell(Modifier.weight(1f).fillMaxHeight(), day, anchor, today, dayShifts, zone, now, canAdd && day >= today, room, day == focus && day != today,
-                        { onDay(day) }) { onAdd(day) }
+                    MonthCell(Modifier.weight(1f).fillMaxHeight(), day, anchor, today, byDay.getValue(day), zone, now, canAdd && day >= today, room, day == focus && day != today,
+                        teamsByDay[day].orEmpty(), perRow, stacked) { onDay(day) }
                 }
             }
         }
@@ -103,7 +122,7 @@ private enum class CellRoom { FULL, MEDIUM, SMALL }
 @Composable
 private fun MonthCell(
     modifier: Modifier, day: LocalDate, anchor: LocalDate, today: LocalDate, shifts: List<ShiftItem>, zone: TimeZone, now: Instant, canAdd: Boolean,
-    room: CellRoom, picked: Boolean, onClick: () -> Unit, onAdd: () -> Unit
+    room: CellRoom, picked: Boolean, teams: List<Pair<StaffGroup, Int>>, perRow: Int, stacked: Boolean, onClick: () -> Unit
 ) {
     val small = room == CellRoom.SMALL
     val hover = remember { MutableInteractionSource() }
@@ -114,6 +133,12 @@ private fun MonthCell(
     val looks = shifts.map { lookOf(it, now) }
     val problems = looks.count { it == ShiftLook.MISSED || it == ShiftLook.NO_CLOCK_IN || it == ShiftLook.LATE }
     val onNow = looks.count { it == ShiftLook.ON_DUTY || it == ShiftLook.ON_BREAK }
+    // A holiday or an event night (user, 2026-12-09: "I want to know if that day is a special event"): its tag beside the date and
+    // a soft light of its colour from the top of the day (not on today's green).
+    val special = if (inMonth) specialDayOf(day) else null
+    // On today only its picture, the name is in the day window (user, 2026-12-09: "here it looks bad"; then, after a line of its
+    // own: "I don't like it, just put the logo there, and when I open it I see the event").
+    val iconOnly = small || isToday
     // The arrows' day fades in (soft green and a frame) as the one before fades out, so a step is seen moving.
     val frame by androidx.compose.animation.core.animateFloatAsState(if (picked) 1f else 0f,
         androidx.compose.animation.core.tween(if (picked) 300 else 220, delayMillis = if (picked) 60 else 0), label = "picked")
@@ -122,10 +147,12 @@ private fun MonthCell(
             // Today is the green of the week's shift on now (user, 2026-12-06: "the current date the same colour as the week's
             // current shift"), its words white; hovering another day shows a light frame.
             .then(if (isToday) Modifier.background(LiveBrush)
-                else Modifier.background(androidx.compose.ui.graphics.lerp(when { !inMonth -> Color(0xFFFAFAF8); hovered -> Color(0xFFF9FBF8); else -> Color.White }, TodayCanvas, frame)))
+                else Modifier.background(androidx.compose.ui.graphics.lerp(when { !inMonth -> Color(0xFFFAFAF8); hovered -> Color(0xFFF9FBF8); else -> Color.White }, TodayCanvas, frame))
+                    .specialGlow(special, strength = if (day < today) 0.06f else 0.11f))
             .drawBehind {
-                drawLine(Line, Offset(0f, 0f), Offset(0f, size.height), 1f)
-                drawLine(Line, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1f)
+                val lw = 1.dp.toPx()
+                drawLine(Line, Offset(lw / 2, 0f), Offset(lw / 2, size.height), lw)
+                drawLine(Line, Offset(0f, size.height - lw / 2), Offset(size.width, size.height - lw / 2), lw)
                 if (isToday && hovered) drawRect(Color.White.copy(alpha = 0.5f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
                 // The day the arrows moved to (user, 2026-12-07: "when I click next it emphasises the next day"): a green frame.
                 else if (frame > 0.01f) {
@@ -148,31 +175,39 @@ private fun MonthCell(
                 Spacer(Modifier.width(4.dp))
                 Box(Modifier.size(7.dp).clip(CircleShape).background(if (isToday) OnLiveProblem else Kit.Danger))
             }
-            Spacer(Modifier.weight(1f))
-            when {
-                !inMonth -> {}
-                canAdd && hovered -> Box(Modifier.size(if (small) 22.dp else 26.dp).clip(RoundedCornerShape(7.dp)).background(if (isToday) Color.White else Kit.Green)
-                    .clickable(onClick = onAdd), Alignment.Center) {
-                    Icon(Icons.Outlined.Add, "Add shifts on ${day.shortDay()}", Modifier.size(16.dp), tint = if (isToday) Kit.Green else Color.White)
-                }
-                !small -> CellCount(day, today, onNow, people.size, isToday)
+            // The special day's tag takes the room up to Edit (narrow days: just its dot); today's picture sits right beside Edit
+            // (user, 2026-12-09: "make the logo near the edit button").
+            Box(Modifier.weight(1f).padding(start = 6.dp, end = if (isToday) 6.dp else 4.dp), contentAlignment = if (isToday) Alignment.CenterEnd else Alignment.CenterStart) {
+                if (special != null) SpecialTag(special, iconOnly = iconOnly, onLive = isToday, past = day < today, dot = when { small -> 15.dp; isToday -> 18.dp; else -> 16.dp })
             }
+            // Edit at the top right, the count at the bottom (user, 2026-12-09: "switch place with the 9 on"): it opens the day.
+            if (inMonth && canAdd && !small) EditDay(onLive = isToday, day = day, onClick = onClick)
         }
         if (small && inMonth && (onNow > 0 || people.isNotEmpty())) CellCount(day, today, onNow, people.size, isToday)
         if (inMonth && shifts.isNotEmpty()) {
             // Days that are done fade back (user rule: "light"), so today and what's coming stand out.
-            Column(Modifier.weight(1f).alpha(if (day < today) 0.5f else 1f), verticalArrangement = Arrangement.spacedBy(if (small) 5.dp else 7.dp)) {
-                if (small) AvatarStack(people, 2, 24.dp) else AvatarStack(people, 4, 30.dp)
-                Spacer(Modifier.weight(1f))
+            Column(Modifier.weight(1f).alpha(if (day < today) 0.5f else 1f), verticalArrangement = Arrangement.spacedBy(if (small) 5.dp else 0.dp)) {
+                // The teams first, the faces under them (user, 2026-12-09: "these up, and the +14 one down").
+                if (teams.isNotEmpty()) TeamBox(teams, perRow, stacked, onLive = isToday)
+                // Smaller faces, against the right edge (user, 2026-12-09: "make the +14 circles smaller, put them on the right").
+                if (small) {
+                    AvatarStack(people, 2, FaceSize)
+                    Spacer(Modifier.weight(1f))
+                } else {
+                    // Low in the day, a little more room above them than below (user, 2026-12-09: "a little more down, so it has a
+                    // little more space up than down"): the room left goes above, so a row's faces line up just over the counts.
+                    if (teams.isNotEmpty()) Spacer(Modifier.height(FaceGap))
+                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { AvatarStack(people, 4, FaceSize) }
+                    Spacer(Modifier.height(FaceGap))
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (small) 5.dp else 4.dp)) {
-                    DayPart.entries.forEach { part ->
-                        val count = shifts.count { item -> item.localStart(zone)?.let(::dayPartOf) == part }
-                        if (count > 0) PartCount(part, count, plain = small, onLive = isToday)
-                    }
-                    if (room == CellRoom.FULL) {
+                    val parts = DayPart.entries.map { part -> part to shifts.count { item -> item.localStart(zone)?.let(::dayPartOf) == part } }.filter { it.second > 0 }
+                    parts.forEach { (part, count) -> PartCount(part, count, plain = small, onLive = isToday) }
+                    // How many work, where the hours were (user, 2026-12-09: "no need for the hours; 9 on shows all the time").
+                    if (!small) {
                         Spacer(Modifier.weight(1f))
-                        Text(hoursText(shifts.sumOf { shiftMinutes(it) }), fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 10.5.sp,
-                            color = if (isToday) OnLiveSoft else Kit.Muted, maxLines = 1)
+                        CellCount(day, today, onNow, people.size, isToday)
                     }
                 }
             }
@@ -187,6 +222,74 @@ private fun MonthCell(
                 Text(if (waiting) "Nobody yet" else "No shifts", fontFamily = Inter(), fontWeight = FontWeight.Medium, fontSize = 11.sp, color = tone, maxLines = 1)
             }
         }
+    }
+}
+
+/** One line of the team box (name and count side by side, or the count under the name), and the room between lines. */
+private val TeamLine = 20.dp
+private val TeamLineStacked = 28.dp
+private val TeamGap = 3.dp
+private val TeamCountGrey = Color(0xFF5F625E)
+
+/** Who works a day by team: each team and how many people, in rota order (Managers, Kitchen, Waiters, then the rest). */
+private fun teamCounts(shifts: List<ShiftItem>, teams: Map<String, StaffGroup>): List<Pair<StaffGroup, Int>> =
+    shifts.groupBy { teams[it.userId] ?: staffGroupOf(emptyList()) }
+        .map { (group, list) -> group to list.distinctBy { it.userId }.size }
+        .sortedWith(compareBy({ it.first.order }, { it.first.label }))
+
+/**
+ * The day's teams in a soft box: each team's picture (the role figures of Users and Salary, nothing behind them: user,
+ * 2026-12-09 "remove the background of the icons"), its name and how many work, [perRow] a line; [stacked] puts the count under
+ * the name where a column is narrow. [onLive] = on today's green, words white.
+ */
+@Composable
+private fun TeamBox(teams: List<Pair<StaffGroup, Int>>, perRow: Int, stacked: Boolean, onLive: Boolean) {
+    val line = if (stacked) TeamLineStacked else TeamLine
+    val nameInk = if (onLive) OnLiveSoft else Kit.Muted
+    // The counts in a soft grey (user, 2026-12-09: black was "too black", team colours "not different colours, just grey"):
+    // a little darker than the names so the number still leads; white on today's green.
+    fun countInk(look: com.saporini.mobile_desktop.admin.people.ui.RoleLook) = if (onLive) Color.White else TeamCountGrey
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (onLive) Color.White.copy(alpha = 0.16f) else Color(0xFFF5F7F4))
+        .padding(horizontal = 5.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(TeamGap)) {
+        teams.chunked(perRow).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(line), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { (group, count) ->
+                    val look = com.saporini.mobile_desktop.admin.people.ui.roleLookOf(group.key, group.label)
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (stacked) 3.dp else 5.dp)) {
+                        // The role pictures at 80% (user, 2026-12-09: "make opacity of that eighty percent, so I see how it looks").
+                        Image(org.jetbrains.compose.resources.painterResource(look.image), group.label, Modifier.size(if (stacked) 22.dp else 20.dp),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit, alpha = 0.8f)
+                        if (stacked) Column(Modifier.weight(1f)) {
+                            Text(group.label, fontFamily = Inter(), fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 12.sp, letterSpacing = (-0.15).sp,
+                                color = nameInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("$count", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 14.sp, color = countInk(look), maxLines = 1)
+                        } else {
+                            Text(group.label, Modifier.weight(1f), fontFamily = Inter(), fontWeight = FontWeight.Medium, fontSize = 11.sp,
+                                color = nameInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("$count", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = countInk(look), maxLines = 1)
+                        }
+                    }
+                }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/** A month day's Edit: opens the day (who works, their hours); white, a line on plain days, only the pencil (user, 2026-12-09:
+ *  "only the icon, no Edit text"). */
+@Composable
+private fun EditDay(onLive: Boolean, day: LocalDate, onClick: () -> Unit) {
+    val word = false
+    val shape = RoundedCornerShape(7.dp)
+    val hover = remember { MutableInteractionSource() }
+    val hovered by hover.collectIsHoveredAsState()
+    Row(Modifier.height(24.dp).clip(shape).background(if (hovered && !onLive) Kit.GreenSoft else Color.White)
+        .then(if (onLive) Modifier else Modifier.border(1.dp, if (hovered) Kit.Green.copy(alpha = 0.5f) else Kit.Border, shape))
+        .hoverable(hover).clickable(onClick = onClick).padding(horizontal = if (word) 8.dp else 5.5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(Icons.Outlined.Edit, if (word) null else "Edit ${day.shortDay()}", Modifier.size(13.dp), tint = Kit.Green)
+        if (word) Text("Edit", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, color = Kit.Green, maxLines = 1)
     }
 }
 
@@ -215,6 +318,12 @@ private fun PartCount(part: DayPart, count: Int, plain: Boolean = false, onLive:
         Text("$count", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = ink)
     }
 }
+
+/** The month day's faces: 21 dp (user, 2026-12-09: 30 → 24 "make them smaller", then "a little smaller"). */
+private val FaceSize = 21.dp
+
+/** The least room above and below the month day's faces. */
+private val FaceGap = 9.dp
 
 /** Overlapping avatars of up to [max] people, then "+N". */
 @Composable

@@ -82,7 +82,9 @@ internal fun ShiftDayDialog(
     // Only the shifts that run this day (their days are set in Plan shifts, user 2026-10-31). Someone sits under the first of
     // them with their times that's for them; anyone else is at specific hours.
     val dayTemplates = templates.runningOn(day)
-    val home = dayItems.associateWith { item -> dayTemplates.firstOrNull { t -> item.matches(t, zone) && byId[item.userId]?.let(t::fits) == true } }
+    // A role's own version comes before the shared shift it was changed from, so its people sit under their own (user, 2026-12-09).
+    val homeOrder = dayTemplates.sortedBy { it.shared }
+    val home = dayItems.associateWith { item -> homeOrder.firstOrNull { t -> item.matches(t, zone) && byId[item.userId]?.let(t::fits) == true } }
     val usual = dayTemplates.associate { t -> t.id to dayItems.filter { home[it]?.id == t.id } }
     val other = dayItems.filter { home[it] == null }
     val inRole = { userId: String, role: TemplateRoleDto -> byId[userId]?.roles?.any { it.equals(role.name, ignoreCase = true) } == true }
@@ -152,7 +154,10 @@ internal fun ShiftDayDialog(
             }
             val tabTemplates = when {
                 tab == OthersTab -> emptyList()
-                tabRole != null -> dayTemplates.filter { t -> t.roles.isEmpty() || t.roles.any { it.id == tabRole.id } }
+                // The role's own shifts and the shared ones it hasn't its own version of; one its people still sit on stays too.
+                tabRole != null -> templates.forRole(tabRole.id).let { theirs ->
+                    dayTemplates.filter { t -> t in theirs || usual[t.id].orEmpty().any { inRole(it.userId, tabRole) } }
+                }
                 else -> dayTemplates
             }
             val tabOther = other.filter(mine)
@@ -406,6 +411,8 @@ private fun DayStrip(day: LocalDate, firstDay: LocalDate, lastDay: LocalDate, sh
         DayArrow(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Previous day", day > firstDay) { onDay(day.minus(DatePeriod(days = 1))) }
         DayArrow(Icons.AutoMirrored.Outlined.KeyboardArrowRight, "Next day", day < lastDay) { onDay(day.plus(DatePeriod(days = 1))) }
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // A holiday or an event night first (user, 2026-12-09: "when I open it I see the event").
+            specialDayOf(day)?.let { SpecialChip(it) }
             if (onNow > 0) StripChip(Icons.Outlined.PlayCircle, "$onNow on now", Kit.Green)
             if (review > 0) StripChip(Icons.Outlined.ReportProblem, "$review need a look", Kit.Danger)
         }

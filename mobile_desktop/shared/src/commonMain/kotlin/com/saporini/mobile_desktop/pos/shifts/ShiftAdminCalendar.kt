@@ -48,6 +48,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.hoverable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -120,7 +124,9 @@ private fun GlideToToday(glide: TodayGlide, scroll: ScrollState) {
 @Composable
 private fun MonthGrid(
     phone: Boolean, anchor: LocalDate, monthDays: List<LocalDate>, shown: List<ShiftItem>, zone: TimeZone, today: LocalDate, now: Instant, canAdd: Boolean,
-    glide: TodayGlide, onDay: (LocalDate) -> Unit, focus: LocalDate? = null, onAdd: (LocalDate) -> Unit
+    glide: TodayGlide, onDay: (LocalDate) -> Unit, focus: LocalDate? = null,
+    // Each person's team, for the day's team box (Managers 1, Waiters 5…); none = no box.
+    teams: Map<String, StaffGroup> = emptyMap()
 ) {
     val onTodayRow: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit = { if (!glide.done) glide.row = it.positionInRoot().y to it.size.height }
     if (phone) {
@@ -131,9 +137,9 @@ private fun MonthGrid(
             if (todayHere) sideways.scrollTo(((today.dayOfWeek.ordinal - 1).coerceAtLeast(0) * cell).toInt())
         }
         Box(Modifier.fillMaxWidth().horizontalScroll(sideways)) {
-            Box(Modifier.width(PhoneMonthCell * 7)) { MonthOverview(anchor, monthDays, shown, zone, today, now, canAdd, onDay = onDay, onTodayRow = onTodayRow, focus = focus, onAdd = onAdd) }
+            Box(Modifier.width(PhoneMonthCell * 7)) { MonthOverview(anchor, monthDays, shown, zone, today, now, canAdd, onDay = onDay, onTodayRow = onTodayRow, focus = focus, teams = teams) }
         }
-    } else MonthOverview(anchor, monthDays, shown, zone, today, now, canAdd, onDay = onDay, onTodayRow = onTodayRow, focus = focus, onAdd = onAdd)
+    } else MonthOverview(anchor, monthDays, shown, zone, today, now, canAdd, onDay = onDay, onTodayRow = onTodayRow, focus = focus, teams = teams)
 }
 
 /** What the planner opens with (a usual shift picked from its card, too). */
@@ -193,6 +199,16 @@ internal fun ShiftSchedule(
     // month or year, it removes that filter; when I come back to week it starts from the beginning"): moving it in Month or Year
     // and going back to Week shows that day's week. It used to live only on the screen, so Week went back to the model's date.
     val selectedDay = state.date
+    // A week's number clicked in the small month: its Monday is picked and slides to the left edge, also when it already was picked.
+    var reveal by remember { mutableStateOf(0) }
+    // "Current" in the small month (user, 2026-12-09: "a small button that sends to the current shift right now, as when it's
+    // opened the first time"): the calendar goes to today, and once today's week is on screen and loaded the views run their
+    // opening glide again (`currentGlide`), so they never glide over the week that was there before.
+    var currentAsked by remember { mutableStateOf(0) }
+    var currentGlide by remember { mutableStateOf(0) }
+    LaunchedEffect(currentAsked, selectedDay, today, state.loading) {
+        if (currentAsked != currentGlide && selectedDay == today && !state.loading) currentGlide = currentAsked
+    }
 
     // Everyone this person may see: themselves and people at their level or below.
     // MOCK (step 7): a made-up team beside the real one, with every case of the twelve decisions on today and the days around it.
@@ -203,6 +219,8 @@ internal fun ShiftSchedule(
     val knownStaff = (board?.staff.orEmpty() + mockStaff + rawItems.map { ShiftStaff(it.userId, it.userName) }).distinctBy { it.id }
         .filter { it.id == state.userId || ShiftVisibility.canSee(state.viewerRank, it.roles) }
     val visibleIds = knownStaff.mapTo(HashSet()) { it.id }
+    // Each person's team, for the month's team box.
+    val teamOf = knownStaff.associate { it.id to staffGroupOf(it.roles) }
     val all = rawItems.filter { it.userId in visibleIds }
     val periodItems = all.filter { it.start.localDate(zone) in periodDays }
     val groups = knownStaff.groupBy { staffGroupOf(it.roles) }.toList().sortedWith(compareBy({ it.first.order }, { it.first.label }))
@@ -217,12 +235,20 @@ internal fun ShiftSchedule(
     val roster = board?.staff.orEmpty().map { it.id }.toSet() + mockStaff.filterNot { it.name.contains("(removed)") }.map { it.id }
     val addable = knownStaff.filter { it.id in roster }
 
-    fun go(date: LocalDate) = model.date(date, monthView, yearView)
+    // Whether the month and the year mark the calendar's day. Moving by month marks none (user, 2026-12-09: "when I click next
+    // and it goes to the next month, no date is selected"): the date stays only so Week knows where to open; any other move marks it.
+    var dayMarked by remember { mutableStateOf(true) }
+    val markedDay = if (dayMarked) selectedDay else null
+    fun go(date: LocalDate, mark: Boolean = true) {
+        dayMarked = mark
+        model.date(date, monthView, yearView)
+    }
     // The page's scrolling, shared with the week so opening it glides down to the shift on now.
     val weekPage = remember { PageScroll(ScrollState(0)) }
     val pageScope = rememberCoroutineScope()
     // Year → a month (or a day in it): that month opens in Month, with the day marked (today when it's this month).
     fun openMonth(mark: LocalDate) {
+        dayMarked = true
         model.date(mark, monthView = true, yearView = false)
         viewName = ShiftView.MONTH.name
         // While the card grows into the month, the page goes back up to where the month starts.
@@ -233,6 +259,10 @@ internal fun ShiftSchedule(
     // The arrows move one day (user, 2026-12-07: "this changes by the day; when I click next it emphasises the next day"): each
     // view marks the day they're on, and the week or month turns when the day leaves it.
     fun stepDay(by: Int) = go(selectedDay.plus(DatePeriod(days = by)))
+    // In the month the arrows move a month (user, 2026-12-09: "when you click next it changes the month") and mark no day; the
+    // calendar's date goes to today in this month, else the month's 1st (where Week opens if you switch).
+    fun monthStart(date: LocalDate) = if (date.year == today.year && date.month == today.month) today else date
+    fun stepMonth(by: Int) = go(monthStart(LocalDate(selectedDay.year, selectedDay.month, 1).plus(DatePeriod(months = by))), mark = false)
     fun openPlan(date: LocalDate = if (today in periodDays) today else periodDays.first(), template: String? = null) {
         model.clearError(); selectedItem = null; plan = PlanRequest(date, template)
     }
@@ -321,7 +351,7 @@ internal fun ShiftSchedule(
                     ShiftSchedule(item.userId, s, e, item.notes, item.version)
                 }) {}
             },
-            page = weekPage, focus = selectedDay
+            page = weekPage, focus = selectedDay, reveal = reveal, current = currentGlide, onPickDay = { go(it) }
         ) { person, day, start, end -> addAt(person, day, start, end) }
     }
     // By person: everyone who works that week, plus (no "Show" filter on) the rest of the rota, so they can be put on a day.
@@ -340,16 +370,23 @@ internal fun ShiftSchedule(
         val asItIs: (ShiftItem) -> ShiftItem = { item -> slot.records.firstOrNull { it.id == item.id } ?: item }
         val personItems = personItemsOf(slot.records)
         PersonWeek(days, personRowsFor(days, personItems), personItems, roster, zone, today, now, canAdd, phone, onDay = null, onOpen = { selectedItem = it },
-            onEdit = { editShift(asItIs(it)) }, onFix = { fixShift(asItIs(it)) }, page = weekPage, focus = selectedDay) { person, day, start, end ->
+            onEdit = { editShift(asItIs(it)) }, onFix = { fixShift(asItIs(it)) }, page = weekPage, focus = selectedDay, reveal = reveal, current = currentGlide,
+            onPickDay = { go(it) }) { person, day, start, end ->
             addAt(person, day, start, end)
         }
     }
 
     // The year: every month small, a click opens one (user, 2026-12-07).
-    val yearGrid: @Composable (Int, SlotShifts) -> Unit = { year, slot ->
-        YearOverview(year, slot.records, zone, today, selectedDay,
-            onMonth = { first -> openMonth(if (today.year == first.year && today.month == first.month) today else first) },
-            onDay = { day -> openMonth(day) })
+    // No filters there (user, 2026-12-09: "year has no filters, no need, it's just to send you to a month"), so it counts everyone,
+    // whatever the other views are filtered by: shifts still to come, and on past days who worked.
+    fun yearRecords(items: List<ShiftItem>) = items.filter { item ->
+        val look = lookOf(item, now)
+        val day = item.start.localDate(zone)
+        look != ShiftLook.CANCELLED && (day == null || day >= today || look == ShiftLook.WORKED || look == ShiftLook.ON_DUTY || look == ShiftLook.ON_BREAK)
+    }
+    val yearGrid: @Composable (Int, SlotShifts, Boolean) -> Unit = { year, slot, key ->
+        YearOverview(year, yearRecords(slot.all), zone, today, markedDay, showKey = key,
+            onMonth = { first -> openMonth(if (today.year == first.year && today.month == first.month) today else first) })
     }
 
     val calendar: @Composable (Modifier) -> Unit = { m ->
@@ -363,14 +400,15 @@ internal fun ShiftSchedule(
                     onToday = { go(today) }, onPick = { go(it) },
                     query = query, onQuery = { query = it }, loading = state.loading, onRefresh = { model.clearError(); model.refresh() },
                     filters = filterCount, canPlanTimes = state.canManage, onTimes = { editTimes = true }, options = options,
-                    onPlan = null, actions = actions, byDay = true
+                    onPlan = null, actions = actions, byDay = true, tools = !yearView
                 )
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
                 when (view) {
                     ShiftView.WEEK -> weekGrid(weekDays, current)
                     ShiftView.PERSON -> personGrid(weekDays, current)
-                    ShiftView.MONTH -> MonthGrid(phone, anchor, monthDays, records, zone, today, now, canAdd, glide, onDay = { dayOpen = it }, focus = selectedDay) { openPlan(it) }
-                    ShiftView.YEAR -> yearGrid(anchor.year, current)
+                    ShiftView.MONTH -> MonthGrid(phone, anchor, monthDays, records, zone, today, now, canAdd, glide, onDay = { dayOpen = it }, focus = markedDay,
+                        teams = teamOf)
+                    ShiftView.YEAR -> yearGrid(anchor.year, current, true)
                 }
             }
         }
@@ -409,6 +447,12 @@ internal fun ShiftSchedule(
     val teamChoices = groups.map { (g, members) -> TeamChoice(g.key, g.label, groupColor(g), members.size) }
     val showCounts = ShiftShow.entries.associateWith { option -> periodItems.count { option.matches(lookOf(it, now)) } }
 
+    // Where the page's scrolling area is in the window, and the left column's height and shift (see the Row below).
+    val pageTop = remember { mutableFloatStateOf(0f) }
+    val pageHeight = remember { mutableFloatStateOf(0f) }
+    val sideHeight = remember { mutableFloatStateOf(0f) }
+    val sideShift = remember { mutableFloatStateOf(0f) }
+    val sideGapPx = with(LocalDensity.current) { 12.dp.toPx() }
     Column(modifier.fillMaxSize()) {
     // Preview cases → "Open today's day window".
     val jumpToday = ShiftMock.openTodayInCalendar
@@ -427,31 +471,51 @@ internal fun ShiftSchedule(
         val wide = !phone && maxWidth >= 1100.dp
         when {
             !state.ready || !state.canRead -> StatePage(Modifier.padding(horizontal = side), "No access to shifts", "Your account needs a restaurant, a branch and “View Shifts”.", Icons.Outlined.Lock)
-            wide && (board != null || state.loading) -> Box(Modifier.fillMaxSize().onGloballyPositioned { if (!glide.done) glide.view = it.positionInRoot().y to it.size.height }) {
+            wide && (board != null || state.loading) -> Box(Modifier.fillMaxSize().onGloballyPositioned {
+                if (!glide.done) glide.view = it.positionInRoot().y to it.size.height
+                pageTop.floatValue = it.positionInWindow().y
+                pageHeight.floatValue = it.size.height.toFloat()
+            }) {
                 val scroll = weekPage.state
                 GlideToToday(glide, scroll)
                 Column(Modifier.fillMaxSize().verticalScroll(scroll).onGloballyPositioned { weekPage.content = it }.padding(start = side, end = side, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     WeekHeader(headerTitle, headerSub, view, { viewName = it.name }, actions = actions)
-                    Row(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().onGloballyPositioned { c ->
+                        // The left column stays in view while the board scrolls (user, 2026-12-09: "the calendar on the left
+                        // always stays there unless you scroll it yourself; it's separate, it doesn't scroll with the board"): it
+                        // goes up with the page's top until it reaches the window's top, then stays (never past the board's foot).
+                        val rowTop = c.positionInWindow().y - pageTop.floatValue
+                        sideShift.floatValue = (sideGapPx - rowTop).coerceIn(0f, (c.size.height - sideHeight.floatValue).coerceAtLeast(0f))
+                    }) {
                         AnimatedVisibility(weekView, enter = fadeIn(tween(220, delayMillis = 80)) + expandHorizontally(tween(320), expandFrom = Alignment.Start),
                             exit = fadeOut(tween(120)) + shrinkHorizontally(tween(320), shrinkTowards = Alignment.Start)) {
-                            Column(Modifier.padding(end = 16.dp).width(ShiftSidebarWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                MiniMonth(anchor, state.weekStart, today) { go(it) }
-                                ShiftFiltersCard(query, { query = it }, teamChoices, teams, { teams = it }, show, showCounts, { show = it },
-                                    canPlanTimes = state.canManage, onTimes = { editTimes = true })
+                            // Taller than the window: it scrolls on its own (a thin bar in the gap beside it).
+                            val sideScroll = rememberScrollState()
+                            val most = with(LocalDensity.current) { (pageHeight.floatValue - sideGapPx * 2).coerceAtLeast(200f).toDp() }
+                            Box(Modifier.padding(end = 16.dp).width(ShiftSidebarWidth).heightIn(max = most)
+                                .graphicsLayer { translationY = sideShift.floatValue }
+                                .onGloballyPositioned { sideHeight.floatValue = it.size.height.toFloat() }) {
+                                Column(Modifier.verticalScroll(sideScroll), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    MiniMonth(anchor, state.weekStart, today, selected = selectedDay, onWeek = { go(it); reveal++ },
+                                        onCurrent = { go(today); currentAsked++ }) { go(it) }
+                                    ShiftFiltersCard(query, { query = it }, teamChoices, teams, { teams = it }, show, showCounts, { show = it },
+                                        canPlanTimes = state.canManage, onTimes = { editTimes = true })
+                                }
+                                Box(Modifier.matchParentSize().offset(x = 12.dp)) { SlimBar(sideScroll, Modifier.align(Alignment.CenterEnd)) }
                             }
                         }
                         Surface(Modifier.weight(1f), shape = RoundedCornerShape(12.dp), color = Color.White, border = BorderStroke(1.dp, Kit.Border)) {
                             Column {
                                 CalendarCardTop(
                                     when { weekView -> "${weekDays.first().shortDay()} – ${weekDays.last().shortDay()} ${weekDays.last().year}"; yearView -> "${anchor.year}"; else -> monthLabel(anchor) },
-                                    day = selectedDay, today = today, onToday = { go(today) },
-                                    onPrevious = { stepDay(-1) }, onNext = { stepDay(1) },
-                                    month = !weekView, anchor = anchor, onPick = { go(it) },
-                                    loading = state.loading, onRefresh = { model.clearError(); model.refresh() }
+                                    day = selectedDay, today = today,
+                                    onPrevious = { if (monthView) stepMonth(-1) else stepDay(-1) }, onNext = { if (monthView) stepMonth(1) else stepDay(1) },
+                                    month = !weekView, anchor = anchor, onPick = { go(it) }, onPickMonth = { go(it, mark = false) },
+                                    loading = state.loading, onRefresh = { model.clearError(); model.refresh() },
+                                    search = { SearchField(query, { query = it }, Modifier.width(220.dp), placeholder = "Search staff", height = PhoneControlHeight) },
+                                    year = yearView, yearKey = { YearHeatKey() }
                                 ) {
-                                    SearchField(query, { query = it }, Modifier.width(220.dp), placeholder = "Search staff", height = PhoneControlHeight)
                                     PhoneOptionsButton(Icons.Outlined.FilterList, "Filters", filterCount, options)
                                     if (state.canManage) BarSquare(Icons.Outlined.Tune, "Edit shift times", { editTimes = true })
                                 }
@@ -486,12 +550,13 @@ internal fun ShiftSchedule(
                                         board == null -> Box(Modifier.fillMaxWidth().height(520.dp), Alignment.Center) {
                                             CircularProgressIndicator(Modifier.size(28.dp), color = Kit.Green, strokeWidth = 3.dp)
                                         }
+                                        // Back to the year the month stays whole while it shrinks into its card (the card fades in on top).
                                         shown.view == ShiftView.MONTH -> Box(Modifier.monthZoom(shown.start).background(Color.White)) {
                                             MonthGrid(false, shown.start, monthDaysOf(shown.start), slot.records, zone, today, now, canAdd, glide,
-                                                onDay = { dayOpen = it }, focus = selectedDay) { openPlan(it) }
+                                                onDay = { dayOpen = it }, focus = markedDay, teams = teamOf)
                                         }
                                         shown.view == ShiftView.PERSON -> personGrid(weekOf(shown.start), slot)
-                                        shown.view == ShiftView.YEAR -> yearGrid(shown.start.year, slot)
+                                        shown.view == ShiftView.YEAR -> yearGrid(shown.start.year, slot, false)
                                         else -> weekGrid(weekOf(shown.start), slot)
                                     }
                                   }
@@ -559,10 +624,14 @@ internal fun ShiftSchedule(
             onCorrect = { shift, request -> model.correct(shift, request) { editorItem = null } })
     }
     plan?.let { request ->
-        PlanShiftsDialog(state, addable, now, request.date, initialTemplate = request.template,
+        // The made-up team shares names with the real demo staff: in the planner each name shows once, the real person
+        // (user, 2026-12-09: people listed twice).
+        val realNames = addable.filterNot { it.id.startsWith("mock-") }.map { it.name.trim().lowercase() }.toSet()
+        PlanShiftsDialog(state, addable.filterNot { it.id.startsWith("mock-") && it.name.trim().lowercase() in realNames }, now, request.date,
+            initialTemplate = request.template,
             onDismiss = { plan = null }, onSaved = { model.planSaved(it) })
     }
-    if (editTimes) ShiftTimesDialog { editTimes = false }
+    if (editTimes) ShiftTimesDialog(onAdd = { editTimes = false; openPlan() }) { editTimes = false }
     pending?.let { (action, original) ->
         val item = original?.let { source -> board?.items?.find { it.id == source.id } ?: board?.current?.takeIf { it.id == source.id } ?: source }
         ShiftActionDialog(action, item, state, onDismiss = { if (!state.busy) pending = null }) { reason, breakType ->
@@ -591,7 +660,9 @@ private fun CalendarBar(
     // The page's own buttons (Plan shifts…), at the end of the bar; true = icons only where words don't fit.
     actions: (@Composable (Boolean) -> Unit)? = null,
     // The arrows move one day (Admin Hub → Shifts), not a week or a month.
-    byDay: Boolean = false
+    byDay: Boolean = false,
+    // Search, filters and shift times; the year has none (it only sends you to a month).
+    tools: Boolean = true
 ) {
     val weekView = view != ShiftView.MONTH
     val viewSwitch: @Composable (Modifier) -> Unit = { m ->
@@ -608,8 +679,8 @@ private fun CalendarBar(
             BarSquare(Icons.AutoMirrored.Outlined.KeyboardArrowRight, when { byDay -> "Next day"; weekView -> "Next week"; else -> "Next month" }, onNext, enabled = last)
         }
     }
-    val search: @Composable (Modifier) -> Unit = { m -> SearchField(query, onQuery, m, placeholder = "Search staff", height = PhoneControlHeight) }
-    val filterButton: @Composable () -> Unit = { PhoneOptionsButton(Icons.Outlined.FilterList, "Filters", filters, options) }
+    val search: @Composable (Modifier) -> Unit = { m -> if (tools) SearchField(query, onQuery, m, placeholder = "Search staff", height = PhoneControlHeight) else Spacer(m) }
+    val filterButton: @Composable () -> Unit = { if (tools) PhoneOptionsButton(Icons.Outlined.FilterList, "Filters", filters, options) }
     val refresh: @Composable () -> Unit = { RefreshButton(loading, onRefresh, size = PhoneControlHeight) }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = if (size.isPhone) 10.dp else 14.dp, vertical = 12.dp)) {
         // One row when everything fits (words on every button from 1410 dp, the less used ones as icons from 1190 dp);
@@ -636,7 +707,7 @@ private fun CalendarBar(
                 month(Modifier)
                 Spacer(Modifier.width(2.dp))
                 filterButton()
-                if (canPlanTimes) BarSquare(Icons.Outlined.Tune, "Edit shift times", onTimes)
+                if (canPlanTimes && tools) BarSquare(Icons.Outlined.Tune, "Edit shift times", onTimes)
                 refresh()
                 if (actions != null) { divider(); actions(!wordsFit) }
             }
@@ -650,7 +721,7 @@ private fun CalendarBar(
                     month(Modifier)
                     Spacer(Modifier.weight(1f))
                     filterButton()
-                    if (canPlanTimes && size.isDesktop) BarSquare(Icons.Outlined.Tune, "Edit shift times", onTimes)
+                    if (canPlanTimes && tools && size.isDesktop) BarSquare(Icons.Outlined.Tune, "Edit shift times", onTimes)
                     refresh()
                 }
             }
@@ -765,7 +836,8 @@ internal fun TeamMonth(state: ShiftState, model: ShiftScreenModel, size: ScreenS
                 )
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
                 if (board == null) TeamMonthShapes(monthDays.size / 7, size.isPhone)
-                else MonthGrid(size.isPhone, anchor, monthDays, shown, zone, today, now, canAdd = false, glide, onDay = { dayOpen = it }) {}
+                else MonthGrid(size.isPhone, anchor, monthDays, shown, zone, today, now, canAdd = false, glide, onDay = { dayOpen = it },
+                    teams = knownStaff.associate { it.id to staffGroupOf(it.roles) })
             }
         }
     }
@@ -808,3 +880,29 @@ private fun weekOf(monday: LocalDate) = (0..6).map { monday.plus(DatePeriod(days
 
 /** The shifts one calendar grid draws: the filtered records and everything (for who's busy when). */
 private class SlotShifts(val records: List<ShiftItem>, val all: List<ShiftItem>)
+
+/**
+ * The left column's own scrollbar (user, 2026-12-09: "it should be very small"): a 3 dp line, no track, a little darker and
+ * wider under the mouse; it can be dragged. Nothing when there's nothing to scroll.
+ */
+@Composable
+private fun SlimBar(state: ScrollState, modifier: Modifier) {
+    val max = state.maxValue
+    if (max <= 0 || max == Int.MAX_VALUE) return
+    val hover = remember { MutableInteractionSource() }
+    val hovered by hover.collectIsHoveredAsState()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.width(8.dp).fillMaxHeight().hoverable(hover)) {
+        val track = constraints.maxHeight.toFloat()
+        if (track <= 0f || constraints.maxHeight == androidx.compose.ui.unit.Constraints.Infinity) return@BoxWithConstraints
+        val thumb = (track * track / (track + max)).coerceAtLeast(with(density) { 28.dp.toPx() }).coerceAtMost(track)
+        val room = (track - thumb).coerceAtLeast(1f)
+        val drag = androidx.compose.foundation.gestures.rememberDraggableState { delta -> state.dispatchRawDelta(delta * max / room) }
+        Box(
+            Modifier.align(Alignment.TopCenter).offset { androidx.compose.ui.unit.IntOffset(0, (room * state.value / max).toInt()) }
+                .width(if (hovered) 4.dp else 3.dp).height(with(density) { thumb.toDp() })
+                .clip(RoundedCornerShape(50)).background(Kit.Ink.copy(alpha = if (hovered) 0.32f else 0.16f))
+                .draggable(drag, androidx.compose.foundation.gestures.Orientation.Vertical)
+        )
+    }
+}

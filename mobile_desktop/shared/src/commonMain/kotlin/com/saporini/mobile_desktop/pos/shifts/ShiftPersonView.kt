@@ -55,6 +55,7 @@ import com.saporini.mobile_desktop.core.components.Kit
 import com.saporini.mobile_desktop.core.components.ScrollbarGap
 import com.saporini.mobile_desktop.core.i18n.Text
 import com.saporini.mobile_desktop.core.theme.Inter
+import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 import kotlin.time.Instant
 
@@ -106,6 +107,13 @@ internal fun PersonWeek(
     page: PageScroll? = null,
     // The day the ‹ › arrows are on: its column carries the green (today's until they move).
     focus: LocalDate = today,
+    // Goes up when a week's number is clicked in the small month (see WeekSchedule).
+    reveal: Int = 0,
+    // Goes up when "Current" is clicked in the small month: back to today's column and the top, as when it opens (see WeekSchedule).
+    current: Int = 0,
+    // A day's heading clicked: the calendar moves to that day, as the ‹ › arrows do (user, 2026-12-09: "if I click 10 up there,
+    // it moves the same way as the arrow"). Without it the heading opens the day window ([onDay]).
+    onPickDay: ((LocalDate) -> Unit)? = null,
     onAdd: (ShiftStaff, LocalDate, LocalTime, LocalTime) -> Unit
 ) {
     val templates by ShiftTemplates.all.collectAsState()
@@ -130,21 +138,27 @@ internal fun PersonWeek(
             with(density) { (from + dayWidth - (maxWidth - left)).coerceIn(0.dp, from).roundToPx() }
         }
         val slide = rememberScrollState(startAt)
-        LaunchedEffect(days.first()) {
-            // Opening glides to today: its column first, like the week.
+        val lastCurrent = remember { intArrayOf(current) }
+        LaunchedEffect(days.first(), current) {
+            // Opening glides to today: its column first, like the week. "Current" does it again, the page back up too.
+            val asked = current != lastCurrent[0]
+            lastCurrent[0] = current
             val before = days.takeWhile { it < today }.size
-            if (today in days && before > 0 && !awayFromToday) {
-                kotlinx.coroutines.delay(120)
-                slide.animateScrollTo(with(density) { ((dayWidth + gutter) * before).roundToPx() },
-                    androidx.compose.animation.core.tween(650, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            if (today in days && (before > 0 || asked) && !awayFromToday) {
+                kotlinx.coroutines.delay(if (asked) 60 else 120)
+                val ease = androidx.compose.animation.core.tween<Float>(650, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                kotlinx.coroutines.coroutineScope {
+                    launch { slide.animateScrollTo(with(density) { ((dayWidth + gutter) * before).roundToPx() }, ease) }
+                    if (asked && page != null) launch { page.state.animateScrollTo(0, ease) }
+                }
             }
         }
         // A day the arrows move to slides into view when it's off to the side.
-        val lastFocus = remember { arrayOf(focus) }
-        LaunchedEffect(focus, days.first()) {
+        val lastFocus = remember { arrayOf<Any>(focus, reveal) }
+        LaunchedEffect(focus, days.first(), reveal) {
             val i = days.indexOf(focus)
-            if (i < 0 || lastFocus[0] == focus) return@LaunchedEffect
-            lastFocus[0] = focus
+            if (i < 0 || (lastFocus[0] == focus && lastFocus[1] == reveal)) return@LaunchedEffect
+            lastFocus[0] = focus; lastFocus[1] = reveal
             val from = with(density) { ((dayWidth + gutter) * i).roundToPx() }
             val to = from + with(density) { dayWidth.roundToPx() }
             val shown = slide.value until slide.value + slide.viewportSize
@@ -169,7 +183,7 @@ internal fun PersonWeek(
                     days.forEachIndexed { i, day ->
                         if (i > 0) DayGutter(gutter, WeekHeadHeight, underline = true)
                         DayHead(day, today, inWeek.filter { it.start.localDate(zone) == day }, now, Modifier.width(dayWidth), todayTag = false, focus = focus,
-                            onClick = onDay?.let { open -> { open(day) } })
+                            onClick = (onPickDay ?: onDay)?.let { open -> { open(day) } })
                     }
                 }
             }

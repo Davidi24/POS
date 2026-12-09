@@ -4,6 +4,9 @@ package com.saporini.mobile_desktop.pos.shifts
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -28,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,16 +61,37 @@ internal class MonthZoom(val shared: SharedTransitionScope, val visibility: Anim
 
 internal val LocalMonthZoom = staticCompositionLocalOf<MonthZoom?> { null }
 
+/**
+ * The white surface that grows from the card into the month (or back). The one going away stays solid; the one coming fades in
+ * on top of it, so something solid is always there (both used to fade at once: for a moment the card, the month and the year were
+ * all see-through, a flicker). The card's surface is laid out at each size (a sharp 1 dp border) and what's on it fades out first
+ * ([zoomContent]); the month is drawn whole and scaled, top first, so going back it shrinks into its card as it is (laying the
+ * month out at every size would be slow). Both are cut to the surface's rounded edge, so nothing sticks out of it.
+ */
 @Composable
-internal fun Modifier.monthZoom(first: LocalDate): Modifier {
+internal fun Modifier.monthZoom(first: LocalDate, card: Boolean = false): Modifier {
     val zoom = LocalMonthZoom.current ?: return this
+    val coming = zoom.visibility.transition.targetState == EnterExitState.Visible
     return with(zoom.shared) {
         this@monthZoom.sharedBounds(
             rememberSharedContentState("month-${first.year}-${first.month.number}"), zoom.visibility,
-            enter = fadeIn(tween(280, delayMillis = 90)), exit = fadeOut(tween(220)),
-            boundsTransform = BoundsTransform { _, _ -> tween(MonthZoomMillis, easing = FastOutSlowInEasing) }
+            // The month comes in almost at once (the card's words are gone by then, and a white surface on the white page shows
+            // nothing); the card, going back, once the month has started to shrink.
+            enter = if (card) fadeIn(tween(200, delayMillis = 110)) else fadeIn(tween(170, delayMillis = 30)), exit = ExitTransition.None,
+            boundsTransform = BoundsTransform { _, _ -> tween(MonthZoomMillis, easing = FastOutSlowInEasing) },
+            resizeMode = if (card) SharedTransitionScope.ResizeMode.RemeasureToBounds
+                else SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
+            zIndexInOverlay = if (coming) 1f else 0f,
+            clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(12.dp))
         )
     }
+}
+
+/** What's on a month card: it fades out quickly when the card opens, leaving its white surface to grow into the month. */
+@Composable
+internal fun Modifier.zoomContent(): Modifier {
+    val zoom = LocalMonthZoom.current ?: return this
+    return with(zoom.visibility) { this@zoomContent.animateEnterExit(enter = EnterTransition.None, exit = fadeOut(tween(130))) }
 }
 
 internal const val MonthZoomMillis = 480
@@ -77,7 +102,9 @@ private val HeatSteps = listOf(0.14f, 0.28f, 0.48f, 0.7f)
 @Composable
 internal fun YearOverview(
     year: Int, items: List<ShiftItem>, zone: TimeZone, today: LocalDate, focus: LocalDate?,
-    onMonth: (LocalDate) -> Unit, onDay: (LocalDate) -> Unit
+    // The key above the months; on a computer it sits in the card's top line instead (user, 2026-12-09: "one line, not this much space").
+    showKey: Boolean = true,
+    onMonth: (LocalDate) -> Unit
 ) {
     val kept = items.filter { it.status != "CANCELLED" }
     val byDay = kept.mapNotNull { item -> item.start.localDate(zone)?.let { it to item } }.groupBy({ it.first }, { it.second })
@@ -87,12 +114,12 @@ internal fun YearOverview(
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp)) {
         val columns = when { maxWidth >= 1080.dp -> 4; maxWidth >= 760.dp -> 3; maxWidth >= 470.dp -> 2; else -> 1 }
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            HeatKey()
+            if (showKey) Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { YearHeatKey() }
             (1..12).chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     row.forEach { m ->
                         val first = LocalDate(year, m, 1)
-                        MonthCard(first, byDay, people, busiest, zone, today, focus, Modifier.weight(1f), { onMonth(first) }, onDay)
+                        MonthCard(first, byDay, people, busiest, zone, today, focus, Modifier.weight(1f)) { onMonth(first) }
                     }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -101,10 +128,10 @@ internal fun YearOverview(
     }
 }
 
-/** Above the months: what the green means. */
+/** What the green means: above the months on narrow windows, in the card's top line on a computer. */
 @Composable
-private fun HeatKey() {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+internal fun YearHeatKey() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text("People working", fontFamily = Inter(), fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = Muted, maxLines = 1)
         Spacer(Modifier.width(10.dp))
         Text("Less", fontFamily = Inter(), fontSize = 11.sp, color = Faint, maxLines = 1)
@@ -128,7 +155,7 @@ private fun HeatKey() {
 @Composable
 private fun MonthCard(
     first: LocalDate, byDay: Map<LocalDate, List<ShiftItem>>, people: Map<LocalDate, Int>, busiest: Int, zone: TimeZone, today: LocalDate,
-    focus: LocalDate?, modifier: Modifier, onOpen: () -> Unit, onDay: (LocalDate) -> Unit
+    focus: LocalDate?, modifier: Modifier, onOpen: () -> Unit
 ) {
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
@@ -141,12 +168,14 @@ private fun MonthCard(
     // Opening the year shows the month you're in.
     val here = remember { BringIntoViewRequester() }
     if (thisMonth) LaunchedEffect(first) { kotlinx.coroutines.delay(250); here.bringIntoView() }
-    Column(
-        modifier.monthZoom(first).then(if (thisMonth) Modifier.bringIntoViewRequester(here) else Modifier).clip(shape).background(Color.White)
+    // The surface (white, the frame, the click) grows into the month; what's on it fades out first.
+    Box(
+        modifier.monthZoom(first, card = true).then(if (thisMonth) Modifier.bringIntoViewRequester(here) else Modifier).clip(shape).background(Color.White)
             .border(if (hovered) 1.5.dp else 1.dp, if (hovered) Kit.Green.copy(alpha = 0.55f) else YearLine, shape)
-            .hoverable(hover).clickable(onClick = onOpen).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            // No ripple: the green frame and Open already say it opens, and a ripple would grow with the surface into the month.
+            .hoverable(hover).clickable(interactionSource = null, indication = null, onClick = onOpen)
     ) {
+    Column(Modifier.zoomContent().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(first.month.name.lowercase().replaceFirstChar { it.uppercase() }, Modifier.weight(1f), fontFamily = Inter(), fontWeight = FontWeight.Bold,
                 fontSize = 15.sp, color = if (thisMonth) Kit.Green else Ink, maxLines = 1)
@@ -179,20 +208,23 @@ private fun MonthCard(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     (0 until 7).forEach { i ->
                         val day = start.plus(DatePeriod(days = week * 7 + i))
-                        if (day.month == first.month) YearDay(day, people[day] ?: 0, busiest, today, focus, Modifier.weight(1f)) { onDay(day) }
+                        if (day.month == first.month) YearDay(day, people[day] ?: 0, busiest, today, focus, Modifier.weight(1f))
                         else Spacer(Modifier.weight(1f).height(26.dp))
                     }
                 }
             }
         }
     }
+    }
 }
 
-/** A day in a month card: its number on a square as green as the day is busy; today the live green, the arrows' day ringed. */
+/**
+ * A day in a month card: its number on a square as green as the day is busy; today the live green, the arrows' day ringed. Days
+ * aren't buttons: the whole month is one, and a click anywhere on it opens the month (user, 2026-12-09: "the dates aren't clicked
+ * here, just the month as a box, and put me inside the month").
+ */
 @Composable
-private fun YearDay(day: LocalDate, people: Int, busiest: Int, today: LocalDate, focus: LocalDate?, modifier: Modifier, onClick: () -> Unit) {
-    val hover = remember { MutableInteractionSource() }
-    val hovered by hover.collectIsHoveredAsState()
+private fun YearDay(day: LocalDate, people: Int, busiest: Int, today: LocalDate, focus: LocalDate?, modifier: Modifier) {
     val isToday = day == today
     val alpha = if (people == 0 || busiest == 0) 0f else HeatSteps[((people.toFloat() / busiest) * HeatSteps.size).toInt().coerceIn(1, HeatSteps.size) - 1]
     val shape = RoundedCornerShape(6.dp)
@@ -203,10 +235,8 @@ private fun YearDay(day: LocalDate, people: Int, busiest: Int, today: LocalDate,
             .then(if (isToday) Modifier.background(LiveBrush) else Modifier.background(if (alpha == 0f) EmptyDay else Kit.Green.copy(alpha = alpha)))
             .then(when {
                 ring > 0.01f -> Modifier.border(1.5.dp, Kit.Green.copy(alpha = ring), shape)
-                hovered -> Modifier.border(1.5.dp, if (isToday) Color.White.copy(alpha = 0.7f) else Kit.Green.copy(alpha = 0.6f), shape)
                 else -> Modifier
             })
-            .hoverable(hover).clickable(onClick = onClick)
             .alpha(if (day < today) 0.6f else 1f),
         Alignment.Center
     ) {

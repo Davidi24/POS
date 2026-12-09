@@ -8,6 +8,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -386,11 +389,33 @@ internal fun WeekSchedule(
     page: PageScroll? = null,
     // The day the ‹ › arrows are on: its column carries the green (today's until they move).
     focus: LocalDate = today,
+    // Goes up when a week's number is clicked in the small month: the picked day slides into view even when it was already picked.
+    reveal: Int = 0,
+    // Goes up when "Current" is clicked in the small month (once the calendar is on today): the opening glide runs again.
+    current: Int = 0,
+    // A day's heading clicked: the calendar moves to that day, as the ‹ › arrows do (user, 2026-12-09: "if I click 10 up there,
+    // it moves the same way as the arrow"). Without it the heading opens the day window ([onDay]).
+    onPickDay: ((LocalDate) -> Unit)? = null,
+    // Days that start opened whole (the look checks; the page starts with none).
+    openWhole: Set<LocalDate> = emptySet(),
     onAdd: (ShiftStaff, LocalDate, LocalTime, LocalTime) -> Unit
 ) {
     val templates by ShiftTemplates.all.collectAsState()
     val changes = RowChanges(canAdd, onEdit, onRemove, onFix)
     var editing by remember { mutableStateOf<CrewEdit?>(null) }
+    // A day's + (user, 2026-12-09: "we can add a person to a shift, but not outside one; a simple Add for the day"): someone at
+    // their own hours that day.
+    var addingOn by remember { mutableStateOf<LocalDate?>(null) }
+    // Days opened whole (user, 2026-12-09: "the expander is for the whole day: the day that has a scroll bar, Expand opens it
+    // full"): shown at their full width, no scrolling of their own; Shrink puts the cap back. Forgotten with another week.
+    var opened by remember(days.first()) { mutableStateOf(openWhole) }
+    // Pointing anywhere on a day (heading or column) shows its Expand: one hover for both.
+    val dayHovers = remember(days.first()) { days.associateWith { MutableInteractionSource() } }
+    // Opening a day whole (user, 2026-12-09: "an animation so I understand which one is expanding, it brings it more to the
+    // centre"): it grows smoothly while the week slides it to the middle, then a green frame round it fades away.
+    val scope = rememberCoroutineScope()
+    val flash = remember { androidx.compose.animation.core.Animatable(0f) }
+    var flashDay by remember { mutableStateOf<LocalDate?>(null) }
     val byDay = days.associateWith { day -> items.filter { it.start.localDate(zone) == day } }
     val plans = days.associateWith { day -> planOf(day, byDay[day].orEmpty(), templates, zone, now, planning && canAdd, today) }
     // One colour per person on their own hours, the same on every day of the week (by name, so it doesn't jump around).
@@ -431,7 +456,9 @@ internal fun WeekSchedule(
         // day more anyway (then the days still fill it).
         val fulls = days.associateWith { day -> maxOf(fit, dayNeeds(plans.getValue(day), card) + if (day == days.first()) FirstDayLead else 0.dp) }
         val cap = maxOf(if (phone) PhoneMaxDayWidth else MaxDayWidth, fit)
-        val widths = fulls.mapValues { (_, full) -> minOf(full, cap) }
+        // How far each day is opened (0 = at the cap, 1 = whole), moving smoothly between the two.
+        val shares = days.associateWith { day -> animateFloatAsState(if (day in opened) 1f else 0f, OpenSpec, label = "open").value }
+        val widths = fulls.mapValues { (day, full) -> minOf(full, cap).let { capped -> capped + (full - capped) * shares.getValue(day) } }
         val inner = remember(days.first()) { days.associateWith { ScrollState(0) } }
         val density = LocalDensity.current
         // A week the arrows stepped into (on a day that isn't today) opens with that day in view: Sunday when they went back.
@@ -442,16 +469,22 @@ internal fun WeekSchedule(
             with(density) { (end - (maxWidth - hourColumn)).coerceIn(0.dp, from).roundToPx() }
         }
         val slide = rememberScrollState(startAt)
-        LaunchedEffect(days.first()) {
+        val lastCurrent = remember { intArrayOf(current) }
+        LaunchedEffect(days.first(), current) {
             // Opening glides to today: its column at the left edge, so no day shows cut in half (user, 2026-12-03: "when it opens it
             // navigates exactly to the day that is today"), and down to the shift on now, so it sits near the top with the hour above
             // it showing (a shift in the first hours is already in view). One move, both ways at once, easing in and out (user: "make
             // it smoother"; it was sideways, then a spring down).
+            // "Current" (user, 2026-12-09: "a small button that sends to the current shift, as when it's opened the first time")
+            // runs the same glide from wherever the page and the days were left: back to today's column, and down to the shift on
+            // now or up to the top when that shift is in the first hours.
+            val asked = current != lastCurrent[0]
+            lastCurrent[0] = current
             if (today !in days || awayFromToday) return@LaunchedEffect
             val before = days.takeWhile { it < today }.fold(0.dp) { sum, d -> sum + widths.getValue(d) + gutter }
             val down = target?.let { it - fromHour * 60 }?.takeIf { it >= 4 * 60 }
-            if (before <= 0.dp && down == null) return@LaunchedEffect
-            kotlinx.coroutines.delay(250)  // the page draws first, so the glide doesn't stutter on its first frames
+            if (!asked && before <= 0.dp && down == null) return@LaunchedEffect
+            kotlinx.coroutines.delay(if (asked) 60 else 250)  // the page draws first, so the glide doesn't stutter on its first frames
             val nudge = down?.let { with(density) { (WeekHeadHeight + axis.y(it) - 34.dp).toPx() } }
             val content = page?.content
             val spot = grid.coords
@@ -459,20 +492,21 @@ internal fun WeekSchedule(
                 (content.localPositionOf(spot, Offset.Zero).y + nudge).toInt() else null
             val glide = androidx.compose.animation.core.tween<Float>(1000, easing = androidx.compose.animation.core.CubicBezierEasing(0.65f, 0f, 0.35f, 1f))
             kotlinx.coroutines.coroutineScope {
-                if (before > 0.dp) launch { slide.animateScrollTo(with(density) { before.roundToPx() }, glide) }
+                if (before > 0.dp || asked) launch { slide.animateScrollTo(with(density) { before.roundToPx() }, glide) }
                 when {
                     y != null && page != null -> launch { page.state.animateScrollTo(y.coerceIn(0, page.state.maxValue), glide) }
+                    asked && page != null -> launch { page.state.animateScrollTo(0, glide) }
                     // Without the page's scrolling (a gallery render), ask whatever scrolls above to show it.
                     nudge != null -> launch { nowRequester.bringIntoView(androidx.compose.ui.geometry.Rect(0f, nudge, 1f, nudge + 100_000f)) }
                 }
             }
         }
         // A day the arrows move to slides into view when it's off to the side (the opening glide above takes care of today).
-        val lastFocus = remember { arrayOf(focus) }
-        LaunchedEffect(focus, days.first()) {
+        val lastFocus = remember { arrayOf<Any>(focus, reveal) }
+        LaunchedEffect(focus, days.first(), reveal) {
             val i = days.indexOf(focus)
-            if (i < 0 || lastFocus[0] == focus) return@LaunchedEffect
-            lastFocus[0] = focus
+            if (i < 0 || (lastFocus[0] == focus && lastFocus[1] == reveal)) return@LaunchedEffect
+            lastFocus[0] = focus; lastFocus[1] = reveal
             val from = with(density) { days.take(i).fold(0.dp) { sum, d -> sum + widths.getValue(d) + gutter }.roundToPx() }
             val to = from + with(density) { widths.getValue(focus).roundToPx() }
             val shown = slide.value until slide.value + slide.viewportSize
@@ -481,19 +515,38 @@ internal fun WeekSchedule(
         }
         val gridHeight = axis.total
 
-        Row(Modifier.fillMaxWidth().bringIntoViewRequester(nowRequester).onGloballyPositioned { grid.coords = it }) {
+        // The days' headings stay at the top while the page scrolls down the hours (user, 2026-12-09: "when I scroll down, the
+        // dates stay at the top, so it's more understandable; give it a try"): how much of the grid has gone above the page's
+        // edge, kept below its foot; read only where it's drawn, so scrolling doesn't redo the week.
+        val stick = remember { mutableFloatStateOf(0f) }
+        val headPx = with(density) { WeekHeadHeight.toPx() }
+        val stuck = Modifier.zIndex(1f).graphicsLayer { translationY = stick.floatValue }.drawWithContent {
+            drawContent()
+            // A soft shadow under the headings once they float over the hours.
+            if (stick.floatValue > 0.5f) drawRect(
+                Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.09f), Color.Transparent), startY = size.height, endY = size.height + 10.dp.toPx()),
+                Offset(0f, size.height), Size(size.width, 10.dp.toPx())
+            )
+        }
+        Row(Modifier.fillMaxWidth().bringIntoViewRequester(nowRequester).onGloballyPositioned { c ->
+            grid.coords = c
+            val seen = c.boundsInWindow()
+            if (seen.height > 0f) stick.floatValue = (seen.top - c.positionInWindow().y).coerceIn(0f, (c.size.height - headPx * 2).coerceAtLeast(0f))
+        }) {
             // The hours stay where they are; only the days slide.
             Column(Modifier.width(hourColumn).background(Color.White)) {
-                Corner(weekNumber(days.first()), WeekHeadHeight)
+                Box(stuck.background(Color.White)) { Corner(weekNumber(days.first()), WeekHeadHeight) }
                 HourLabels(axis, nowY, nowText)
             }
             Column(Modifier.weight(1f)) {
                 Column(Modifier.fillMaxWidth().horizontalScroll(slide)) {
-                    Row {
+                    Row(stuck) {
                         days.forEachIndexed { i, day ->
                             if (i > 0) DayGutter(gutter, WeekHeadHeight, underline = true)
                             DayHead(day, today, byDay[day].orEmpty(), now, Modifier.width(widths.getValue(day)), focus = focus, inner = inner.getValue(day),
-                                onClick = onDay?.let { open -> { open(day) } })
+                                onAdd = if (canAdd && day >= today) ({ addingOn = day }) else null,
+                                dayHover = dayHovers.getValue(day), flash = { if (flashDay == day) flash.value else 0f },
+                                onClick = (onPickDay ?: onDay)?.let { open -> { open(day) } })
                         }
                     }
                     Row(Modifier.drawWithContent {
@@ -506,7 +559,40 @@ internal fun WeekSchedule(
                                 day, plans.getValue(day), fulls.getValue(day), widths.getValue(day), inner.getValue(day), if (i == 0) Pad + FirstDayLead else Pad,
                                 today, focus, now, zone, axis,
                                 canAdd && day >= today, addable, roleOf, allItems.filter { it.start.localDate(zone) == day && it.status != "CANCELLED" },
-                                changes, ownColors, onDay = onDay?.let { open -> { open(day) } }, onOpen = onOpen, onAdd = { person, start, end -> onAdd(person, day, start, end) },
+                                changes, ownColors, dayHovers.getValue(day),
+                                whole = when {
+                                    day in opened -> DayWhole(true) { opened = opened - day }
+                                    fulls.getValue(day) > cap -> DayWhole(false) {
+                                        opened = opened + day
+                                        // Where the week ends up: the opened day in the middle (its left edge when it's wider than
+                                        // the window), and the slide runs with the growing so it never asks for room not there yet.
+                                        val after = days.associateWith { d -> if (d in opened) fulls.getValue(d) else minOf(fulls.getValue(d), cap) }
+                                        val before = days.takeWhile { it < day }.fold(0.dp) { sum, d -> sum + after.getValue(d) + gutter }
+                                        val total = days.fold(0.dp) { sum, d -> sum + after.getValue(d) } + gutter * (days.size - 1)
+                                        scope.launch {
+                                            val view = slide.viewportSize.toFloat()
+                                            val from = with(density) { before.toPx() }
+                                            val wide = with(density) { fulls.getValue(day).toPx() }
+                                            val most = (with(density) { total.toPx() } - view).coerceAtLeast(0f)
+                                            val target = (if (wide >= view) from else from + wide / 2 - view / 2).coerceIn(0f, most)
+                                            val start = slide.value.toFloat()
+                                            androidx.compose.animation.core.Animatable(0f).animateTo(1f, OpenSpec) {
+                                                slide.dispatchRawDelta(start + (target - start) * value - slide.value)
+                                            }
+                                            slide.scrollTo(target.roundToInt())
+                                        }
+                                        scope.launch {
+                                            flashDay = day
+                                            flash.snapTo(1f)
+                                            kotlinx.coroutines.delay(650)
+                                            flash.animateTo(0f, tween(900, easing = FastOutSlowInEasing))
+                                        }
+                                    }
+                                    else -> null
+                                },
+                                flash = { if (flashDay == day) flash.value else 0f },
+                                onDay = onDay?.let { open -> { open(day) } }, onOpen = onOpen,
+                                onAdd = { person, start, end -> onAdd(person, day, start, end) },
                                 onChange = { crew -> editing = CrewEdit(day, crew.title, crew.start, crew.end, crew.items) }
                             )
                         }
@@ -522,7 +608,18 @@ internal fun WeekSchedule(
             onRetime(people, edit.day, start, end)
         }
     }
+    addingOn?.let { day ->
+        SpecificHoursDialog(day, addable, busyAtOf(allItems.filter { it.start.localDate(zone) == day && it.status != "CANCELLED" }, zone),
+            if (ShiftMock.on) ShiftMock.busyElsewhere(day, today) else emptyMap(), onDismiss = { addingOn = null }) { person, start, end ->
+            addingOn = null
+            onAdd(person, day, start, end)
+        }
+    }
 }
+
+/** Who already works a day, and when ("09:00–17:00, 18:00–22:00"), by person. */
+private fun busyAtOf(dayItems: List<ShiftItem>, zone: TimeZone): Map<String, String> =
+    dayItems.groupBy { it.userId }.mapValues { (_, s) -> s.joinToString(", ") { "${it.start.clock(zone)}–${(it.scheduledEnd ?: it.endedAt).clock(zone)}" } }
 
 /**
  * A thin bar under the days that shows there are more to the side and can be dragged (desktop; touch screens show none). With
@@ -551,17 +648,36 @@ internal fun DaysScrollbar(slide: ScrollState, page: PageScroll? = null) {
             }
             .hoverable(hover).padding(horizontal = 6.dp, vertical = 5.dp)
     ) {
-        val track = constraints.maxWidth.toFloat()
-        val thumb = (track * track / (track + slide.maxValue)).coerceAtLeast(with(density) { 48.dp.toPx() })
-        val room = (track - thumb).coerceAtLeast(1f)
-        val x = slide.value.toFloat() / slide.maxValue * room
-        val drag = rememberDraggableState { delta -> slide.dispatchRawDelta(delta * slide.maxValue / room) }
+        val bar = barThumb(constraints.maxWidth, slide, with(density) { 48.dp.toPx() }) ?: return@BoxWithConstraints
+        val drag = rememberDraggableState { delta -> slide.dispatchRawDelta(delta * slide.maxValue / bar.room) }
         Box(
-            Modifier.offset { IntOffset(x.roundToInt(), 0) }.width(with(density) { thumb.toDp() }).fillMaxHeight()
+            Modifier.offset { IntOffset(bar.x(slide), 0) }.width(with(density) { bar.thumb.toDp() }).fillMaxHeight()
                 .clip(RoundedCornerShape(50)).background(Kit.Ink.copy(alpha = if (hovered) 0.32f else 0.18f))
                 .draggable(drag, Orientation.Horizontal)
         )
     }
+}
+
+/**
+ * A scrollbar's thumb on a [track] of pixels, or null when there's nothing to scroll (the days fit again after a resize or a view
+ * change) or no width yet. Where it is ([x]) is read when placed, so it never divides by a scroll that has just gone to nothing
+ * (that crashed with "Cannot round NaN value").
+ */
+private class BarThumb(val thumb: Float, val room: Float) {
+    fun x(scroll: ScrollState): Int {
+        val max = scroll.maxValue
+        if (max <= 0 || max == Int.MAX_VALUE) return 0
+        val x = scroll.value.toFloat() / max * room
+        return if (x.isFinite()) x.roundToInt() else 0
+    }
+}
+
+private fun barThumb(track: Int, scroll: ScrollState, least: Float): BarThumb? {
+    val max = scroll.maxValue
+    if (track <= 0 || track == androidx.compose.ui.unit.Constraints.Infinity || max <= 0 || max == Int.MAX_VALUE) return null
+    val width = track.toFloat()
+    val thumb = (width * width / (width + max)).coerceIn(minOf(least, width), width)
+    return BarThumb(thumb, (width - thumb).coerceAtLeast(1f))
 }
 
 /** Where a days scrollbar sits in its grid, before it rises; kept as state, so the bar places itself again once it's known. */
@@ -627,8 +743,8 @@ private fun HourLabels(axis: TimeAxis, nowY: Dp? = null, nowText: String = "") {
 }
 
 /**
- * A day on top, on one slim line: weekday and date (today green, with Today) on the left; how many work and who's on now (or the
- * hours) on the right. The [focus] day (where the ‹ › arrows are; today until they move, user 2026-12-07: "when I click next it
+ * A day on top, on one slim line: the weekday over the date on the left (today's date in a green circle), the special day in the
+ * middle, how many work and who's on now (or the hours) on the right, then the day's +. The [focus] day (where the ‹ › arrows are; today until they move, user 2026-12-07: "when I click next it
  * emphasises the next day") has the soft green and the bar along the top. A click opens the day window.
  */
 @Composable
@@ -636,6 +752,12 @@ internal fun DayHead(
     day: LocalDate, today: LocalDate, shifts: List<ShiftItem>, now: Instant, modifier: Modifier, todayTag: Boolean = true, focus: LocalDate = today,
     // The day's own sideways scrolling (wider than the cap): a thin bar along the heading's foot shows and moves it.
     inner: ScrollState? = null,
+    // Add someone that day at their own hours (a + at the heading's right).
+    onAdd: (() -> Unit)? = null,
+    // The whole day's hover (heading and column), which shows the day's Expand arrow.
+    dayHover: MutableInteractionSource? = null,
+    // The day just opened whole: its frame's top and sides, fading (see [openedFrame]).
+    flash: () -> Float = { 0f },
     onClick: (() -> Unit)?
 ) {
     val isToday = day == today
@@ -648,28 +770,58 @@ internal fun DayHead(
     val problems = looks.count { it == ShiftLook.MISSED || it == ShiftLook.NO_CLOCK_IN || it == ShiftLook.LATE }
     val onNow = looks.count { it == ShiftLook.ON_DUTY || it == ShiftLook.ON_BREAK }
     val people = kept.map { it.userId }.distinct().size
+    // A holiday or an event night (user, 2026-12-09: "if it's Valentine's Day or Christmas I want to see it"): its tag after the
+    // date (under it on today), the heading lightly tinted with its colour, and the day's column below lights up (no coloured line along
+    // the foot: user, 2026-12-09: "remove the purple border, I don't like it").
+    val special = specialDayOf(day)
     Box(modifier.height(WeekHeadHeight)) {
     Row(
         Modifier.fillMaxSize().clipToBounds()
             .background(lerp(when { hovered && onClick != null -> Color(0xFFF8FAF7); past -> PastCanvas; else -> Color.White }, TodayCanvas, glow.share))
+            .then(if (special != null) Modifier.background(special.kind.color.copy(alpha = if (past) 0.04f else 0.07f)) else Modifier)
             .drawBehind {
                 drawLine(GutterLine, Offset(0f, 0f), Offset(0f, size.height), 1f)
                 drawLine(Kit.Border, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1f)
                 focusBar(glow, 3.dp.toPx())
+                flash().takeIf { it > 0f }?.let { f -> openedFrame(f, top = true) }
             }
-            .hoverable(hover).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 12.dp, end = 12.dp, top = 2.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+            .hoverable(hover).then(if (dayHover != null) Modifier.hoverable(dayHover) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 8.dp, end = 10.dp, top = 1.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row {
-            Text(day.weekdayShort().uppercase(), Modifier.alignByBaseline(), fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 11.sp,
-                letterSpacing = 0.8.sp, color = when { isToday -> Kit.Green; past -> Kit.Faint; else -> Kit.Muted }, maxLines = 1)
-            Text("${day.day}", Modifier.alignByBaseline().padding(start = 6.dp), fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 18.sp,
-                letterSpacing = (-0.3).sp, color = when { isToday -> Kit.Green; past -> Kit.Faint; else -> Kit.Ink }, maxLines = 1)
+        // Tidier (user, 2026-12-09: "I like it, but it's a little messy"): three parts that line up on every day. The date as a
+        // calendar writes it, the weekday over the number (today's number in a green circle, a red dot on it when a shift needs a
+        // look); the event in the middle, its picture and name with what kind of day it is under; who works on the right; then a
+        // soft round +.
+        val faded = past
+        Column(Modifier.width(34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(day.weekdayShort().uppercase(), fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 9.5.sp, letterSpacing = 0.9.sp,
+                color = when { isToday -> Kit.Green; faded -> Kit.Faint; else -> Kit.Muted }, maxLines = 1)
+            Box(Modifier.padding(top = 1.dp).size(25.dp)) {
+                val ringed = isToday && todayTag
+                Box(Modifier.fillMaxSize().clip(CircleShape).then(if (ringed) Modifier.background(Kit.Green) else Modifier), Alignment.Center) {
+                    Text("${day.day}", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = if (ringed) 13.5.sp else 16.sp, letterSpacing = (-0.3).sp,
+                        color = when { ringed -> Color.White; isToday -> Kit.Green; faded -> Kit.Faint; else -> Kit.Ink }, maxLines = 1)
+                }
+                if (problems > 0 && !past) Box(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-1).dp).size(8.dp).clip(CircleShape)
+                    .background(Color.White).padding(1.5.dp).clip(CircleShape).background(Kit.Danger))
+            }
         }
-        if (isToday && todayTag) Text("Today", Modifier.clip(RoundedCornerShape(50)).background(Kit.Green).padding(horizontal = 7.dp, vertical = 1.dp),
-            fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 10.sp, color = Color.White, maxLines = 1)
-        if (problems > 0 && !past) Box(Modifier.size(7.dp).clip(CircleShape).background(Kit.Danger))
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Box(Modifier.weight(1f).padding(start = 4.dp)) {
+            if (special != null) Row(Modifier.alpha(if (past) 0.55f else 1f), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(19.dp).clip(CircleShape).background(special.kind.color), Alignment.Center) {
+                    Icon(special.icon, null, Modifier.size(11.dp), tint = Color.White)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    Text(special.name, fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 12.sp,
+                        color = special.kind.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(special.kind.label, fontFamily = Inter(), fontWeight = FontWeight.Medium, fontSize = 8.5.sp, lineHeight = 10.sp, color = special.kind.ink.copy(alpha = 0.7f),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(if (people == 0) "Nobody" else if (past) "$people worked" else "$people working", fontFamily = Inter(), fontWeight = FontWeight.SemiBold,
                 fontSize = 11.5.sp, color = if (people == 0 || past) Kit.Faint else Kit.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (onNow > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -678,6 +830,8 @@ internal fun DayHead(
             } else if (people > 0) Text(hoursText(kept.sumOf { shiftMinutes(it) }), fontFamily = Inter(), fontWeight = FontWeight.Medium, fontSize = 10.5.sp,
                 color = if (past) Kit.Faint else Kit.Muted, maxLines = 1)
         }
+        val dayName = "${day.weekdayShort()} ${day.shortDay()}"
+        if (onAdd != null) com.saporini.mobile_desktop.core.ui.HoverTooltip("Add someone on $dayName") { AddDayButton(onAdd) }
     }
     if (inner != null) DayInnerBar(inner, Modifier.align(Alignment.BottomStart))
     }
@@ -693,16 +847,13 @@ private fun DayInnerBar(inner: ScrollState, modifier: Modifier) {
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
     val density = LocalDensity.current
-    BoxWithConstraints(modifier.fillMaxWidth().height(10.dp).hoverable(hover).padding(horizontal = 8.dp, vertical = 3.dp)) {
-        val track = constraints.maxWidth.toFloat()
-        val thumb = (track * track / (track + inner.maxValue)).coerceAtLeast(with(density) { 36.dp.toPx() })
-        val room = (track - thumb).coerceAtLeast(1f)
-        val x = inner.value.toFloat() / inner.maxValue * room
-        val drag = rememberDraggableState { delta -> inner.dispatchRawDelta(delta * inner.maxValue / room) }
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(50)).background(Kit.Ink.copy(alpha = 0.05f)))
+    // A thin line, no track (tidier heading, user 2026-12-09); thicker and darker under the mouse, and it can be dragged.
+    BoxWithConstraints(modifier.fillMaxWidth().height(8.dp).hoverable(hover).padding(horizontal = 10.dp)) {
+        val bar = barThumb(constraints.maxWidth, inner, with(density) { 36.dp.toPx() }) ?: return@BoxWithConstraints
+        val drag = rememberDraggableState { delta -> inner.dispatchRawDelta(delta * inner.maxValue / bar.room) }
         Box(
-            Modifier.offset { IntOffset(x.roundToInt(), 0) }.width(with(density) { thumb.toDp() }).fillMaxHeight()
-                .clip(RoundedCornerShape(50)).background(Kit.Ink.copy(alpha = if (hovered) 0.34f else 0.2f))
+            Modifier.align(Alignment.BottomStart).padding(bottom = 2.dp).offset { IntOffset(bar.x(inner), 0) }.width(with(density) { bar.thumb.toDp() })
+                .height(if (hovered) 4.dp else 2.5.dp).clip(RoundedCornerShape(50)).background(Kit.Ink.copy(alpha = if (hovered) 0.32f else 0.16f))
                 .draggable(drag, Orientation.Horizontal)
         )
     }
@@ -713,7 +864,7 @@ private fun DayInnerBar(inner: ScrollState, modifier: Modifier) {
 private fun DayColumn(
     day: LocalDate, plan: DayPlan, width: Dp, shown: Dp, inner: ScrollState, lead: Dp, today: LocalDate, focus: LocalDate, now: Instant, zone: TimeZone, axis: TimeAxis,
     canAdd: Boolean, addable: List<ShiftStaff>, roleOf: Map<String, String>, dayItems: List<ShiftItem>, changes: RowChanges,
-    ownColors: Map<String, Color>, onDay: (() -> Unit)?, onOpen: (ShiftItem) -> Unit, onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit, onChange: (Crew) -> Unit
+    ownColors: Map<String, Color>, dayHover: MutableInteractionSource, whole: DayWhole?, flash: () -> Float, onDay: (() -> Unit)?, onOpen: (ShiftItem) -> Unit, onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit, onChange: (Crew) -> Unit
 ) {
     val isToday = day == today
     val glow = focusGlow(day, focus)
@@ -722,7 +873,7 @@ private fun DayColumn(
     val hours = axis.hours
     val nowMinute = (now - day.atStartOfDayIn(zone)).inWholeMinutes.toInt() - origin
     // Who already works that day, and when (shown in the + lists), and who is at another branch then.
-    val busyAt = dayItems.groupBy { it.userId }.mapValues { (_, s) -> s.joinToString(", ") { "${it.start.clock(zone)}–${(it.scheduledEnd ?: it.endedAt).clock(zone)}" } }
+    val busyAt = busyAtOf(dayItems, zone)
     val elsewhere = if (ShiftMock.on) ShiftMock.busyElsewhere(day, today) else emptyMap()
     fun y(minute: Int) = axis.y(minute - origin) + CardTopGap
     // A card leaves room above and below it, so two shifts that follow each other don't touch.
@@ -733,7 +884,8 @@ private fun DayColumn(
     val rowChanges = if (past) changes.off() else changes
     val fade = if (past) Modifier.graphicsLayer { alpha = PastFade } else Modifier
     Box(
-        Modifier.width(shown).height(axis.total).clipToBounds()
+        Modifier.width(shown).height(axis.total).clipToBounds().hoverable(dayHover)
+
             .background(lerp(if (past) PastCanvas else Color.White, TodayCanvas, glow.share))
             .then(if (onDay != null) Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDay) else Modifier)
             .drawWithContent {
@@ -747,6 +899,8 @@ private fun DayColumn(
                     drawLine(NowYellow.copy(alpha = 0.5f), Offset(0f, yNow), Offset(size.width, yNow), 1.5.dp.toPx())
                     drawCircle(NowYellow, 3.5.dp.toPx(), Offset(4.dp.toPx(), yNow))
                 }
+                // Just opened whole: a green wash and frame (its sides and foot here, the top on the heading), fading away.
+                flash().takeIf { it > 0f }?.let { f -> openedFrame(f, top = false) }
             }
     ) {
       // Wider than the cap: the day's own content slides sideways ([width] is what it needs, [shown] what the week gives it).
@@ -759,7 +913,10 @@ private fun DayColumn(
                 .drawBehind { drawLine(GridLine, Offset(0f, 0f), Offset(0f, size.height), 1f) }
         )
         plan.crews.forEach { crew ->
-            val laneWidth = (crewArea - CardGap * (crew.lanes - 1)) / crew.lanes
+            // Every card one lane wide, the day's widest count (user, 2026-12-09: "the width of one shift stays the same; expanding
+            // is for the shifts on the right"): a shift alone at its hours no longer stretches over the lanes beside it.
+            val lanes = plan.crewLanes
+            val laneWidth = (crewArea - CardGap * (lanes - 1)) / lanes
             val height = tall(crew.from, crew.to, 38.dp)
             val ended = past || (isToday && crew.to - origin <= nowMinute)
             val live = isToday && nowMinute in (crew.from - origin) until (crew.to - origin)
@@ -777,6 +934,15 @@ private fun DayColumn(
             OwnCard(o, ownColors[o.item.userId] ?: Kit.Grey, zone, now, height,
                 Modifier.offset(x = laneStart + OwnInset + (OwnCardWidth + OwnCardGap) * o.lane, y = y(o.from)).then(fade).width(OwnCardWidth).height(height)) { onOpen(o.item) }
         }
+      }
+      // A day wider than the cap: pointing at it brings a small tab on the middle of its right edge (user, 2026-12-09: "when you
+      // hover, on the middle right, an arrow, something simple, which expands it"; then "too big, not connecting with the right
+      // part; it stays in the middle, you scroll there"): › opens it whole, ‹ puts it back. Touch screens can't point: there it
+      // always shows.
+      if (whole != null) {
+          val dayHovered by dayHover.collectIsHoveredAsState()
+          val seen by animateFloatAsState(if (dayHovered || ScrollbarGap == 0.dp) 1f else 0f, tween(160), label = "expand")
+          if (seen > 0f) ExpandArrow(whole, Modifier.align(Alignment.CenterEnd).graphicsLayer { alpha = seen; translationX = (1f - seen) * 6.dp.toPx() })
       }
     }
 }
@@ -1045,6 +1211,76 @@ private fun SmallAction(icon: ImageVector, description: String, tint: Color, onC
             .hoverable(hover).clickable(onClick = onClick),
         Alignment.Center
     ) { Icon(icon, description, Modifier.size(15.dp), tint = tint) }
+}
+
+/** How a day opens whole and closes again, and how the week slides with it. */
+private val OpenSpec = tween<Float>(480, easing = FastOutSlowInEasing)
+
+/**
+ * A day just opened whole: a light green wash and a 2 dp green line round it, drawn in two parts so heading and column read as
+ * one frame ([top]: the heading's top and sides; else the column's sides and foot). [share] fades it.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.openedFrame(share: Float, top: Boolean) {
+    drawRect(Kit.Green.copy(alpha = 0.06f * share))
+    val line = Kit.Green.copy(alpha = 0.85f * share)
+    val w = 2.dp.toPx()
+    drawRect(line, Offset.Zero, Size(w, size.height))
+    drawRect(line, Offset(size.width - w, 0f), Size(w, size.height))
+    if (top) drawRect(line, Offset.Zero, Size(size.width, w)) else drawRect(line, Offset(0f, size.height - w), Size(size.width, w))
+}
+
+/** A day wider than the cap: [open] = shown whole; [toggle] opens it whole or puts the cap back. */
+internal class DayWhole(val open: Boolean, val toggle: () -> Unit)
+
+/**
+ * A day's Expand (›, shown whole) or Shrink (‹, back to its scrolling width): a slim tab growing out of the day's right edge,
+ * rounded only on the side facing the day, a soft shadow; green with a white arrow while pointed at, its word in a tooltip.
+ */
+@Composable
+private fun ExpandArrow(whole: DayWhole, modifier: Modifier) {
+    val hover = remember { MutableInteractionSource() }
+    val hovered by hover.collectIsHoveredAsState()
+    val shape = RoundedCornerShape(topStart = 9.dp, bottomStart = 9.dp)
+    val word = if (whole.open) "Shrink" else "Expand"
+    Box(modifier) {
+        com.saporini.mobile_desktop.core.ui.HoverTooltip(word) {
+            Box(
+                Modifier.size(width = 18.dp, height = 46.dp).shadow(if (hovered) 4.dp else 2.dp, shape, ambientColor = Color.Black.copy(alpha = 0.08f),
+                    spotColor = Color.Black.copy(alpha = 0.16f))
+                    .clip(shape).background(if (hovered) Kit.Green else Color.White)
+                    .drawBehind {
+                        // Its line on the three sides that stand out; the right one sits on the day's edge.
+                        if (!hovered) {
+                            val w = 1.dp.toPx(); val r = 9.dp.toPx()
+                            val path = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(size.width, w / 2); lineTo(r, w / 2)
+                                quadraticTo(w / 2, w / 2, w / 2, r)
+                                lineTo(w / 2, size.height - r)
+                                quadraticTo(w / 2, size.height - w / 2, r, size.height - w / 2)
+                                lineTo(size.width, size.height - w / 2)
+                            }
+                            drawPath(path, LineHover, style = Stroke(w))
+                        }
+                    }
+                    .hoverable(hover).clickable(onClick = whole.toggle),
+                Alignment.Center
+            ) {
+                Icon(if (whole.open) Icons.Outlined.ChevronLeft else Icons.Outlined.ChevronRight, word,
+                    Modifier.size(16.dp).offset(x = 1.dp), tint = if (hovered) Color.White else Kit.Ink.copy(alpha = 0.7f))
+            }
+        }
+    }
+}
+
+/** A day's + (someone at their own hours that day): a soft green circle, a little stronger under the mouse. */
+@Composable
+private fun AddDayButton(onClick: () -> Unit) {
+    val hover = remember { MutableInteractionSource() }
+    val hovered by hover.collectIsHoveredAsState()
+    Box(
+        Modifier.size(28.dp).clip(CircleShape).background(Kit.Green.copy(alpha = if (hovered) 0.18f else 0.09f)).hoverable(hover).clickable(onClick = onClick),
+        Alignment.Center
+    ) { Icon(Icons.Outlined.Add, "Add someone on this day", Modifier.size(17.dp), tint = Kit.Green) }
 }
 
 /** The card's foot: Add someone. */
