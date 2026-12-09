@@ -644,7 +644,7 @@ Back to the devices	Torna ai dispositivi	Volver a los dispositivos	Kthehu te paj
 Add device	Aggiungi dispositivo	Añadir dispositivo	Shto pajisje
 No access to devices	Nessun accesso ai dispositivi	Sin acceso a los dispositivos	Pa qasje te pajisjet
 Your role needs “Connect devices” to see devices.	Il tuo ruolo ha bisogno di “Collegare i dispositivi” per vedere i dispositivi.	Tu rol necesita “Conectar dispositivos” para ver los dispositivos.	Roli yt ka nevojë për “Lidh pajisjet” për të parë pajisjet.
-Remove {}?	Rimuovere {}?	¿Eliminar {}?	Ta heqësh {}?
+Remove {}?	Rimuovere {}?	¿Quitar {}?	Ta heqësh {}?
 It disappears from the list and can no longer be used. To stop it for a while, set it to “Switched off” or “Blocked” instead.	Scompare dall'elenco e non può più essere usato. Per fermarlo per un po', impostalo invece su “Disattivato” o “Bloccato”.	Desaparece de la lista y ya no se puede usar. Para detenerlo un tiempo, ponlo en “Desactivado” o “Bloqueado”.	Zhduket nga lista dhe nuk përdoret më. Për ta ndalur për pak kohë, vendose “I çaktivizuar” ose “I bllokuar”.
 {} in use · online	{} in uso · online	{} en uso · en línea	{} në përdorim · online
 {} in use · offline	{} in uso · offline	{} en uso · sin conexión	{} në përdorim · offline
@@ -5800,59 +5800,106 @@ Tips on your orders	Mance sui tuoi ordini	Propinas en tus pedidos	Bakshish në p
 Salary a month	Stipendio al mese	Salario al mes	Rroga në muaj
 Wages · {}	Paga · {}	Pago · {}	Paga · {}
 Some hours have no wage yet: ask your manager to set it in Admin Hub.	Alcune ore non hanno ancora una paga: chiedi al tuo responsabile di impostarla in Admin Hub.	Algunas horas aún no tienen pago: pide a tu gerente que lo configure en Admin Hub.	Disa orë nuk kanë ende pagë: kërkoji menaxherit ta caktojë në Admin Hub.
-{} is off the calendar.	{} è stato tolto dal calendario.	{} se quitó del calendario.	{} u hoq nga kalendari.
+New shift	Nuovo turno	Nuevo turno	Turn i ri
+Change the hours	Cambia gli orari	Cambia el horario	Ndrysho orët
+Draft saved: {}.	Bozza salvata: {}.	Borrador guardado: {}.	Drafti u ruajt: {}.
+Draft saved.	Bozza salvata.	Borrador guardado.	Drafti u ruajt.
+{} added.	{} aggiunti.	{} agregados.	{} u shtuan.
+{} now has its own {}.	{} ora ha il suo {}.	{} ahora tiene su propio {}.	{} tani ka {} e vet.
 {} saved.	{} salvato.	{} guardado.	{} u ruajt.
-Plan {} shifts	Pianifica i turni {}	Planear turnos de {}	Planifiko turnet {}
+{} is back on everyone's {}.	{} torna al {} di tutti.	{} vuelve al {} de todos.	{} kthehet te {} e të gjithëve.
 Plan shifts	Pianifica turni	Planear turnos	Planifiko turnet
-Whose shifts?	Turni di chi?	¿Turnos de quién?	Turnet e kujt?
-Pick the shift	Scegli il turno	Elige el turno	Zgjidh turnin
-Who, which days and how long	Chi, quali giorni e per quanto	Quién, qué días y por cuánto tiempo	Kush, cilat ditë dhe sa gjatë
+Pick a shift to plan it	Scegli un turno da pianificare	Elige un turno para planificarlo	Zgjidh një turn për ta planifikuar
+Its name, hours and the days it runs	Il nome, gli orari e i giorni in cui c'è	Su nombre, su horario y los días en que hay	Emri, orari dhe ditët kur bëhet
+Who it's for and who works it	Per chi è e chi ci lavora	Para quién es y quién trabaja	Për kë është dhe kush punon
+Check it, then create it	Controllalo, poi crealo	Revísalo y luego créalo	Kontrolloje, pastaj krijoje
+Check it, then save it	Controllalo, poi salvalo	Revísalo y luego guárdalo	Kontrolloje, pastaj ruaje
+Create shift	Crea turno	Crear turno	Krijo turnin
+Everyone's {}, for {}.	{} di tutti, per {}.	{} de todos, para {}.	{} e të gjithëve, për {}.
+Picking people changes it for everyone. Changing the hours or days makes it {}'s own.	Scegliere le persone lo cambia per tutti. Cambiare orari o giorni lo rende solo di {}.	Elegir a las personas lo cambia para todos. Cambiar el horario o los días lo hace solo de {}.	Zgjedhja e njerëzve e ndryshon për të gjithë. Ndryshimi i orareve ose i ditëve e bën vetëm të {}.
+{}'s own {}.	{2} di {1}.	{2} de {1}.	{2} e {1}.
+Everyone else works {} {}, {}.	Tutti gli altri fanno {} {}, {}.	Todos los demás trabajan {} {}, {}.	Të gjithë të tjerët punojnë {} {}, {}.
+Back to everyone's	Torna a quello di tutti	Volver al de todos	Kthehu te ai i të gjithëve
+Name and hours	Nome e orari	Nombre y horario	Emri dhe oraret
+Morning	Mattina	Mañana	Mëngjes
+The same name as everyone's {}.	Lo stesso nome del {} di tutti.	El mismo nombre que el {} de todos.	I njëjti emër si {} e të gjithëve.
+Give it a name.	Dagli un nome.	Ponle un nombre.	Jepi një emër.
+Starts	Inizia	Empieza	Fillon
+Pick when it starts.	Scegli quando inizia.	Elige cuándo empieza.	Zgjidh kur fillon.
+Ends	Finisce	Termina	Mbaron
+Pick when it ends.	Scegli quando finisce.	Elige cuándo termina.	Zgjidh kur mbaron.
+Start and end can't be the same.	Inizio e fine non possono coincidere.	El inicio y el fin no pueden ser iguales.	Fillimi dhe mbarimi nuk mund të jenë të njëjtë.
 Mon – Fri	Lun – Ven	Lun – Vie	Hën – Pre
 Weekend	Fine settimana	Fin de semana	Fundjavë
 Every day	Ogni giorno	Todos los días	Çdo ditë
-Shift	Turno	Turno	Turn
-Nobody here has a role this shift is for.	Nessuno qui ha un ruolo per cui è questo turno.	Nadie aquí tiene un rol para este turno.	Askush këtu nuk ka rolin për të cilin është ky turn.
-Take turns	A rotazione	Turnarse	Me rradhë
-{} · every {}	{} · ogni {}	{} · cada {}	{} · çdo {}
-Add another shift to take turns with {}.	Aggiungi un altro turno da alternare con {}.	Agrega otro turno para alternar con {}.	Shto një turn tjetër për t'u alternuar me {}.
-Everyone works {} every week. Switch on to swap shifts week by week.	Tutti lavorano {} ogni settimana. Attiva per alternare i turni settimana per settimana.	Todos trabajan {} cada semana. Actívalo para alternar turnos semana a semana.	Të gjithë punojnë {} çdo javë. Aktivizoje për të ndërruar turnet javë pas jave.
 Days	Giorni	Días	Ditët
 Pick the days it runs	Scegli i giorni in cui si svolge	Elige los días en que se hace	Zgjidh ditët kur zhvillohet
+Pick the days it runs.	Scegli i giorni in cui si fa.	Elige los días en que se hace.	Zgjidh ditët kur bëhet.
 Forever	Per sempre	Para siempre	Përgjithmonë
 This keeps going until you stop it	Continua finché non lo fermi	Sigue hasta que lo detengas	Vazhdon derisa ta ndalosh
 For a time	Per un periodo	Por un tiempo	Për një kohë
 This will last till {}	Durerà fino a {}	Durará hasta {}	Do të zgjasë deri më {}
 None of these days falls in that time	Nessuno di questi giorni cade in quel periodo	Ninguno de estos días cae en ese periodo	Asnjë nga këto ditë nuk bie në atë kohë
-1 shift copied to {}	1 turno copiato in {}	1 turno copiado a {}	1 turn u kopjua te {}
-{} shifts copied to {}	{} turni copiati in {}	{} turnos copiados a {}	{} turne u kopjuan te {}
+Who works it	Chi lo fa	Quién lo trabaja	Kush e punon
+Pick who works it.	Scegli chi lo fa.	Elige quién lo trabaja.	Zgjidh kush e punon.
+Nobody here has a role this shift is for.	Nessuno qui ha un ruolo per cui è questo turno.	Nadie aquí tiene un rol para este turno.	Askush këtu nuk ka rolin për të cilin është ky turn.
+{} has its own {}: plan it from its card.	{} ha il suo {}: pianificalo dalla sua scheda.	{} tiene su propio {}: planifícalo desde su tarjeta.	{} ka {} e vet: planifikoje nga karta e tij.
+{} have their own {}: plan them from their cards.	{} hanno il loro {}: pianificali dalle loro schede.	{} tienen su propio {}: planifícalos desde sus tarjetas.	{} kanë {} e tyre: planifikoji nga kartat e tyre.
+Take turns	A rotazione	Turnarse	Me rradhë
+Pick the shifts it takes turns with.	Scegli i turni con cui si alterna.	Elige los turnos con los que se alterna.	Zgjidh turnet me të cilat ndërrohet.
+Take turns needs another shift. Create another shift to do this.	Per fare a turno serve un altro turno. Crea un altro turno per farlo.	Para turnarse hace falta otro turno. Crea otro turno para hacerlo.	Për t'u alternuar duhet një turn tjetër. Krijo një turn tjetër për ta bërë.
+Everyone always works {}. Switch on to swap shifts by day or by week.	Tutti lavorano sempre in {}. Attiva per cambiare turno ogni giorno o ogni settimana.	Todos trabajan siempre en {}. Actívalo para cambiar de turno cada día o cada semana.	Të gjithë punojnë gjithmonë në {}. Aktivizoje për të ndërruar turnin çdo ditë ose çdo javë.
+Change it only for {}?	Cambiarlo solo per {}?	¿Cambiarlo solo para {}?	Ta ndryshosh vetëm për {}?
+{} gets its own {}. Everyone else keeps it as it is.	{} avrà il suo {}. Per tutti gli altri resta com'è.	{} tendrá su propio {}. Para todos los demás queda igual.	{} merr {} e vet. Për të gjithë të tjerët mbetet siç është.
+Only for {}	Solo per {}	Solo para {}	Vetëm për {}
+Back to everyone's {}?	Tornare al {} di tutti?	¿Volver al {} de todos?	Të kthehesh te {} e të gjithëve?
+{} works {} {} like everyone else. Its own days and times go.	{} fa {} {} come tutti gli altri. I suoi giorni e orari vengono tolti.	{} trabaja {} {} como todos los demás. Sus propios días y horarios se quitan.	{} punon {} {} si të gjithë të tjerët. Ditët dhe oraret e veta hiqen.
+Delete this draft?	Eliminare questa bozza?	¿Eliminar este borrador?	Ta fshish këtë draft?
+{} isn't created yet. What you typed goes.	{} non è ancora creato. Quello che hai scritto andrà perso.	{} aún no está creado. Lo que escribiste se perderá.	{} nuk është krijuar ende. Ajo që shkrove do të humbasë.
+Delete draft	Elimina bozza	Eliminar borrador	Fshi draftin
+{} now has its own {}	{} ora ha il suo {}	{} ahora tiene su propio {}	{} tani ka {} e vet
+Shift	Turno	Turno	Turn
+Who works	Chi lavora	Quién trabaja	Kush punon
+For everyone	Per tutti	Para todos	Për të gjithë
+Till {} {}	Fino a {} {}	Hasta {} {}	Deri më {} {}
+No days in that time	Nessun giorno in quel periodo	Ningún día en ese periodo	Asnjë ditë në atë periudhë
+Lasts	Dura	Dura	Zgjat
+You can put people on it later.	Puoi aggiungere persone più tardi.	Puedes agregar personas más tarde.	Mund të shtosh njerëz më vonë.
+Start on {} on day 1	Iniziano con {} il giorno 1	Empiezan con {} el día 1	Nisin me {} ditën 1
+Start on {} in week 1	Iniziano con {} la settimana 1	Empiezan con {} la semana 1	Nisin me {} javën 1
+Nobody works another shift at the same time. Days someone already works are left out.	Nessuno lavora a un altro turno alla stessa ora. I giorni in cui qualcuno lavora già sono esclusi.	Nadie trabaja otro turno a la misma hora. Los días en que alguien ya trabaja se dejan fuera.	Askush nuk punon një turn tjetër në të njëjtën orë. Ditët kur dikush punon tashmë lihen jashtë.
+Ready to create	Pronto da creare	Listo para crear	Gati për t'u krijuar
+Ready to save	Pronto da salvare	Listo para guardar	Gati për t'u ruajtur
+Swap every day	Cambio ogni giorno	Cambio cada día	Ndërrim çdo ditë
+Swap every week	Cambio ogni settimana	Cambio cada semana	Ndërrim çdo javë
+Anyone who gets paid can be put on it.	Chiunque sia pagato può esservi assegnato.	Cualquiera que cobre puede ser asignado.	Kushdo që paguhet mund të vendoset në të.
+Only people with these roles can be put on it.	Solo le persone con questi ruoli possono esservi assegnate.	Solo las personas con estos roles pueden ser asignadas.	Vetëm njerëzit me këto role mund të vendosen në të.
 1 day a week	1 giorno a settimana	1 día a la semana	1 ditë në javë
 {} days a week	{} giorni a settimana	{} días a la semana	{} ditë në javë
 Monday to Friday	Da lunedì a venerdì	De lunes a viernes	E hënë deri të premte
 till {} {}	fino a {} {}	hasta {} {}	deri më {} {}
-Takes turns	A rotazione	Se alterna	Me rradhë
-{}, every {}	{}, ogni {}	{}, cada {}	{}, çdo {}
-Starts	Inizia	Empieza	Fillon
-Lasts	Dura	Dura	Zgjat
-Till {} {}	Fino a {} {}	Hasta {} {}	Deri më {} {}
-No days yet	Ancora nessun giorno	Aún no hay días	Ende pa ditë
-You can also put people on it day by day on the calendar.	Puoi anche assegnare persone giorno per giorno sul calendario.	También puedes asignar personas día a día en el calendario.	Mund të vendosësh njerëz edhe ditë pas dite në kalendar.
-Days someone already works are left out.	I giorni in cui qualcuno lavora già vengono esclusi.	Se omiten los días en que alguien ya trabaja.	Ditët kur dikush punon tashmë lihen jashtë.
-{} weeks	{} settimane	{} semanas	{} javë
+Couldn't save	Impossibile salvare	No se pudo guardar	Nuk u ruajt
+every day	ogni giorno	cada día	çdo ditë
+every week	ogni settimana	cada semana	çdo javë
 1 shift	1 turno	1 turno	1 turn
 {} shifts	{} turni	{} turnos	{} turne
+On {} {}	In {} {}	En {} {}	Në {} {}
+Which shifts does {} swap with?	Con quali turni si alterna {}?	¿Con qué turnos se alterna {}?	Me cilat turne ndërrohet {}?
 The shifts, in turn	I turni, a rotazione	Los turnos, por turnos	Turnet, me rradhë
-Swap every	Alterna ogni	Alternar cada	Ndërro çdo
-1 week	1 settimana	1 semana	1 javë
-2 weeks	2 settimane	2 semanas	2 javë
-3 weeks	3 settimane	3 semanas	3 javë
-4 weeks	4 settimane	4 semanas	4 javë
-Pick who works it above, then choose who starts on which.	Scegli sopra chi lo fa, poi scegli chi inizia con quale.	Elige arriba quién lo trabaja y luego quién empieza en cuál.	Zgjidh më lart kush e punon, pastaj kush fillon me cilin.
-Who starts on which	Chi inizia con quale	Quién empieza en cuál	Kush fillon me cilin
+Pick one or more. They take turns in the order you pick them.	Scegline uno o più. Si alternano nell'ordine in cui li scegli.	Elige uno o más. Se turnan en el orden en que los eliges.	Zgjidh një ose më shumë. Ndërrohen sipas radhës që i zgjedh.
+Swap shifts	Cambia turno	Cambiar de turno	Ndërro turnin
+Every week	Ogni settimana	Cada semana	Çdo javë
+Pick who works it above to see who works which shift.	Scegli sopra chi ci lavora per vedere chi fa quale turno.	Elige arriba quién lo trabaja para ver quién hace cada turno.	Zgjidh më sipër kush punon për të parë kush punon cilin turn.
+Who works which	Chi fa quale turno	Quién hace cada turno	Kush punon cilin turn
+Pick one shift a person works. The rest follow.	Scegli un turno per ogni persona. Il resto segue.	Elige un turno de cada persona. El resto sigue solo.	Zgjidh një turn për secilin. Të tjerat vijnë vetë.
+Undo split	Annulla la divisione	Deshacer el reparto	Zhbëj ndarjen
 Split them evenly	Dividi in modo uguale	Repartir por igual	Ndaji në mënyrë të barabartë
-Take {} out	Togli {}	Quitar {}	Hiq {}
+Then it starts again: day {} is like day 1.	Poi ricomincia: il giorno {} è come il giorno 1.	Luego empieza de nuevo: el día {} es como el día 1.	Pastaj nis nga e para: dita {} është si dita 1.
+Then it starts again: week {} is like week 1.	Poi ricomincia: la settimana {} è come la settimana 1.	Luego empieza de nuevo: la semana {} es como la semana 1.	Pastaj nis nga e para: java {} është si java 1.
+This shift · {}	Questo turno · {}	Este turno · {}	Ky turn · {}
+Day {}	Giorno {}	Día {}	Dita {}
+Week {}	Settimana {}	Semana {}	Java {}
 Add a shift	Aggiungi un turno	Agregar un turno	Shto një turn
-The next weeks	Le prossime settimane	Las próximas semanas	Javët në vijim
-Week of {}	Settimana del {}	Semana del {}	Java e {}
 PUT ON	ASSEGNATI	ASIGNADOS	VENDOSUR
 Choose who and when…	Scegli chi e quando…	Elige quién y cuándo…	Zgjidh kush dhe kur…
 More days…	Altri giorni…	Más días…	Më shumë ditë…
@@ -5861,25 +5908,64 @@ Pick one when you plan, instead of typing times.	Scegline uno quando pianifichi,
 Add shift	Aggiungi turno	Agregar turno	Shto turn
 No usual shifts yet.	Ancora nessun turno abituale.	Aún no hay turnos habituales.	Ende pa turne të zakonshme.
 A shift that ends at or before its start ends the next day (for example 17:00–00:30).	Un turno che finisce prima o all'ora di inizio finisce il giorno dopo (per esempio 17:00–00:30).	Un turno que termina antes o a la hora de inicio termina al día siguiente (por ejemplo 17:00–00:30).	Një turn që mbaron para ose në orën e fillimit mbaron ditën tjetër (për shembull 17:00–00:30).
-No shifts for them yet. Add one.	Ancora nessun turno per loro. Aggiungine uno.	Aún no hay turnos para ellos. Agrega uno.	Ende pa turne për ta. Shto një.
-{} shift	Turno {}	Turno de {}	Turn {}
-Shift for anyone	Turno per chiunque	Turno para cualquiera	Turn për këdo
-Import shifts	Importa turni	Importar turnos	Importo turne
-Import shifts to {}	Importa turni in {}	Importar turnos a {}	Importo turne te {}
-They're copies, so you can change them after	Sono copie, quindi puoi modificarle dopo	Son copias, así que puedes cambiarlas después	Janë kopje, ndaj mund t'i ndryshosh më pas
-Import 1 shift	Importa 1 turno	Importar 1 turno	Importo 1 turn
-Import {} shifts	Importa {} turni	Importar {} turnos	Importo {} turne
-Already there	Già presente	Ya está	Ekziston tashmë
+Select hour	Scegli l'ora	Elige la hora	Zgjidh orën
+Same people as {} at the same time	Stesse persone di {} alla stessa ora	Mismas personas que {} a la misma hora	Të njëjtët njerëz si {} në të njëjtën orë
+Same people as {} shifts at the same time	Stesse persone di {} turni alla stessa ora	Mismas personas que {} turnos a la misma hora	Të njëjtët njerëz si {} turne në të njëjtën orë
+{} has its own	{} ha il suo	{} tiene el suyo	{} ka të vetin
+{} roles have their own	{} ruoli hanno il loro	{} roles tienen el suyo	{} role kanë të tyren
+{}'s own version	Versione di {}	Versión de {}	Versioni i {}
+{} of 1 shift	{} di 1 turno	{} de 1 turno	{} nga 1 turn
+{} of {} shifts	{} di {} turni	{} de {} turnos	{} nga {} turne
+No shifts for {}	Nessun turno per {}	No hay turnos para {}	Nuk ka turne për {}
+1 draft	1 bozza	1 borrador	1 draft
+{} drafts	{} bozze	{} borradores	{} drafte
+Not created yet	Non ancora creati	Aún sin crear	Ende pa u krijuar
+Untitled shift	Turno senza nome	Turno sin nombre	Turn pa emër
+No hours yet	Ancora senza orari	Aún sin horario	Ende pa orar
+{} · Step {} of 3	{} · Passo {} di 3	{} · Paso {} de 3	{} · Hapi {} nga 3
+No shifts set yet	Nessun turno impostato	Todavía no hay turnos	Ende nuk ka turne
+Add your first shift: its times, the days it runs and who works it.	Aggiungi il tuo primo turno: gli orari, i giorni in cui si svolge e chi ci lavora.	Agrega tu primer turno: el horario, los días en que se hace y quién lo trabaja.	Shto turnin tënd të parë: oraret, ditët kur zhvillohet dhe kush punon në të.
+Every {}	Ogni {}	Cada {}	Çdo {}
+Take off	Togli	Quitar	Hiqe
+Change {} for {}	Cambia {} per {}	Cambiar {} para {}	Ndrysho {} për {}
 Change shift	Modifica turno	Cambiar turno	Ndrysho turnin
 Add {} shift	Aggiungi turno {}	Agregar turno de {}	Shto turn {}
+Everyone else keeps {}.	Tutti gli altri mantengono {}.	Todos los demás mantienen {}.	Të gjithë të tjerët mbajnë {}.
 A usual shift and who it's for	Un turno abituale e per chi è	Un turno habitual y para quién es	Një turn i zakonshëm dhe për kë është
-Morning	Mattina	Mañana	Mëngjes
+Save for {}	Salva per {}	Guardar para {}	Ruaj për {}
 Waiters' morning	Mattina camerieri	Mañana de meseros	Mëngjesi i kamarierëve
-Ends	Finisce	Termina	Mbaron
-Start and end can't be the same.	Inizio e fine non possono coincidere.	El inicio y el fin no pueden ser iguales.	Fillimi dhe mbarimi nuk mund të jenë të njëjtë.
-New shift	Nuovo turno	Nuevo turno	Turn i ri
-Anyone who gets paid can be put on it.	Chiunque sia pagato può esservi assegnato.	Cualquiera que cobre puede ser asignado.	Kushdo që paguhet mund të vendoset në të.
-Only people with these roles can be put on it.	Solo le persone con questi ruoli possono esservi assegnate.	Solo las personas con estos roles pueden ser asignadas.	Vetëm njerëzit me këto role mund të vendosen në të.
+Its planned shifts that haven't started go too.	Anche i suoi turni pianificati non ancora iniziati vengono tolti.	También se quitan sus turnos planificados que aún no han empezado.	Hiqen edhe turnet e tij të planifikuara që nuk kanë filluar.
+Take {} off {}?	Togliere {} da {}?	¿Quitar {} de {}?	Ta heqësh {} nga {}?
+{} will be for {} only. Its shifts planned for {} that haven't started go.	{} sarà solo per {}. I suoi turni per {} non ancora iniziati vengono tolti.	{} será solo para {}. Sus turnos para {} que no han empezado se quitan.	{} do të jetë vetëm për {}. Turnet e tij për {} që nuk kanë filluar hiqen.
+Take them off	Toglili	Quitarlos	Hiqi
+{} and {}	{} e {}	{} y {}	{} dhe {}
+{}, {} and {}	{}, {} e {}	{}, {} y {}	{}, {} dhe {}
+{}, {} and {} more	{}, {} e altri {}	{}, {} y {} más	{}, {} dhe {} të tjerë
+You can't create this shift yet.	Non puoi ancora creare questo turno.	Todavía no puedes crear este turno.	Nuk mund ta krijosh ende këtë turn.
+You can't save this shift yet.	Non puoi ancora salvare questo turno.	Todavía no puedes guardar este turno.	Nuk mund ta ruash ende këtë turn.
+With these hours, the people below would work two shifts at the same time.	Con questi orari, le persone qui sotto farebbero due turni alla stessa ora.	Con este horario, las personas de abajo trabajarían dos turnos a la misma hora.	Me këto orare, njerëzit më poshtë do të punonin dy turne në të njëjtën orë.
+The people below already work another shift at the same time. Take them off it, or leave them out here.	Le persone qui sotto fanno già un altro turno alla stessa ora. Toglile da quello, oppure lasciale fuori qui.	Las personas de abajo ya trabajan otro turno a la misma hora. Quítalas de ese, o déjalas fuera aquí.	Njerëzit më poshtë punojnë tashmë një turn tjetër në të njëjtën orë. Hiqi nga ai, ose lëri jashtë këtu.
+{} already works {} on these days.	{} lavora già in {} in questi giorni.	{} ya trabaja en {} esos días.	{} punon tashmë në {} këto ditë.
+{} already work {} on these days.	{} lavorano già in {} in questi giorni.	{} ya trabajan en {} esos días.	{} punojnë tashmë në {} këto ditë.
+Take {} off {}	Togli {} da {}	Quitar {} de {}	Hiq {} nga {}
+Take them off {}	Toglile da {}	Quítalas de {}	Hiqi nga {}
+Leave {} out here	Lascia fuori {} qui	Deja fuera a {} aquí	Lëre {} jashtë këtu
+Leave them out here	Lasciale fuori qui	Déjalas fuera aquí	Lëri jashtë këtu
+{} stops working {} {}.	{} smette di lavorare in {} {}.	{} deja de trabajar en {} {}.	{} nuk punon më në {} {}.
+They stop working {} {}.	Smettono di lavorare in {} {}.	Dejan de trabajar en {} {}.	Nuk punojnë më në {} {}.
+Take them off and remove it	Toglile e togli il turno	Quítalas y quita el turno	Hiqi dhe hiqe turnin
+{} already has a shift called {} ({}). Pick another name.	{} ha già un turno chiamato {} ({}). Scegli un altro nome.	{} ya tiene un turno llamado {} ({}). Elige otro nombre.	{} ka tashmë një turn me emrin {} ({}). Zgjidh një emër tjetër.
+{} already has {} at {}. Pick other times, or change {}.	{} ha già {} alle {}. Scegli altri orari, o cambia {}.	{} ya tiene {} a las {}. Elige otros horarios, o cambia {}.	{} ka tashmë {} në {}. Zgjidh orare të tjera, ose ndrysho {}.
+{} is a shared shift and {} already works it ({}). To give {} other hours, change {} for {}.	{} è un turno condiviso e {} lo fa già ({}). Per dare a {} altri orari, cambia {} per {}.	{} es un turno compartido y {} ya lo trabaja ({}). Para darle a {} otros horarios, cambia {} para {}.	{} është turn i përbashkët dhe {} e punon tashmë ({}). Për t'i dhënë {} orare të tjera, ndrysho {} për {}.
+{} already works {} at {}, a shared shift for {}. Change {} for {}, or take {} off it.	{} fa già {} alle {}, un turno condiviso per {}. Cambia {} per {}, o togli {} da lì.	{} ya trabaja {} a las {}, un turno compartido para {}. Cambia {} para {}, o quita {} de ahí.	{} punon tashmë {} në {}, turn i përbashkët për {}. Ndrysho {} për {}, ose hiq {} prej tij.
+There's already a shared shift called {} ({}, for {}). Pick another name.	C'è già un turno condiviso chiamato {} ({}, per {}). Scegli un altro nome.	Ya hay un turno compartido llamado {} ({}, para {}). Elige otro nombre.	Ka tashmë një turn të përbashkët me emrin {} ({}, për {}). Zgjidh një emër tjetër.
+Leave {} out	Lascia fuori {}	Dejar fuera a {}	Lëre jashtë {}
+Everyone already works {} at {}. Pick the roles this one is for, then take them off {}.	Tutti fanno già {} alle {}. Scegli i ruoli per cui è questo, poi toglili da {}.	Todos ya trabajan {} a las {}. Elige los roles para los que es este, luego quítalos de {}.	Të gjithë punojnë tashmë {} në {}. Zgjidh rolet për të cilët është ky, pastaj hiqi nga {}.
+Everyone already works {} at {}, {} included. Take {} off {} to make this one.	Tutti fanno già {} alle {}, {} compreso. Togli {} da {} per creare questo.	Todos ya trabajan {} a las {}, incluido {}. Quita {} de {} para crear este.	Të gjithë punojnë tashmë {} në {}, përfshirë {}. Hiq {} nga {} për të krijuar këtë.
+{} already works {} at {}. Leave {} out here, or take {} off {}.	{} fa già {} alle {}. Lascia fuori {} qui, oppure togli {} da {}.	{} ya trabaja {} a las {}. Deja fuera a {} aquí, o quita a {} de {}.	{} punon tashmë {} në {}. Lëre {} jashtë këtu, ose hiqe {} nga {}.
+{} already work {} at {}. Leave {} out here, or take {} off {}.	{} fanno già {} alle {}. Lascia fuori {} qui, oppure togli {} da {}.	{} ya trabajan {} a las {}. Deja fuera a {} aquí, o quita a {} de {}.	{} punojnë tashmë {} në {}. Lëri {} jashtë këtu, ose hiqi {} nga {}.
+Open {}'s {}	Apri {2} di {1}	Abrir {2} de {1}	Hap {2} e {1}
+{} already has {} at {}. Leave {} out here, or change {}'s {}.	{1} ha già {2} alle {3}. Lascia fuori {4} qui, o cambia {6} di {5}.	{1} ya tiene {2} a las {3}. Deja fuera a {4} aquí, o cambia {6} de {5}.	{1} ka tashmë {2} në {3}. Lëre jashtë {4} këtu, ose ndrysho {6} e {5}.
 Starts today	Inizia oggi	Empieza hoy	Fillon sot
 Starts {} {}	Inizia {} {}	Empieza {} {}	Fillon {} {}
 {} already works then. Open that shift to change it.	{} lavora già in quell'orario. Apri quel turno per modificarlo.	{} ya trabaja a esa hora. Abre ese turno para cambiarlo.	{} punon tashmë atëherë. Hap atë turn për ta ndryshuar.
@@ -5890,7 +5976,6 @@ Plan	Pianifica	Planear	Planifiko
 Shift saved.	Turno salvato.	Turno guardado.	Turni u ruajt.
 {} shifts saved.	{} turni salvati.	{} turnos guardados.	{} turne u ruajtën.
 Last week	La settimana scorsa	La semana pasada	Java e kaluar
-Week {}	Settimana {}	Semana {}	Java {}
 This year	Quest'anno	Este año	Këtë vit
 Next year	L'anno prossimo	El próximo año	Vitin e ardhshëm
 Last year	L'anno scorso	El año pasado	Vitin e kaluar
@@ -5957,7 +6042,6 @@ Seen	Visto	Visto	Parë
 Seen.	Visto.	Visto.	Parë.
 Plan someone else	Pianifica qualcun altro	Planifica a otra persona	Planifiko dikë tjetër
 Open Admin Hub → Shifts → Plan shifts to fill them.	Apri Admin Hub → Turni → Pianifica turni per riempirli.	Abre Admin Hub → Turnos → Planear turnos para llenarlos.	Hap Admin Hub → Turnet → Planifiko turnet për t'i plotësuar.
-Add shifts on {}	Aggiungi turni il {}	Agregar turnos el {}	Shto turne më {}
 No shifts	Nessun turno	Sin turnos	Pa turne
 {} on	{} in servizio	{} en turno	{} në punë
 Clock in on the spot	Timbra l'entrata sul posto	Ficha entrada en el momento	Shëno hyrjen aty për aty
@@ -6236,11 +6320,30 @@ Shift updated.	Turno aggiornato.	Turno actualizado.	Turni u përditësua.
 Your break has started.	La tua pausa è iniziata.	Tu descanso empezó.	Pushimi yt filloi.
 Attendance corrected. The change has been recorded.	Presenza corretta. La modifica è stata registrata.	Asistencia corregida. El cambio quedó registrado.	Pjesëmarrja u korrigjua. Ndryshimi u regjistrua.
 Couldn't connect to shifts. Check your connection and try again.	Impossibile collegarsi ai turni. Controlla la connessione e riprova.	No se pudo conectar con los turnos. Revisa tu conexión e inténtalo de nuevo.	Lidhja me turnet dështoi. Kontrollo lidhjen dhe provo përsëri.
+Public holiday	Festa nazionale	Día festivo	Festë zyrtare
+Busy night	Serata di punta	Noche concurrida	Mbrëmje e ngarkuar
+Your event	Il tuo evento	Tu evento	Eventi yt
+Chef's table night	Serata al tavolo dello chef	Noche en la mesa del chef	Mbrëmje në tryezën e shefit
+Youth Day	Giornata della gioventù	Día de la Juventud	Dita e Rinisë
+Wine tasting night	Serata di degustazione vini	Noche de cata de vinos	Mbrëmje shijimi verërash
+Live jazz	Jazz dal vivo	Jazz en vivo	Xhaz live
+Christmas Eve	Vigilia di Natale	Nochebuena	Nata e Krishtlindjes
+Christmas Day	Natale	Navidad	Krishtlindjet
+New Year's Eve	Vigilia di Capodanno	Nochevieja	Nata e Vitit të Ri
+New Year's Day	Capodanno	Año Nuevo	Viti i Ri
+Valentine's Day	San Valentino	San Valentín	Shën Valentini
+Women's Day	Festa della donna	Día de la Mujer	Dita e Gruas
+Summer Day	Giornata dell'estate	Día del Verano	Dita e Verës
 By person	Per persona	Por persona	Sipas personit
 Year	Anno	Año	Viti
 Only	Solo	Solo	Vetëm
-Pick a date	Scegli una data	Elige una fecha	Zgjidh një datë
+Pick a year	Scegli un anno	Elige un año	Zgjidh një vit
+Previous year	Anno precedente	Año anterior	Viti i kaluar
+Earlier years	Anni precedenti	Años anteriores	Vitet e mëparshme
+Later years	Anni successivi	Años siguientes	Vitet e mëvonshme
 {} working	{} al lavoro	{} trabajando	{} në punë
+Add someone on {}	Aggiungi qualcuno: {}	Agrega a alguien: {}	Shto dikë: {}
+Add someone on this day	Aggiungi qualcuno in questo giorno	Agrega a alguien este día	Shto dikë këtë ditë
 Change {} for everyone on it	Cambia {} per tutti quelli che ci sono	Cambiar {} para todos los que están en él	Ndrysho {} për të gjithë që janë në të
 Nobody on it yet	Ancora nessuno	Nadie todavía	Ende askush
 Add the people who work it.	Aggiungi chi ci lavora.	Agrega a quienes trabajan en él.	Shto ata që punojnë në të.
@@ -6254,6 +6357,7 @@ left at {}	uscito alle {}	salió a las {}	doli në {}
 Change hours	Cambia orario	Cambiar horario	Ndrysho orarin
 Remove from this shift	Togli da questo turno	Quitar de este turno	Hiq nga ky turn
 Remove {} from this shift	Togli {} da questo turno	Quitar a {} de este turno	Hiq {} nga ky turn
+Shrink	Riduci	Reducir	Zvogëlo
 Add someone	Aggiungi qualcuno	Agregar a alguien	Shto dikë
 People working	Persone al lavoro	Personas trabajando	Njerëz në punë
 Nothing planned yet	Ancora niente in programma	Todavía no hay nada planificado	Ende asgjë e planifikuar
@@ -6885,7 +6989,6 @@ Menu sections	Sezioni del menù	Secciones del menú	Seksionet e menusë
 Dishes sold and sales for each section of the menu	Piatti venduti e vendite per ogni sezione del menù	Platos vendidos y ventas de cada sección del menú	Pjatat e shitura dhe shitjet për çdo seksion të menusë
 Stock movement and waste	Movimenti di magazzino e sprechi	Movimiento de inventario y desperdicio	Lëvizja e stokut dhe mbetjet
 What came in, what was used and thrown away each day, and the waste per item	Cosa è entrato, cosa è stato usato e buttato ogni giorno, e lo spreco per articolo	Lo que entró, lo que se usó y se desechó cada día, y el desperdicio por artículo	Çfarë hyri, çfarë u përdor dhe u hodh çdo ditë, dhe mbetjet për artikull
-{} and {}	{} e {}	{} y {}	{} dhe {}
 Payments & finance	Pagamenti e finanza	Pagos y finanzas	Pagesa dhe financa
 Payments by method	Pagamenti per metodo	Pagos por método	Pagesa sipas mënyrës
 Money taken per payment method, with the tips	Incassato per metodo di pagamento, con le mance	Dinero cobrado por método de pago, con las propinas	Para të marra sipas mënyrës së pagesës, me bakshishet
@@ -7988,9 +8091,13 @@ All paid.	Tutto pagato.	Todo pagado.	Të gjitha të paguara.
 · {} break	· {} di pausa	· {} de descanso	· {} pushim
 · still on	· ancora in corso	· sigue en curso	· ende në vazhdim
 Next: {} · {}–{}.	Prossimo: {} · {}–{}.	Siguiente: {} · {}–{}.	Tjetri: {} · {}–{}.
-{} added.	{} aggiunti.	{} agregados.	{} u shtuan.
 {} left out: already working.	{} esclusi: lavorano già.	{} excluidos: ya trabajan.	{} të lëna jashtë: punojnë tashmë.
 · ends next day	· finisce il giorno dopo	· termina al día siguiente	· mbaron ditën tjetër
+{} keeps its own {}.	{} mantiene il suo {}.	{} mantiene su propio {}.	{} mban {} e vet.
+{} keep their own {}.	{} mantengono il loro {}.	{} mantienen su propio {}.	{} mbajnë {} e tyre.
+It moves to {}'s shifts.	Passa ai turni di {}.	Pasa a los turnos de {}.	Kalon te turnet e {}.
+Their {} shifts that haven't started go.	I loro turni di {} non ancora iniziati vengono tolti.	Sus turnos de {} que no han empezado se quitan.	Turnet e tyre të {} që nuk kanë filluar hiqen.
+Nobody is left on {}, so it's removed.	Su {} non resta nessuno, quindi viene tolto.	En {} no queda nadie, así que se quita.	Në {} nuk mbetet askush, prandaj hiqet.
 The owner always has it; anyone else only when the owner gives it. You:	Il titolare ce l'ha sempre; gli altri solo se il titolare lo assegna. Tu:	El propietario siempre lo tiene; los demás solo cuando el propietario lo da. Tú:	Pronari e ka gjithmonë; të tjerët vetëm kur pronari e jep. Ti:
 · Today	· Oggi	· Hoy	· Sot
 · {} seats	· {} posti	· {} asientos	· {} vende
@@ -8004,6 +8111,55 @@ Each covers the days chosen at the top.	Ognuno copre i giorni scelti in alto.	Ca
 · Closed	· Chiuso	· Cerrado	· E mbyllur
 · No sales	· Nessuna vendita	· Sin ventas	· Pa shitje
 In	In	En	Në
+Runs on	Giorni	Días	Ditët
+Takes turns	A rotazione	Se alterna	Me rradhë
+{} · every {}	{} · ogni {}	{} · cada {}	{} · çdo {}
+{}, every {}	{}, ogni {}	{}, cada {}	{}, çdo {}
+{} weeks	{} settimane	{} semanas	{} javë
+1 week	1 settimana	1 semana	1 javë
+2 weeks	2 settimane	2 semanas	2 javë
+3 weeks	3 settimane	3 semanas	3 javë
+4 weeks	4 settimane	4 semanas	4 javë
+Week of {}	Settimana del {}	Semana del {}	Java e {}
+Pick an icon	Scegli un'icona	Elige un ícono	Zgjidh një ikonë
+The days it runs and for how long	I giorni in cui c'è e per quanto tempo	Los días en que hay turno y por cuánto tiempo	Ditët kur bëhet dhe për sa kohë
+Add another shift to take turns with {}.	Aggiungi un altro turno da alternare con {}.	Agrega otro turno para alternar con {}.	Shto një turn tjetër për t'u alternuar me {}.
+Take {} out	Togli {}	Quitar {}	Hiq {}
+Plan {} shifts	Pianifica i turni {}	Planear turnos de {}	Planifiko turnet {}
+Who, which days and how long	Chi, quali giorni e per quanto	Quién, qué días y por cuánto tiempo	Kush, cilat ditë dhe sa gjatë
+Picking people changes it for everyone. Changing the days or times makes it {}'s own.	Scegliere le persone lo cambia per tutti. Cambiare i giorni o gli orari lo rende solo di {}.	Elegir a las personas lo cambia para todos. Cambiar los días o los horarios lo hace solo de {}.	Zgjedhja e njerëzve e ndryshon për të gjithë. Ndryshimi i ditëve ose orareve e bën vetëm të {}.
+No days yet	Ancora nessun giorno	Aún no hay días	Ende pa ditë
+You can also put people on it day by day on the calendar.	Puoi anche assegnare persone giorno per giorno sul calendario.	También puedes asignar personas día a día en el calendario.	Mund të vendosësh njerëz edhe ditë pas dite në kalendar.
+Next: its days and who works it.	Poi: i suoi giorni e chi lo fa.	Después: sus días y quién lo trabaja.	Më pas: ditët e tij dhe kush e punon.
+Nobody can work two shifts at the same time.	Nessuno può lavorare due turni nello stesso momento.	Nadie puede trabajar dos turnos al mismo tiempo.	Askush nuk mund të punojë dy turne në të njëjtën kohë.
+With these hours, the people below would be on two shifts at once.	Con questi orari, le persone qui sotto sarebbero in due turni insieme.	Con este horario, las personas de abajo estarían en dos turnos a la vez.	Me këto orare, njerëzit më poshtë do të ishin në dy turne njëherësh.
+Take them off their other shift to put them here.	Toglile dall'altro turno per metterle qui.	Quítalas de su otro turno para ponerlas aquí.	Hiqi nga turni tjetër për t'i vënë këtu.
+Nobody is left on {}.	Su {} non resta nessuno.	En {} no queda nadie.	Në {} nuk mbetet askush.
+Whose shifts?	Turni di chi?	¿Turnos de quién?	Turnet e kujt?
+Pick the shift	Scegli il turno	Elige el turno	Zgjidh turnin
+No shifts yet	Ancora nessun turno	Aún no hay turnos	Ende pa turne
+Add the first one with Add shift.	Aggiungi il primo con Aggiungi turno.	Agrega el primero con Agregar turno.	Shto të parin me Shto turn.
+{} shift	Turno {}	Turno de {}	Turn {}
+Shift for anyone	Turno per chiunque	Turno para cualquiera	Turn për këdo
+For one role only, plan it from that role's card.	Per un solo ruolo, pianificalo dalla scheda di quel ruolo.	Para un solo rol, planifícalo desde la tarjeta de ese rol.	Për një rol të vetëm, planifikoje nga karta e atij roli.
+{} is off for {}.	{} non è più per {}.	{} ya no es para {}.	{} nuk është më për {}.
+{} is off the calendar.	{} è stato tolto dal calendario.	{} se quitó del calendario.	{} u hoq nga kalendari.
+1 shift copied to {}	1 turno copiato in {}	1 turno copiado a {}	1 turn u kopjua te {}
+{} shifts copied to {}	{} turni copiati in {}	{} turnos copiados a {}	{} turne u kopjuan te {}
+No shifts for them yet. Add one.	Ancora nessun turno per loro. Aggiungine uno.	Aún no hay turnos para ellos. Agrega uno.	Ende pa turne për ta. Shto një.
+Import shifts	Importa turni	Importar turnos	Importo turne
+Import shifts to {}	Importa turni in {}	Importar turnos a {}	Importo turne te {}
+They're copies, so you can change them after	Sono copie, quindi puoi modificarle dopo	Son copias, así que puedes cambiarlas después	Janë kopje, ndaj mund t'i ndryshosh më pas
+Import 1 shift	Importa 1 turno	Importar 1 turno	Importo 1 turn
+Import {} shifts	Importa {} turni	Importar {} turnos	Importo {} turne
+Already there	Già presente	Ya está	Ekziston tashmë
+{} have their own	{} hanno il loro	{} tienen el suyo	{} kanë të tyren
+{} already has {} {}.	{} ha già {} {}.	{} ya tiene {} {}.	{} e ka tashmë {} {}.
+{} {} is already there for {}.	{} {} c'è già per {}.	{} {} ya existe para {}.	{} {} ekziston tashmë për {}.
+Pick a month	Scegli un mese	Elige un mes	Zgjidh një muaj
+Pick a date	Scegli una data	Elige una fecha	Zgjidh një datë
+Add shifts on {}	Aggiungi turni il {}	Agregar turnos el {}	Shto turne më {}
+Current shift	Turno attuale	Turno actual	Turni aktual
 A shift worked without clocking in	Un turno lavorato senza timbrare l'entrata	Un turno trabajado sin fichar entrada	Një turn i punuar pa shënuar hyrjen
 It shows as added by you, with the reason. It's never counted twice: someone can't work at two places at once.	Appare come aggiunto da te, con il motivo. Non viene mai contato due volte: nessuno può lavorare in due posti insieme.	Aparece como agregado por ti, con el motivo. Nunca se cuenta dos veces: nadie puede trabajar en dos lugares a la vez.	Shfaqet si i shtuar nga ti, me arsyen. Nuk llogaritet kurrë dy herë: askush nuk mund të punojë në dy vende njëkohësisht.
 Nothing waits for you	Niente ti aspetta	Nada te espera	Asgjë nuk të pret
@@ -8541,3 +8697,4 @@ You wrote: {}.	Hai scritto: {}.	Escribiste: {}.	Ke shkruar: {}.
 You wrote: {}. {}	Hai scritto: {}. {}	Escribiste: {}. {}	Ke shkruar: {}. {}
 They need a support admin	Hanno bisogno di un admin di supporto	Necesitan un admin de soporte	Kanë nevojë për një admin mbështetjeje
 worked	lavorate	trabajadas	të punuara
+Its shifts planned for {} that haven't started go.	I suoi turni pianificati per {} non ancora iniziati vengono tolti.	Se quitan sus turnos planificados para {} que aún no han empezado.	Hiqen turnet e planifikuara për {} që nuk kanë filluar.

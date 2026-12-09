@@ -42,6 +42,10 @@ internal class Gallery {
         absent: List<String> = emptyList(),
         // Pixels per dp: 1 renders at the window's size; 2 or 3 renders a phone as sharp as its screen.
         density: Float = 1f,
+        // A mouse-wheel turn in the middle of the window before the picture, to see what sits further down a scrolling page.
+        scrollDown: Float = 0f,
+        // The mouse resting on this spot (in dp) before the picture, to see what pointing at something shows.
+        hoverAt: Pair<Float, Float>? = null,
         content: @Composable () -> Unit
     ) {
         val scene = ImageComposeScene((width * density).toInt(), (height * density).toInt(), androidx.compose.ui.unit.Density(density),
@@ -51,6 +55,14 @@ internal class Gallery {
                 scheduler.advanceTimeBy(120); scheduler.runCurrent()
                 scene.render(scheduler.currentTime * 1_000_000L).close()
                 Thread.sleep(15)
+                if (it == 3 && scrollDown != 0f) {
+                    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+                    scene.sendPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Scroll,
+                        androidx.compose.ui.geometry.Offset(width * density / 2f, height * density / 2f),
+                        scrollDelta = androidx.compose.ui.geometry.Offset(0f, scrollDown))
+                }
+                if (it == 4 && hoverAt != null) scene.sendPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Move,
+                    androidx.compose.ui.geometry.Offset(hoverAt.first * density, hoverAt.second * density))
             }
             fun labels(node: SemanticsNode): String = node.config.getOrNull(SemanticsProperties.Text)
                 .orEmpty().joinToString(" | ") { it.text } + " | " + node.children.joinToString(" | ") { labels(it) }

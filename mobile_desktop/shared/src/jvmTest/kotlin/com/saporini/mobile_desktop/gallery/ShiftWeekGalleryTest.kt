@@ -57,14 +57,18 @@ class ShiftWeekGalleryTest {
         val addable = ShiftMock.staff + listOf(ShiftStaff("db-manager", "Demo Manager", listOf("Manager")),
             ShiftStaff("db-waiter", "Demo Waiter", listOf("Waiter")), ShiftStaff("db-nora", "Nora Gashi", listOf("Waiter")))
         // The whole day too (tall), to see every shift card at least as tall as the eight-hour morning.
-        listOf(Triple("shifts-week", days, 1080), Triple("shifts-week-end", days.drop(3), 1080), Triple("shifts-week-whole", days, 2600))
+        listOf(Triple("shifts-week", days, 1080), Triple("shifts-week-end", days.drop(3), 1080), Triple("shifts-week-whole", days, 2600),
+            Triple("shifts-week-hover", days.drop(3), 1500), Triple("shifts-week-expanded", days.drop(3), 1500))
             .forEach { (name, shown, tall) ->
-            render(name, width = 1600, height = tall) {
+            // shifts-week-hover: the mouse on Thursday (wider than the cap, first here, so nothing glides), so its Expand shows.
+            // shifts-week-expanded: Friday opened whole (its Expand), the mouse on it so its Shrink shows.
+            render(name, width = 1600, height = tall,
+                hoverAt = when (name) { "shifts-week-hover" -> 250f to 600f; "shifts-week-expanded" -> 600f to 600f; else -> null }) {
                 Box(Modifier.fillMaxSize().background(Color(0xFFF7F9F7)).padding(16.dp)) {
                     // As on the Shifts page: inside the calendar's white card.
                     Surface(shape = RoundedCornerShape(12.dp), color = Color.White, border = BorderStroke(1.dp, Color(0xFFE3E8E1))) {
                         WeekSchedule(shown, items, items, addable, planning = true, zone = zone, today = today, now = now, canAdd = true, phone = false,
-                            onDay = {}, onOpen = {}) { _, _, _, _ -> }
+                            onDay = {}, onOpen = {}, openWhole = if (name == "shifts-week-expanded") setOf(shown[1]) else emptySet()) { _, _, _, _ -> }
                     }
                 }
             }
@@ -141,6 +145,10 @@ class ShiftWeekGalleryTest {
             }
         render("shifts-hours-add-phone", width = 400, height = 900) {
             com.saporini.mobile_desktop.pos.shifts.HoursWindow(com.saporini.mobile_desktop.pos.shifts.HoursTab.ADD, null, owner) {}
+        }
+        // Set the clock-out (Mira forgot): the hour pickers in 5-minute steps.
+        com.saporini.mobile_desktop.pos.shifts.ShiftMock.item("mock-a-mira")?.let { mira ->
+            render("shifts-set-clock-out", width = 760, height = 900) { com.saporini.mobile_desktop.pos.shifts.FixHoursWindow(mira, true, owner) {} }
         }
         // Change this shift: tonight's Evening (it has started: only the end), and Friday's (still to come).
         val roleOf = addable.associate { it.id to it.roles.first() }

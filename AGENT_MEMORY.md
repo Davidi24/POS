@@ -24,6 +24,489 @@
 - Reopening the app later the same day: the backend was gone and `pos-db`/`pos-mailhog` said Up but nothing listened on
   15432/8025 (their port forwarders had died). `podman restart` failed ("conmon process killed"), then `podman start` brought
   them back; Postgres recovered by itself. If the backend says "Connection to localhost:15432 refused", check `ss -ltn` first.
+- 2026-12-09, the app broken after unplugging and plugging the monitor back (user: "fix this once and forever"; the window's inside drew bigger than the window, over the title bar and past both sides): on Linux GNOME rescales an X window and its title bar (37 px at 1x, 74 at 2x; this laptop is 1366×768 at 1x, the HDMI screen 4K at 2x) and Java and the desktop end up disagreeing on the window's inside. `desktopApp/.../main.kt`: `ScreenScale.changes` goes up on every Xft/DPI change, screen-size change (looked at every 1 s now, was 2) and window `graphicsConfiguration` change; the window then `refit`s 0.7 s later and again 1.8 s after that (several changes close together wait for the last): a window bigger than its new screen is brought inside it, its size asked for again by a pixel and back (as Windows' `nudgeSize`), a maximized one unmaximized and maximized again. Each refit writes "[screen] refit · scale · window · insets · state" to `build/desktop.log`, so if it still happens that line says what Java believed. Not tried for real here (can't unplug the monitor): the user tries it. Then committed everything on `shifts-production` in six commits and opened the PR to `develop` (the user merges it). Backend CI has no test of shift plans, so the plan speed-up rests on the API check (720 added, 12 skipped, same as before, 1.5 s).
+- 2026-12-09, 21:25: the GNOME session restarted by itself (new session on tty2) and took the desktop app with it; backend and
+  containers (systemd units) kept running. The app then failed with "Invalid MIT-MAGIC-COOKIE-1 key": an agent shell keeps the
+  old session's XAUTHORITY. Take DISPLAY/XAUTHORITY/WAYLAND_DISPLAY from `systemctl --user show-environment` before starting
+  `pos-desktop` (check with `xrdb -query`).
+- 2026-12-09, local data: today's 12 shifts of the user's "Test" shift (template `1f1f3d47-…`, Main Branch) end at 00:00 instead
+  of 20:00, by SQL (user: "make it finish today at 12"); they were made while Test was 17:00–20:00, and a times change doesn't
+  touch started ones. Only today's; the template stays 17:00–23:00.
+- 2026-12-09, Plan shifts "Couldn't save the shift. Check the connection" fixed (user: "fix this error"): the server had saved;
+  the app gave up at its 15 s wait. `ShiftPlanService.fill` ran a `plannedOverlaps` count and a `saveAndFlush` per shift (each
+  flush dirty-checks everything made so far): 9.9 s for 720 shifts (12 people × Mon–Fri × 12 weeks), more under load. Now it
+  reads who is taken once (`ShiftRepository.busyBetween`, same rule as `plannedOverlaps`), checks in memory (adding each new
+  shift to it), `em.persist`s (save would merge: the id is set and `version` is a primitive) and flushes once: 1.5 s, same answer
+  (720 added, 12 skipped). App: `ShiftApi.savePlan`/`saveTemplate` wait up to 90 s (`SlowSaveMillis`). Backend jar rebuilt and
+  restarted as unit `pos-backend` from this session's scratchpad `start-backend.sh` (log beside it; the old log was 240 MB of
+  SQL). Backend tests not run (screens round). Not committed.
+- 2026-12-09, Shifts → Set the clock-out / Fix worked hours: Clocked in, Clocked out and the breaks are the shift hour picker
+  (user: "here with selection"), in 5-minute steps (`ShiftTimeField(stepMinutes)`, 15 by default; real clock times aren't on the
+  quarter, and the list opens at the nearest row for a time between two); Clocked out opens near the planned end. Render
+  `shifts-set-clock-out`. Mock: today's Evening runs 17:00 – 00:00 (was 23:00; Luan's bar too) so a live shift shows till
+  midnight (user: "the second shift lasts today till 12; I want to see a shift that is on right now"). Not committed.
+- 2026-12-09, Shifts → Hours: the two tiles (To answer / Add worked hours) are now Inventory's tab bar in the middle
+  (`ShiftAnswers.HoursSwitch` = `OverviewTabs`, 440 dp, full width in a narrow window; "To answer · 11" while questions wait;
+  user: "make it a navbar same as inventory, but in the centre"). `HoursTile` removed. Not committed.
+- 2026-12-09, Shifts → Hours → Add worked hours: the Who field searches (user: "just make a search for a user"):
+  `FixHoursDialog.AddWorkedForm` uses `SearchableSelect` instead of `SelectInput`, same labels; From and Until start empty (user: "no predefined hours, you choose"; were 18:00–23:00), so Add hours waits for them; both are the shift hour picker (`ShiftTimeField`, "Select hour", 15-minute grid; user: "a select box, same as when setting a shift"). Fix worked hours (Clocked in / out, breaks) still types times. Not committed.
+- 2026-12-09, Shifts → week: the days' headings tidied (user: "I like it, but it's a little messy"; `ShiftWeekView.DayHead`). Three
+  parts that line up on every day: the weekday (small capitals) over the date, today's date in a green circle (no "Today" pill),
+  a red dot on it when a shift needs a look; the special day in the middle (its picture in a dot of its kind's colour, the name,
+  "Public holiday" / "Busy night" / "Your event" under it), always in the same place, no pill, its name 10 sp and the kind 8.5 sp (user: "the text of the event is bigger than it should"), smaller than "18 working"; who works / on now / hours on the
+  right; the + is a soft green circle (`AddDayButton`). The day's own sideways bar is a thin line with no track (thicker under
+  the mouse). By person (`todayTag = false`) shows today's date green, no circle. Look check: `shifts-week*.png`. Not committed.
+- 2026-12-09, Shifts (Week and By person on a computer): the left column (small month + Filters) stays in view while the
+  board scrolls (user: "the calendar on the left always stays there unless you scroll it yourself; it's separate, it doesn't
+  scroll with the board"). `ShiftAdminCalendar`: it goes up with the page's header until its top is 12 dp from the window's
+  top, then stays (`sideShift` = 12 dp − the row's top in the page, kept so it never passes the board's foot; `graphicsLayer`
+  translation, worked out in the row's `onGloballyPositioned` from `pageTop`/`pageHeight` of the page box). It's at most the
+  window's height less 24 dp and scrolls on its own (`sideScroll`; its bar is `SlimBar` in the 16 dp gap, a 3 dp line with no track, 4 dp and darker under
+  the mouse, draggable: the usual `EdgeScrollbar` was "too big"); the wheel over it
+  scrolls it first, then the page. Look check: `shifts-layout-week-scrolled.png`.
+- 2026-12-09, Shifts → week: the days' headings stay at the top while the page scrolls down the hours (user: "when I scroll
+  down, the dates stay at the top so it's more understandable; give it a try and I'll see if I like it", so it's a trial):
+  `WeekSchedule` works out how much of the grid has gone above the page's edge (`boundsInWindow().top - positionInWindow().y`
+  of the grid row, in its `onGloballyPositioned`, kept so the headings never pass the grid's foot) into `stick`, and the
+  headings row and the W50 corner move down by it (`stuck`: `zIndex(1f)` + `graphicsLayer { translationY }`, read only
+  while drawing) with a soft shadow under them once they float. Look check: `ShiftsGalleryTest` `shifts-layout-week-scrolled.png`
+  (1100 × 760, scrolled). If the user doesn't like it, take `stuck` off the two rows.
+- 2026-12-09, Shifts → week: opening a day whole is animated (user: "an animation so I understand which one is expanding,
+  it brings it more to the centre; make it look good"): the day's width moves from the cap to its full width over 480 ms
+  (`OpenSpec`, `shares` per day through `animateFloatAsState`, also when shrinking) while the week's sideways scroll slides
+  so the day ends in the middle (its left edge when wider than the window), driven frame by frame with the same easing so it
+  never asks for room not grown yet (`dispatchRawDelta`, then `scrollTo` the target); then a green frame and light wash round
+  the day (heading's top and sides + column's sides and foot, `openedFrame`) holds 0.65 s and fades over 0.9 s (`flash`,
+  `flashDay`, read only while drawing). Not checked in a render (the gallery can't click); try it in the app.
+- 2026-12-09, Shifts → week: every shift card is one lane wide (user: "the width of one shift stays the same; if I expand it's
+  for the other shifts on the right; the bottom shift is expanded full, what is this?"): `DayColumn` sizes each card by the
+  day's widest lane count (`plan.crewLanes`), not its own overlap group's, so a shift alone at its hours (the Evening beside a
+  12–20 Afternoon) no longer stretches over the lanes next to it. `WeekSchedule(openWhole)` starts days opened whole (look
+  checks only): `shifts-week-expanded.png` (Friday whole, its ‹ tab). The gallery can't click (press/release never reached
+  `clickable` in `ImageComposeScene`), hence the parameter.
+- 2026-12-09, Shifts → week: Expand a day, a day's +, events colour only the heading. Expand (user: "the expander is for the
+  whole day: the day that has a scroll bar, if you expand it opens full"; a first try put Expand on each shift card and opened
+  the card in a window: wrong, removed): a day wider than `MaxDayWidth` (360 dp; its own sideways scroll) shows, while the day
+  is pointed at (heading or column share one `dayHovers` source), a slim tab on the middle of its right edge (`ExpandArrow`:
+  18 × 46 dp, flush with the edge, rounded only on the day's side, a line on its three free sides, soft shadow, a small ›; green
+  with a white arrow under the mouse; tooltip "Expand"; fades and slides in). It stays at the column's middle (user: "no need to
+  move; you scroll there"). Tried first and refused: an "Expand" pill in the heading ("so ugly"), then a 32 dp round button that
+  followed the scrolling ("so big, not connecting with the right part"). It puts the
+  day in `WeekSchedule.opened` (forgotten with another week), so its width is the full one and nothing scrolls inside it; the
+  arrow then points ‹ ("Shrink"). Touch screens show it always. `DayColumn(dayHover, whole: DayWhole(open, toggle))`. The + (user: "we can add a person to a shift in the week, but
+  not outside a shift; a simple Add for the day"): `DayHead(onAdd)`, today and the days ahead, a green + at the heading's right
+  (tooltip "Add someone on Wed 9 Dec") opening `SpecificHoursDialog` for that day (who already works it from `busyAtOf`, other
+  branches from `ShiftMock`), added through the usual `onAdd` into the day's own-hours lane. Events (user: "only the header
+  becomes purple, not all of it; the other colours stay the same, the selected one is kind of yellow"): the column's
+  `specialGlow` is gone; only `DayHead` is tinted (the month view's cell glow is unchanged). Checked: `ShiftWeekGalleryTest`
+  `shifts-week-hover.png` (Thu–Sun, the mouse on Thursday: `Gallery.render(hoverAt = x to y)` sends a mouse move before the
+  picture; with today in the week the opening glide moves the cards under it, so use a week without today).
+- 2026-12-09, Plan shifts → Review redone (user: "this one looks bad, make it look much better"): `PlanReview` is now one
+  shift card (a band in the shift's part-of-day colour: icon, name, times · length, "For everyone", the green `ReadyPill`
+  "Ready to create/save" replacing the big green banner, one Change for step 1, and `DayBar`, a 24-hour bar with the shift in
+  its colour, overnight in two pieces; under a line `WeekDots` (seven circles, its days filled) and Starts / Lasts) and Who
+  works it: with turns a `TurnFlow` line (Take turns: the shifts as pills with arrows, "Swap every week|day") and the people
+  grouped "Start on <shift> in week 1" (or "on day 1"), else the people in a frameless grid (`ReviewPeople`, face, name,
+  role; 4/3/2 a row), ending with a green tick line. `ChosenShift`/`SummaryLine` removed. Renders
+  `shifts-planner-review(-turns)-*`.
+- 2026-12-09, Plan shifts → Split them evenly can be undone (user: "when I split them, I can undo"): after a split that
+  changed something the link reads "Undo split" and puts back who started where (`undoSplit` = before and after in the
+  planner); it goes back to "Split them evenly" as soon as anything else changes the people or their turns.
+- 2026-12-09, Plan shifts → Who works which with pills again (user: "it was better before with selection; you select one
+  shift on week one and one in week two"): each cell of `TurnTable` holds every shift in turn as a pill (`StartPill`, wrapping
+  on phones), the person's one picked; a pick in any column sets their start turn, so the other columns move with it
+  (`StartChoice`/`TurnTag` gone; note "Pick one shift a person works. The rest follow."). No white band above the buttons
+  any more (user: "remove that bottom padding"): `AppDialog(flushBottom)` drops the content's bottom padding when the window
+  has a fixed height; the planner uses it on every step but the list.
+- 2026-12-09, Plan shifts → Take turns by day or by week, one table (user: "day: one day I work this shift, the next day the
+  other; week: one week this shift, the next week the other; only one table with people; make it super clear"): "Swap
+  every 1–4 weeks" became "Swap shifts" Every day | Every week (`TurnBy` DAY/WEEK on `ShiftTemplate` and `ShiftDraft`,
+  replacing the planner's `every`; saves send `turnEvery` 1). "Who starts on which" and "The next weeks" became one table
+  "Who works which" (`TurnTable`): a column per day (or week) of one round, as many as the shifts in turn (Day 1 / Day 2 with
+  the shift's own dates, Week 1 / Week 2 with Mon–Sun dates); the first column is a chip with an arrow that lists the shifts
+  (`StartChoice`, sets the person's start turn), the others follow (`TurnTag`), then "Then it starts again: day 3 is like
+  day 1." On phones each name sits above its line. MOCK: by day is kept only in the app (`ShiftTemplates.turnBys`); server
+  to-do in 07-shifts.md. Renders `shifts-planner-turns(-day)-*`.
+- 2026-12-09, Plan shifts → no New shift inside Take turns any more (user: "remove New shift here; if it's only one, take
+  turns can't work: please create another shift to do this, but no button at all"): the Take turns switch is greyed and off
+  while no other shift can take turns with it (`turnChoices` empty), and the card only says "Take turns needs another shift.
+  Create another shift to do this." The whole make-it-and-come-back flow went with the tile (`MakeTurnTile`, `TurnShiftStrip`,
+  `newTurnShift`, `turnsFor`, `ShiftDraft.turnsWith`, `draftOf`, `ShiftDrafts.dropChanges`; `addWithPlan` returns `PlanAnswer`
+  again); drafts of new shifts stay as they were. Renders: `shifts-planner-turns-one-*`; 7 unused translation rows removed.
+- 2026-12-09, Plan shifts → step 1's icons in view (user: "so much space for the name and so little for the icons"): the
+  `ShiftIconChooser` dropdown is gone; from 760 dp of card the name with Starts / Ends under it take the left half and the
+  icons sit on the right as two full rows of eight 54 dp tiles (`ShiftIconPicker(size, gap)`), about as tall as the fields;
+  narrower: name, the icons wrapping, then the hours. A thin grey line (`Kit.Border`, drawn behind the icons, 16 dp to their
+  left in a 32 dp gap) separates the two halves (user: "perfect, just a simple line that separates them").
+- 2026-12-09, Plan shifts: Shift and Days merged into one step (user: "merge the days and the shift; the name first and the
+  icon on the right, then the start and end, then the days and how long"). `PlanStep` is now LIST, SHIFT, WHO, REVIEW
+  (DAYS gone; StepBar 1 Shift · 2 Who works · 3 Review; drafts say "Step N of 3"; the review's Days "Change" opens step 1).
+  Step 1: "Name and hours" card = Name with `ShiftIconChooser` on its right (a 46 dp square with the icon in its part of the
+  day's colour and a ▾; a click opens a menu "Pick an icon" with `ShiftIconPicker(perRow = 4)`; until one is picked it shows
+  the start's part of the day, a clock with no start), Starts / Ends; then the Days card and How long card as before; Next
+  needs name, hours, no name clash and days (`ready(SHIFT)`, scroll to what's missing incl. `daysView`). The separate Icon
+  card is gone. The icon's label is its own Text: `FieldBlock`'s label row has a weight spacer, so beside a weighted
+  TextInput it took the whole width. Renders `shifts-planner-*` updated (time render opens on SHIFT).
+- 2026-12-09, Plan shifts → drafts and New shift inside Take turns (user: "to make turns you need another shift: create a
+  new shift, as if you clicked New shift … if someone leaves it in the middle, make it a draft so I can come back to it";
+  Codex planned it). `ShiftPlanning.kt`: `ShiftDraft` (everything typed, step, reached, `turnsWith`), `ShiftDrafts` (MOCK,
+  in memory per restaurant|branch via `ShiftTemplates.connect` → `usePlace`; draft ids `__draft__:<random>` (`newDraftId`,
+  `isDraftId`); a saved shift's unsaved changes are kept under its own id while a turn shift is made for it, unlisted, and
+  `dropChanges()` drops them on close), `draftOf(saved, today)`; `addWithPlan` answers the new id too.
+  `PlanShiftsDialog.kt`: Cancel / ✕ / Back to the list keep a new shift with a name, hours or icon as a draft (toast "Draft
+  saved: Evening." / "Drafts saved: Morning and Evening."; `keepDraft`, `leave`, `close`); the list shows a "N drafts · Not
+  created yet" box above the cards (`DraftsBox`/`DraftCard`: dashed edge, icon, name or "Untitled shift", hours or "No hours
+  yet" · Step N of 4, "To take turns with Morning", bin = "Delete this draft?" confirm, a click continues on its step), also
+  under the empty page's Add shift. Take turns' switch is always on-able; its picker ends with a dashed "New shift" tile
+  (`MakeTurnTile`, hidden at 3 picked) and the drafts made for this shift ("Draft · Finish it"); with no other shift it says
+  "There's no other shift yet. Make one here…". New shift keeps this one (at Who works, turns on) and opens a new shift with
+  its roles and days (`newTurnShift`, `seed`); while making it a blue strip says "To take turns with Morning" + Back to
+  Morning (`TurnShiftStrip`, `backToFirst`, also the step-1 back arrow); creating it goes back to Morning at Who works with
+  it picked (DoneBurst "Evening added"), chains of chains work. Renders `shifts-planner-drafts|chain|turns-one-*`;
+  18 translation rows; step file has the server to-do for drafts.
+- 2026-12-09, Plan shifts → Review: the Shift and Days cards side by side, one as tall as the other (`PlanReview`,
+  `Row(IntrinsicSize.Min)`; user: "put one left and one right, we have the space"); Who works it stays full width under them;
+  phones keep them one under the other.
+- 2026-12-09, Plan shifts → Take turns redone (user: "when I click take turns it makes me select the other shifts; use the
+  space on the right, half left, half right; put it inside a box so it's visible it's inside take turns"). The switch no
+  longer picks the first other shift: `turnsOn` (its own state, on when the saved shift has turns) opens "Which shifts does
+  Morning swap with?" with every shift it can swap with as a tile (`TurnPicker`/`TurnTile`: this shift first as turn 1 in
+  black, a click numbers a pick 2, 3, 4 in the order picked, up to three, the rest faded when full); on with none picked
+  stops step 3 ("Pick the shifts it takes turns with.", `needsTurns`, `turnsView`). Everything under the switch sits in one
+  grey box (`TurnsEditor`, `TurnSection` titles): the shifts, Swap every (phones: "Weeks before they swap" 1–4, "2 weeks" was
+  cut), Who starts on which as white lines two a row when there are two turns and room (`StartGrid`, `StartPill`), and The
+  next weeks as a white table whose weeks share the width. `TurnChip`/`AddTurnButton` removed. Look checks: the gallery
+  renderer takes `scrollDown` (a mouse-wheel turn before the picture), used by `shifts-planner-turns-*`.
+- 2026-12-09, Plan shifts, next round (user: "no need for this [the preview], and For is in step 3, so the first step only
+  the ones up"): the "How it will look" panel is gone (`ShiftPreviewPanel` and `TemplateCard`'s `preview` removed); the steps
+  fill the window's width. Step 1 is Name and hours + Icon only (the icons one row, `ShiftIconPicker(perRow)`; the small
+  inline `ShiftPreview` left out of the planner, still in `ShiftTemplateDialog`). For opens step 3 ("Who it's for and who
+  works it"), above Who works it, so who can be picked follows it at once. The clash check is split (`shiftClash(only =
+  ClashKind.NAME|TIMES)`): a same-name clash stops step 1, a same-times clash shows under For in step 3 and stops it, with an
+  extra "Change the hours" fix (`ChangeHours`, back to step 1); fixes go through one `onClashFix`. Look check:
+  `shifts-planner-who-*` needs For.
+- 2026-12-09, Plan shifts: the look redone (user: "it looks terrible… what is this space on the right… very modern, not too
+  much shadow"). The space came from `AppDialog`'s body not filling the width; the planner now fills it
+  (`BoxWithConstraints(fillMaxWidth().height(room))`): the step bar on top, the step's cards scrolling on the left, and from
+  820 dp a 300 dp "How it will look" panel on the right (`ShiftPreviewPanel`: the real `TemplateCard` in `preview = true` (no
+  click, pencil or shadow, as tall as it needs) with the days, length and people picked so far; "Pick its hours to see it
+  here." before both hours are set). `PlanCard` is flat (white, 1 dp line, 14 dp corners, no shadow); icons are small 44 dp
+  tiles, 8 a row (40 dp on phones); For is a row of pills with the role's picture (`ForToggles`/`ForChip`, Everyone first);
+  people everywhere show their role's picture (`PersonFace`), initials only without a paid role. Weekdays use full names only
+  from 660 dp (short names below, "Wednesday" didn't fit). Shift cards drop the people count from the green line
+  (`planText(withPeople = false)`), and say "Nobody yet" instead of "0 people". The review: "Runs on" under Days; with nobody
+  picked the green line says "You can put people on it later." and the who card is just its heading. `DraftId` is internal
+  and the planner takes `initialStep`, so `ShiftsGalleryTest.plannerAndShiftTimes` renders each step
+  (`shifts-planner-new|who|review|time|turns-*`). Translations added. Still on screens: no review, no tests run apart from
+  the look checks.
+- 2026-12-09, Plan shifts goes in four steps (user: "planning a shift should be with steps: name, hours and icon, then Next; then
+  the days and how long; then who works and take turns; then the review, and then we do it; it shows you cannot create this
+  shift because these people already work…"; also "make this red" and "show the icon, not AD BD"): `PlanShiftsDialog`
+  (PlanShiftsDialog.kt) now has `PlanStep` LIST → SHIFT (name, Starts/Ends "Select hour", icon with `ShiftPreview`, For as
+  `ForToggles`, version notes, the red `ClashBox` with its fixes inline) → DAYS (Days, How long) → WHO (Who works it with
+  `PeopleGrid`, the red `PeopleClashBox` "You can't create/save this shift yet.", Take turns) → REVIEW (`PlanReview`: green
+  "Ready to create/save …", Shift / Days / Who works it cards, each with Change). `StepBar` on top (ticks on done steps; a click
+  opens a step reached before, later ones go through each Next's check `ready` → `stopAt` marks and scrolls); the title's
+  back arrow goes one step back (Shift → the list); Cancel + Next, then Create shift / Save changes; each step starts at its
+  top (`AppDialog(scrollKey = step)`). Nothing is saved before the review; step 1 is edited in place for saved shifts too
+  (new name/hours/icon/For are saved with the plan: `saveShift` + own versions renamed, then `savePlan`; a shared shift with a
+  role picked in Filters still asks "Change it only for …?" and splits off). `ShiftTemplateDialog` stays for a card's pencil
+  and clash fixes, without its old draft path; `TakeRolesOffDialog` is shared. People show their role's picture everywhere in
+  the planner (`PersonFace`: grid, clash box, turns, review chips, Filters), initials only without a paid role. The planner's
+  staff no longer lists the made-up twins of real demo staff (`ShiftAdminCalendar` drops `mock-` people whose name a real one
+  has; plans saved drop hidden twins). `PlanSummary`/`RoleStack` removed; `initialStep` opens a given shift on another step
+  (gallery). Gallery renders updated (`shifts-planner-*`, `-who-`, `-review-`), not run. 20 translation rows added.
+- 2026-12-09, the clash in the data removed (user: "this state cannot exist that some people are in two shifts; remove the
+  people that are here"): Main Branch's "tests" (15:00–21:00 Mon–Fri, made at 13:32 with the same 12 people as "Test"
+  17:00–20:00, made at 13:28; the server had made 0 shifts for it, every day skipped as already working) was deleted by SQL
+  (`shift_templates` id 1f1f3d4e-b178-…, its plan, people and roles cascade). A query over `shift_plan_people` found nobody
+  else on two plans with overlapping hours. `TakePeopleOffDialog` now removes the other shift when nobody would be left on it
+  ("Nobody is left on tests, so it's removed.", button "Take them off and remove it").
+- 2026-12-09, nobody on two shifts at the same time (user: "two shifts for everyone, 15–21 and 17–20: how can people work two
+  shifts? Prevent it; say they're already on a shift with these hours, take them off it to bring them here; make it so clear,
+  so important"): `ShiftPlanning.kt` `PlanWhen` (hours, weekdays, from/until; `overlaps` walks the first days both run, with
+  overnight spill into the next day; ending as the other starts is fine), `ShiftTemplate.planWhen`, `peopleClashes(self, plan,
+  people, turns)` (the shift itself and the shifts it takes turns with left out), `ShiftTemplates.takePeopleOff`. Planner:
+  `clashesNow` (ticked people, the role's inside a role) blocks Save changes (scrolls to it) after Who and Days;
+  `PeopleClashBox` in the Who card ("Nobody can work two shifts at the same time.", per other shift its icon, name · hours,
+  days, faces and "Ana, Ben and 10 more already work tests on these days.", fixes Take them off tests / Leave them out here;
+  amber, red after Save); `PeopleGrid(busy)` marks people already on a shift then ("On tests 15:00–21:00", amber; red frame
+  and tick once ticked). `TakePeopleOffDialog` asks first ("Nobody is left on tests." when it empties it). Shift editor
+  (pencil): new hours that put its people on two shifts at once block Save with the same box (Take them off only). Cards whose
+  people already clash get a red pill "Same people as tests at the same time". Server to-do in the step file.
+- 2026-12-09, Add shift's hours start empty (user: "don't make the hours by default, make Select hour"): `ShiftTemplateDialog`
+  keeps `start`/`end` as `LocalTime?` (null for a new shift, the saved ones when changing); `ShiftTimeField` takes a nullable
+  value ("Select hour" in grey), `problem` (red frame + line) and `near` (where the list opens while empty: Ends opens at the
+  start, else 09:00). Next/Add shift scrolls to the hours with "Pick when it starts." / "Pick when it ends."; the clash check,
+  the preview row and the icon that follows the start wait for both hours.
+- 2026-12-09, Plan shifts opens on every shift, no "Whose shifts?" step (user: "when I click Plan shifts, show all the shifts
+  that exist, or a good page that says no shift set yet with Add shift; the card very nice with the icons of the users there; a
+  filter for a specific person"): `PlanShiftsDialog` steps are SHIFT and FORM only (`CategoryCards`/`CategoryCard` deleted,
+  `categoryPicture` kept). `ShiftCards(all, staff, roles, filterRole, filterPerson, onFilter, …)` lists every usual shift by
+  start time, header "6 shifts" / "2 of 6 shifts" + one Filters button (`ShiftFilters` over `PhoneOptionsButton`: Role = All
+  roles + each paid role with its figure and shift count; Person = that role's people or everyone, with faces and counts;
+  `FilterLine`) + green Add shift; filters on show as green `FilterTag`s with × and Clear filters; no match = "No shifts for
+  <name>". No shifts at all = `NoShiftsYet` (the `shifts_planned` calendar picture, "No shifts set yet", one line, Add shift)
+  in the middle. `TemplateCard(shift, crew, people, …)` redone: a band in the part-of-day tone with the figures of the roles on
+  it (`crewOf`: people grouped under their first role the shift is for, a dark count badge each; nobody yet = the roles it's
+  for, Everyone = the group icon; `CrewFigure`; then made smaller, user: "no need to make them this big, make them so all are
+  included": every role shown, 48 dp at most (36 on phones), sharing the band's width (`weight(fill = false)` + `aspectRatio`),
+  band 92 dp (76), no +N), the shift's icon top left, pencil (and green tick when
+  chosen) top right; name, times · length, "For everyone" / "For Waiter and Kitchen"; the strip keeps days, "N people", own
+  versions. The role a shift is planned for (`categoryRole`) = the role picked in Filters, else the one role a one-role shift
+  is for, so shared/own versions work as before (VersionNote, split on new days, Back to everyone's). `editRole` says what an
+  edit is for: the card's pencil changes the shift as it is, the planner's Shift → Edit with a role splits a shared shift, a
+  clash fix opens the other shift for its role. Add shift pre-ticks the filtered role. `ShiftTemplateDialog` lost
+  `sharedOnly`/`oneRole` (a shift for one role can be made from the list again; `initialRoles` added) and `shiftClash` checks a
+  one-role shift against that role's shifts, and a shared one also against a role's own shift with the same name. Gallery:
+  `shifts-planner-whose-*` became `shifts-planner-roles-*`. Built and restarted, not looked at by Claude.
+- 2026-12-09, no shift without days and people (user: "I created Morning but didn't add days and it reads No days yet; I can't
+  create a shift without days or the people who work it, so it should not show"): Add shift's form (`ShiftTemplateDialog(onDraft)`)
+  no longer saves; its button is Next ("Next: its days and who works it.") and the planner keeps the new shift as a draft
+  (`DraftId`, `draft`, `isDraft`) in the plan step; Save changes needs someone on it and at least one day (a shared shift's
+  people-only change inside a role: someone left on it overall), scrolls to what's missing, then `ShiftTemplates.addWithPlan`
+  saves the shift and its plan together (the shift is deleted again when the plan is refused); back or Cancel drops the draft,
+  and its Edit changes the draft (Done, no Remove). Taking every day off is no longer a way to stop a shift (Remove is).
+  `ShiftTemplates.all` now holds only shifts with days (`shown`, written through `change`); ones saved without days before stay
+  on the server, hidden everywhere (cards, calendars, clash checks). Shift cards drop the amber "No days yet" pill. The Usual
+  shifts list's Add shift opens Plan shifts (`ShiftTimesDialog(onAdd)`).
+- 2026-12-09, Plan shifts' shift step: Import shifts removed, Add shift is the green button top right (user: "remove this, I
+  don't like it; the Add shift button goes top right, the same style"): `ShiftCards` starts with a row "N shifts" + `KitButton("Add
+  shift", Add icon)` on the right, then the cards; the Add shift and Import shifts cards, `ImportShiftsDialog`, `importSources`
+  and the planner's `importing` are gone (also the `shifts-import-*` render in `ShiftsGalleryTest`). `ShiftTemplates.copy`
+  stays, unused for now.
+- 2026-12-09, Plan shifts' shift cards redone (user: "this card looks terrible"): `TemplateCard` (PlanShiftsDialog.kt) is a
+  white card with its picture in a 42 dp tile of its part of the day's colour, name (14.5 sp), times · length, a green tick only
+  when chosen (no empty circle), the pencil; then a grey strip (`Kit.Canvas`) of 24 dp pills (`CardPill`): when it runs (green,
+  or amber "No days yet"), who it's for on shared shifts (Everyone, or the roles' small pictures + names, `SmallRolePictures`),
+  roles with their own version (purple: pictures + "Waiter has its own" / "2 roles have their own"), or "Waiter's own version"
+  inside a role. Hover: frame in the part-of-day colour and a small shadow.
+- 2026-12-09, Plan shifts: every clash says why and fixes it there (user: "say everyone has a shift then; take the role off that
+  shift to create this one; handle every case here; finish all of this"): `PlanShiftsDialog.kt` `shiftClash(...)` →
+  `ShiftClash(message, fixes)` shown by `ClashBox` at the end of `ShiftTemplateDialog` (amber, red after a Save click; fixes as
+  green pills): inside a role, the same name or times as the role's own shift ("Waiter already has Evening at 17:00–23:00…",
+  Open Evening) or a shared one it works ("Waiter already works Morning at 09:00–17:00, a shared shift for Everyone…", Change
+  Morning for Waiter = the split dialog, Take Waiter off Morning); in Shift for anyone, a shared shift's name (Open), its times for
+  a role both are for (Everyone's: "Everyone already works Morning…, Kitchen included. Take Kitchen off Morning to make this one";
+  roles: Leave X out / Take X off Morning / Open), and a role's own shift at the same times (Leave X out / Open Waiter's Evening).
+  Fixes: `LeaveOut` (changes this shift's For), `TakeOff` (asks first: "Morning will be for … only", "It moves to Manager's shifts"
+  when one role is left; `ShiftTemplates.takeRolesOff`: people none of whose roles stay come off its plan, then its roles change;
+  Everyone becomes every other paid role), `OpenShift` (planner's `onOpen`: switches to that role or Shift for anyone and opens
+  the shift; the dialog is `key`ed on the shift and the role). Add shift / Save is always clickable and scrolls to what stops it
+  (no name: "Give it a name."; the clash; one role from Shift for anyone, hint turns red); a split with nothing changed closes.
+  Remove asks first ("Its planned shifts that haven't started go too", "Waiter keep their own Morning").
+- 2026-12-09, Plan shifts: Save changes always clickable, the error plain to see, role pictures in the summary (user: "I can
+  click Save changes even if I haven't filled all; if something is missing it takes me there; what is this error? I should see
+  it clearly; Who should show the role icon, not AD"): `PlanShiftsDialog.kt` Save checks Who (nobody chosen while it has days;
+  not for a shared shift's people-only change inside a role) then Days (none, when the shift had none) and scrolls to that card
+  (`BringIntoViewRequester`), which gets a red frame and "Pick who works it." / "Pick the days it runs." until filled
+  (`PlanCard(modifier, missing)`, `tried`); nothing changed = it just closes. A server refusal shows as `SaveProblem` (red box,
+  "Couldn't save" + the message) on top of the cards, scrolled into view; the summary no longer shows it. The summary's Who is
+  `RoleStack` (the roles' pictures, most people first, +N after 4). "Malformed request body" was the made-up people's ids
+  (`mock-p-…`, not UUIDs): `ShiftTemplates.savePlan` now sends only real people and keeps the made-up ones on the plan in the app
+  (MOCK). The Who grid still lists real and made-up people with the same name (Arben Hoxha, Mira Leka) twice.
+- 2026-12-09, Plan shifts: shared shifts and a role's own version (user: "a shift for everyone means two or more; if it's only
+  for managers it's inside Managers; when I go inside Waiters that shift shows; only if I change it there it updates only for
+  waiters"): `ShiftPlanning.kt` adds `shared` (roles.size != 1), `includes`, `forRole(roleId)` (the role's own shifts + shared
+  ones it's on, minus those it has its own version of), `ownVersion`/`sharedOf`/`ownVersionsOf` (MOCK link: a one-role shift with
+  the same name as a shared shift that includes the role), `ShiftTemplates.saveShift` (returns the id), `splitOff` (makes the
+  role's own version, takes the role's people off the shared plan first, then saves the own plan for them) and `mergeBack` (deletes
+  the own version, puts its people back on the shared plan). `PlanShiftsDialog.kt`: Shift for anyone lists only shared shifts
+  (cards show "Waiter has its own"); a role lists `forRole` (shared cards keep "Everyone" / "Manager + Waiter", own versions say
+  "Waiter's own version", plain role shifts no who-line); inside a role a shared shift's Who shows only that role's people and
+  ticking them saves the shared plan; changing days / start / length / turns asks "Change it only for Waiter?" and splits;
+  `VersionNote` on top of the plan (blue "Everyone's Morning, for …", purple "Waiter's own Morning" + Back to everyone's, which
+  asks first); in Shift for anyone the Who leaves out people whose roles all have their own version, with a purple line.
+  `ShiftTemplateDialog(sharedOnly, rolePeople)`: from Shift for anyone, one role only is refused (amber hint); inside a role a
+  shared shift's pencil changes it only for that role ("Change Morning for Waiter", name locked, no Remove, Save needs a change);
+  an own version's name is locked too; renaming a shared shift renames its own versions; no shift twice (inside a role same name
+  or times; among shared same name, or same times with an overlapping role), shown in red under the preview. Import copies only
+  other roles' own shifts and leaves out what the role already has by name or times. Day window (`ShiftDayPanel.kt`): a role's
+  page lists `forRole` (plus any shift its people still sit on), and people sit under their role's own version first. Step file:
+  the server needs the link from an own version to its shared shift.
+- 2026-12-09, fixed "Cannot round NaN value" (a Swing error box on Shifts → By person/Week): `ShiftWeekView.kt`
+  `DaysScrollbar` and `DayInnerBar` worked out the thumb's place as value ÷ maxValue in composition; when the days stopped
+  scrolling (resize, view switch) maxValue was 0 by the time it was placed, so NaN. Now `barThumb(track, scroll, least)` →
+  `BarThumb(thumb, room)` (null with nothing to scroll or no width) and `x(scroll)` reads the scroll when placed and returns 0
+  for anything not finite. Next: the user goes through Plan shifts, then Hours.
+- 2026-12-09, today's special picture beside Edit (user: "make the logo near the edit button"): in `MonthCell`'s date row
+  the tag's box aligns to the end on today (6 dp before Edit); other days keep the tag after the date.
+- 2026-12-09, month: today's special day is its picture only, the name in the day window (user: "here it looks bad";
+  a line of its own under the date was tried and undone: "I don't like it, just put the logo there, and when I open it I see the
+  event"): `MonthCell` gives today `SpecialTag(iconOnly, 18 dp dot, white ring)` in the date row; no taller week row. The day
+  window's `DayStrip` starts its chips with `SpecialChip` (`ShiftSpecialDays.kt`: dot, name, kind label, e.g. "Chef's table
+  night · Your event") on any special day. Other month days keep their name tag.
+- 2026-12-09, no coloured line under special day headings (user: "remove the purple border, I don't like this border"):
+  `DayHead` no longer draws the 2 dp line of the kind's colour along its foot; the grey line, the heading's tint, the tag and the
+  column's glow stay.
+- 2026-12-09, week heading's special tag under the date on today only (user: "put it down so it looks good"; beside Today it
+  was cut to "Chef's ta…"; then "not for all, only for today; the others were okay"): `DayHead`'s left side is a column; on
+  today (`tagBelow`) the tag goes under weekday + date + Today (14 dp dot, 3 dp gap, date line height 20 sp), other special
+  days keep it beside the date. Fits the 50 dp heading. By person's heading the same.
+- 2026-12-09, a made-up event on today (user: "put an event today so I see how it looks"): `ShiftSpecialDays.kt`
+  `todaysEvent` = "Chef's table night" (Your event, `RestaurantMenu` icon) on whatever day today is, unless the list already has
+  that date. Translation row added.
+- 2026-12-09, special days on Shifts' month and week (user: "when I see shifts I want to know if that day is a special event,
+  Valentine's Day, Christmas; put some in the next days so I see it; in the month and the week, very beautiful"): new
+  `ShiftSpecialDays.kt`: `SpecialKind` (Public holiday #D9480F, Busy night #C2255C, Your event #6741D9, each with an ink and a
+  tint), `SpecialDay(date, name, kind, icon)`, `specialDayOf(day)` (MOCK list: Youth Day 8 Dec, Wine tasting night 10 Dec, Live
+  jazz 12 Dec, Christmas Eve, Christmas Day, New Year's Eve, New Year's Day, Valentine's, Women's Day 8 Mar, Summer Day 14 Mar),
+  `SpecialTag` (its icon in a dot of the kind's colour + name on the kind's tint; white on today's green; dot only on SMALL days;
+  faded on past days) and `Modifier.specialGlow` (a light of the colour from the top). Month: `MonthCell` tag in the date row up to
+  Edit, glow on the cell (not today). Week: `DayHead` tag after the date (count column no longer weighted), heading tinted 7% with
+  a 2 dp line of the colour along its foot; `DayColumn` glow over its first 260 dp. By person shares `DayHead`, so it shows the
+  tag too. 13 translation rows. Step file 07: server to-do for the real list (holidays, `restaurant_events`, Opening hours).
+- 2026-12-09, month faces lower (user: "a little more down, so it has a little more space up than down"): in `MonthCell`'s
+  inner column (non-SMALL days, no spacedBy now) the faces sit `FaceGap` 9 dp over the parts row, with at least 9 dp under
+  the team box and the room left above them (in the tallest day about 11 up / 9 down; was 7 up / 14 down), so a row's faces
+  line up. SMALL days unchanged. Row height unchanged.
+- 2026-12-09, moving by month marks no day (user: "when I click next and it goes to the next month, no date is selected; right
+  now it selects nine because of the current date"): `ShiftAdminCalendar` keeps `dayMarked` (`go(date, mark = true)`); the
+  month arrows (`stepMonth`, now to today in this month else the 1st, no longer the same day number) and the month picker
+  (`CalendarCardTop(onPickMonth)`) go with `mark = false`, so `MonthGrid` and `YearOverview` get `focus = markedDay` = null.
+  Any other move (small month, year → month via `openMonth`, day arrows in Week) marks again. Week still opens on the date.
+- 2026-12-09, month faces a little smaller (user: "a little smaller pls"): `ShiftCalendarViews.kt` `FaceSize` 21 dp (was 24,
+  first 30), for normal and SMALL days; the row height's base uses it, so days get 3 dp shorter.
+- 2026-12-09, month stepper names the month, no date (user: "it only shows the month there, not the date"): in Month the
+  middle of `WeekStepper` shows `stepperMonthName` ("December" this year, "January 2027" another), green with the dot on this
+  month; the name slides only when the month changes (AnimatedContent keyed on the month's 1st). Week/By person unchanged.
+- 2026-12-09, month picker moved to the stepper (user: "when you click next it changes the month, and if you click in the centre
+  it opens like this; this one [the title's] no need"): in Month the ‹ › of `WeekStepper` move a month (`ShiftAdminCalendar`
+  `stepMonth` = selected day + 1 month, 31 Jan → 28 Feb; "Previous/Next month"), and its middle (still the chosen day's name)
+  is a `StepperCell` that opens `MonthPicker` in a dropdown (`byMonth`, `monthPicker`). The month's title is plain words again
+  (`CardTitle`); `PickerTitle` stays for the year. Week and By person still step by day. "Pick a month" row now unused.
+- 2026-12-09, month view's title picks only a month (user: "here I only choose the month, then I select the day if I want"):
+  `ShiftWeekLayout.kt` `CalendarCardTop` shows `PickerTitle` (the shared "text ▾" button + dropdown, was `YearTitle`) with
+  `MonthPicker` (year picker's look: ‹ year › by one, Jan–Dec three a row, shown month filled green, this month ringed, "This
+  month" link) instead of `CompactDatePicker`; this month → today, another → its 1st. `CardTitle` is now words only (Week, By
+  person). Translations: Pick a month, Previous year.
+- 2026-12-09, month team box pictures at 80% (user: "the icon of manager, kitchen: make opacity eighty percent, not one hundred,
+  so I see how it looks"): `ShiftCalendarViews.kt` `TeamBox` draws the role picture with `alpha = 0.8f`; names and counts unchanged.
+  A try to look at, not agreed yet.
+- 2026-12-09, year view without day arrows or refresh (user: "remove these in a year"): `ShiftWeekLayout.kt` `CalendarCardTop`
+  wraps `WeekStepper` + `RefreshButton` in the same `AnimatedVisibility(tools)` as the search (`tools = !yearView`), and the row
+  keeps `heightIn(min = PhoneControlHeight)` so the year's top doesn't shrink. The year's top is now only "2026".
+- 2026-12-09, month Edit is the pencil only (user: "only the icon, no Edit text"; the earlier "has only the icon not the text"
+  meant this): `EditDay` draws just the pencil in its 24 dp white box (content description "Edit <day>"), at the top right.
+- 2026-12-09, year key in the card's top line (user: "one line of navbar, not this much space for this; make sure the animation
+  works without interruption"): on a computer (`wide`) the year's "People working Less … More · Today" key (`ShiftYearView.kt`
+  `YearHeatKey`, now internal, no fillMaxWidth) sits at the right of `CalendarCardTop`'s line (`yearKey` slot) instead of a row
+  of its own (`YearOverview(showKey = false)`; narrow windows keep it above the months, `yearGrid(…, key)`). The right side of
+  that line is one `AnimatedContent(year)`: the key or the tools (search, month extras, ‹ day ›, refresh), old fading out first
+  (100 ms), new in after 110 ms, width by `SizeTransform` 320 ms, so they never overlap or squeeze mid-way. `tools` param gone.
+- 2026-12-09, year view's title picks only a year (user: "here you only choose the year"): `ShiftWeekLayout.kt` `CalendarCardTop`
+  takes `year` (`ShiftAdminCalendar` passes `yearView`); then the title is `YearTitle` → `YearPicker` (the date picker's look:
+  nine years three a row, ‹ › by nine, the shown year filled green, this year ringed, "This year" link) instead of the day
+  `CompactDatePicker`. Picking this year goes to today; another keeps the chosen day's date in that year (29 Feb → 28 Feb).
+  Translations: Pick a year, Earlier years, Later years.
+- 2026-12-09, team box counts grey (user: "too black", then team colours "not different colours, just grey"): `TeamBox`
+  counts are `TeamCountGrey` #5F625E (a little darker than the names' `Kit.Muted`), white on today's green; were `Kit.Ink`. "Managers" still ellipsises in the stacked (two a row) box on ~170 dp days.
+- 2026-12-09, month day Edit and count swapped (user: "the edit button has only the icon, not the text; switch place with the
+  9 on thing"): `MonthCell` puts `EditDay` (pencil + "Edit" always, no pencil-only form) at the top right beside the date on
+  days to come (`canAdd`, not SMALL), so empty days have it too; `CellCount` ("9 on", or green "N on" with the pulse) moved to
+  the bottom right of the parts row. SMALL cells keep the count under the date and no Edit.
+- 2026-12-09, month grid lines clearer (user: "the border of the calendar, make it more obvious"): `ShiftCalendarViews.kt`
+  `Line` #EBEEE8 → #E6E9E3 (#D3D9CF was "not this much", #E0E4DC then "just a little lighter"), drawn 1 dp (was 1 px) for each day's left and bottom edge, and the line under the weekday names
+  uses it too (was `Kit.Border`). The card's own outer frame is unchanged.
+- 2026-12-09, month day: Edit instead of hours (user: "remove the + button when I hover and put an edit button where the hours
+  are, no need for the hours; 9 on shows all the time"): `ShiftCalendarViews.kt` `MonthCell` no longer shows the hover +
+  (the "N on" count stays all the time on non-SMALL days); the parts row lost the hours text and ends with `EditDay` (white,
+  7 dp corners, a line on plain days, green pencil + "Edit"; pencil only when 3+ parts or a MEDIUM cell) on days to come where
+  `canAdd`, opening the day window (`onDay`). `onAdd` removed from MonthCell, MonthOverview, MonthGrid and their callers
+  (`openPlan` from the month is gone: planning stays on "Plan shifts" and the day window's +). Team box tightened so "Managers"
+  fits two a row: column = (cell − 36) / 2, padding 5, gap 6, stacked picture 22 dp, name letter spacing −0.15.
+- 2026-12-09, month faces and height (user: "great job; make the +14 circles smaller, put them on the right; why does it have
+  so much space down?"): the faces are 24 dp (were 30) against the cell's right edge (narrow SMALL days keep theirs), and a week
+  row is only as tall as needed: base = padding 20 + date 28 + 7 + faces 24 + 7 + parts 22 + 6 slack (SMALL keeps 146) plus
+  the busiest day's team box. Before, the base 146 left ~32 dp empty above the parts row.
+- 2026-12-09, team box third round (user: "remove the background of the icons, do this first; you can put two in a row"): the
+  role pictures stand alone (no white tile or line), and two teams a line wherever a column gets ≥ 58 dp ((day − 40) / 2):
+  name and count side by side from 96 dp a column (20 dp lines, 20 dp pictures), else `stacked` = a 24 dp picture with the name
+  (10 sp) over the count (12 sp bold) in 28 dp lines; one a line only below that (phones).
+- 2026-12-09, team box second round (user: "not these icons, the role icons; these up and the +14 one down; make it read
+  Waiter…"): `TeamBox` now shows each team's role picture (`roleLookOf(group.key, group.label).image`, the Users/Salary
+  figures, on a 20 dp white tile with a thin line of the role's colour), always the name and the count; two a line only from
+  236 dp a day (else "Managers" gets cut), one a line below that (the user's window is about 177 dp a day). The box sits right
+  under the date, the faces (+N) under it. `TeamLine` 20 dp, `TeamGap` 3 dp; rows grow by the busiest day's box.
+- 2026-12-09, Year's days aren't buttons (user: "the dates aren't clicked here, just the month as a box, and put me inside the
+  month"): `YearDay` lost its hover frame and click, `YearOverview`/`MonthCard` lost `onDay`; a click anywhere on a month card
+  opens that month (today when it's this month, else its 1st), with the zoom as before.
+- 2026-12-09, month days show their teams (user: "a box that shows Managers 2, Waiters 2, put their person icon; okay if the
+  box is a little bigger, make it look good"): `MonthOverview(teams = userId → StaffGroup)` → `MonthCell` → `TeamBox` under
+  the faces: a soft box (#F5F7F4; white 16% on today's green) with each team's `groupIcon` in a 16 dp circle of its
+  `groupColor`, the name and the count of people, two columns when a day is ≥ 224 dp wide (`named`), else icon + count only
+  (as many a line as fit, 44 dp each); not on SMALL cells. Teams in rota order (`teamCounts`). Week rows grow by the box of the
+  month's busiest day (`rowHeight` = 146 + lines × 18 + gaps + 17), so rows stay one height. Admin Hub passes `teamOf`
+  (from `knownStaff`); POS → My shift → Team passes its own. No render run.
+- 2026-12-09, Year has no tools (user: "year has no filters up there, no need, it's just to send you to a month"):
+  `CalendarCardTop(tools = !yearView)` hides the search (slides out) and Filters + shift times; `CalendarBar(tools)` the same
+  on phones/tablets (the search's place stays as empty room). The year counts everyone whatever the other views are filtered by
+  (`yearRecords(slot.all)`: not cancelled; still to come, or on past days worked / on now), so no filter applies unseen.
+- 2026-12-09, a day's heading picks that day (user: "if I click 10 up there, it moves the same way as the arrow"):
+  `WeekSchedule`/`PersonWeek(onPickDay)` → the heading's click (`DayHead.onClick`, before `onDay`); Admin Hub passes
+  `go(it)`, so the green moves there, the ‹ › control names it and a half-hidden column slides into view. No render run.
+- 2026-12-09, Current under the dates (user: "the dot is bad, just put Current under the dates, like here" + the date picker's
+  Today): `MiniMonth` ends with a green "Current" link at the right (12 sp SemiBold, like `CompactDatePicker`'s Today), the
+  card's bottom padding 8 dp with it; `CurrentDot`/`TipBelow` removed. The "Current shift" row in strings.tsv is now unused (left).
+- 2026-12-09, no Today in the day control (user: "remove Today completely, no need"): the middle of ‹ day › no longer turns
+  into "Today" on hover and isn't clickable; going back is the small month's green dot. `WeekStepper`/`CalendarCardTop` lost
+  `onToday`. The middle still names the day (on today it reads "Today" with the dot, as since 2026-12-07).
+- 2026-12-09, "Current" made small (user: "the button is so big, something smaller and better; I don't like how you put it"):
+  the pill `CurrentButton` became `CurrentDot` between the small month's ‹ › (22 dp, an 8 dp green dot, soft green ring on
+  hover and a dark "Current shift" tip under it, `TipBelow` popup); same action. New string "Current shift" (4 languages).
+- 2026-12-09, the card top's day control is one button (user: "too wide; make it one button, not two, I don't like this; add
+  a search bar on the left when I search a specific person"): `WeekStepper(day, today, onToday, …)` = ‹ day › only (arrows 36 dp,
+  middle 114 dp, was 40/132 plus a separate `TodayButton`, now removed); away from today the middle is the way back: pointed at,
+  it crossfades to the Today icon + "Today" in green on the hover tint, a click = `go(today)`. `CalendarCardTop(search = …)`:
+  "Search staff" (220 dp) sits left of the control in every view (Month's extras keep Filters and shift times); the Filters card
+  in the left column no longer has its own search (Clear all still empties it). No render run.
+- 2026-12-09, "Current" in the small month (user: "a small button that sends to the current shift right now, as when it's
+  opened the first time"): `MiniMonth(onCurrent)` → `CurrentButton` (a 26 dp light-green pill with the green dot, between the
+  month's name and its arrows, now 26 dp). It turns the small month back to this month and calls `go(today); currentAsked++`;
+  `ShiftAdminCalendar` hands `currentGlide` to the views only once the date is today and the week has loaded (no glide over the
+  week that was there). `WeekSchedule`/`PersonWeek(current)`: the opening glide's `LaunchedEffect` keys on it and, when asked,
+  always runs: today's column to the left, the page down to the shift on now, or up to the top when that shift is in the first
+  hours (By person: today's column and the top). The view stays as it is (By person stays By person). No render run.
+- 2026-12-09, "the app isn't listening to the backend": `pos-db`/`pos-mailhog` had exited (09:26–09:29) because the
+  `systemd-run --scope podman start` from the session before still died with that session; the backend kept running but got
+  "Connection to localhost:15432 refused". Now the containers run as the user service `pos-containers` (oneshot,
+  RemainAfterExit, ExecStop = podman stop): conmon and pasta sit in that unit, ppid systemd. The first try failed with
+  "docker-entrypoint.sh not found" (started while the dead db was still being cleaned up); a second start worked. The
+  backend reconnected by itself. AGENTS.md's note now says services, never `--scope`.
+- 2026-12-09, the small month marks the chosen day (user: "make it clear which date is selected, like 17; leave 9, today,
+  as it is"): `MiniMonth(selected = state.date)` → `WeekLine`: the chosen day is a white 28 dp circle with a green number inside
+  the green band; today stays a ring (green outside the band, now a white ring inside it instead of the white fill, so the two
+  never look alike; both = white circle with a green ring). Not committed, no render run.
+- 2026-12-09, started everything again for the user (all down after the last session ended): `podman start` in a
+  `systemd-run --user --scope`, then the backend (`pos-backend` unit, same jar as 2 Dec) and the app (`pos-desktop` unit) with
+  freshly built jars (nothing had changed since the last build). Nothing else changed.
+- 2026-12-07 late, the view switch reads By person · Week · Month · Year (user: "it is by person, week, month, year at the
+  top"): `ShiftView` enum order in `ShiftWeekLayout.kt` (the switch follows it); views are kept by name and Shifts still opens on
+  Week. Not committed.
+- 2026-12-07 late, Year → month zoom checked frame by frame and fixed (user: "make sure the animation works okay from year to
+  month"). Frames (temporary `ShiftZoomFramesTest`, deleted after: December, March, a short window scrolled to December, and back
+  to Year) showed: card, month and year all faded at once (a see-through moment, both ways); then, with the leaver kept solid,
+  `sharedBounds`' default `scaleToBounds` blew the card up 4× (huge title sticking out above the month); and the click ripple
+  growing with it. Now (`ShiftYearView.kt` `monthZoom(first, card)`): the leaver stays solid (`exit = None`), the comer fades in on
+  top (`zIndexInOverlay` 1; the month at 30 ms for 170, the card going back at 110 ms for 200), both clipped to the moving
+  rounded shape (`OverlayClip`); the card is `RemeasureToBounds` (white surface, 1 dp frame) and its words fade out in 130 ms
+  (`zoomContent()` = `animateEnterExit`), the month `scaleToBounds(FillWidth, TopCenter)` and stays whole going back, so it shrinks
+  into its card; the card's click has no ripple (`indication = null`; the green frame and Open stay). The header's "This year" /
+  "This month" crossfade still overlaps for a few frames (not touched). Not committed.
+- 2026-12-07 late, a week's number in the small month picks its Monday (user: "if I click the week on the left, the Monday is at
+  the left and the selected one is Monday"): `ShiftWeekLayout.kt` `WeekLine`'s number is clickable → `MiniMonth(onWeek)` →
+  `ShiftAdminCalendar` `go(monday)` + `reveal++`. `WeekSchedule` and `PersonWeek` take `reveal: Int` as a key of their "slide the
+  picked day into view" effect, so Monday comes back to the left edge even when it was already the picked day and the week had
+  been slid sideways by hand. A day clicked still picks that day. Not committed.
+- Why the backend and containers kept dying (2026-12-07): the agent's shells run inside Orca's scope
+  (`app.slice/orca-daemon-….scope`), and everything started from them (backend, app, podman's conmon and port forwarders)
+  is killed when that session ends. Start them outside it: `systemd-run --user --scope podman start pos-db pos-mailhog`, the
+  backend as `systemd-run --user --unit=pos-backend --collect -E PATH -E HOME bash -c "exec bash start-backend.sh > log 2>&1"`,
+  the app as unit `pos-desktop` (plus DISPLAY/WAYLAND_DISPLAY/XAUTHORITY/XDG_RUNTIME_DIR/DBUS). Stop with
+  `systemctl --user stop pos-desktop` / `pos-backend`. The start script is now in this session's scratchpad.
+- 2026-12-07 late, "rerun the app" after the five commits: the same thing again, the backend gone and `pos-db`/`pos-mailhog`
+  Up with nothing on 15432/1025/8025 (no reboot). `podman restart` failed the same way, `podman start` brought them back;
+  backend from the scratchpad's `start-backend.sh` (up in 18 s), app from the current jars. No code changes.
 - 2026-12-07, the chosen week survives Month and Year (user: "if I choose a specific week and move to month or year, it removes
   that filter; when I come back to week it starts like from the beginning"): the arrows' marked day was screen-only
   (`selectedDay` in `ShiftSchedule`) and in Month/Year only moved there, so Week went back to the model's `state.date` (today).
