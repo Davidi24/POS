@@ -26,6 +26,17 @@ public interface ShiftRepository extends JpaRepository<Shift, UUID> {
         """)
     long plannedOverlaps(UUID userId, OffsetDateTime start, OffsetDateTime end);
 
+    /**
+     * The times these people are taken between [from] and [to], for checking a whole plan at once (as [plannedOverlaps]):
+     * each row is userId, scheduledStart, scheduledEnd, startedAt, endedAt.
+     */
+    @Query("""
+        select s.user.id, s.scheduledStart, s.scheduledEnd, s.startedAt, s.endedAt from Shift s where s.user.id in :userIds
+        and s.status not in (pos.pos.shift.enums.ShiftStatus.CANCELLED, pos.pos.shift.enums.ShiftStatus.MISSED)
+        and ((s.scheduledStart < :to and s.scheduledEnd > :from) or (s.startedAt < :to and s.endedAt > :from))
+        """)
+    List<Object[]> busyBetween(Collection<UUID> userIds, OffsetDateTime from, OffsetDateTime to);
+
     @Query("select s from Shift s where s.user.id = :userId and s.status in (pos.pos.shift.enums.ShiftStatus.OPEN, pos.pos.shift.enums.ShiftStatus.ON_BREAK)")
     Optional<Shift> findActive(UUID userId);
 

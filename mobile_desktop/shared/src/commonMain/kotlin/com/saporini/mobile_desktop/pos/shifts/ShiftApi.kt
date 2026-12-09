@@ -1,5 +1,6 @@
 package com.saporini.mobile_desktop.pos.shifts
 
+import io.ktor.client.plugins.timeout
 import com.saporini.mobile_desktop.core.network.ApiConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -82,6 +83,9 @@ interface ShiftRepository {
         throw UnsupportedOperationException("Usual shifts are unavailable")
     suspend fun deleteTemplate(restaurant: String, id: String): Unit = throw UnsupportedOperationException("Usual shifts are unavailable")
 }
+/** How long a save that makes shifts may take before the app gives up. */
+private const val SlowSaveMillis = 90_000L
+
 class ShiftApi(private val client: HttpClient, private val baseUrl: () -> String = { ApiConfig.BASE_URL }) : ShiftRepository {
     private fun templatesPath(r: String) = "${baseUrl().trimEnd('/')}/restaurants/${r.encodeURLPathPart()}/shift-templates"
     override suspend fun templates(restaurant: String, branch: String?): ShiftTemplatesDto = client.get(templatesPath(restaurant)) {
@@ -89,11 +93,15 @@ class ShiftApi(private val client: HttpClient, private val baseUrl: () -> String
     }.body()
     override suspend fun savePlan(restaurant: String, branch: String, id: String, request: ShiftPlanRequest): ShiftPlanSavedDto =
         client.put("${baseUrl().trimEnd('/')}/restaurants/${restaurant.encodeURLPathPart()}/branches/${branch.encodeURLPathPart()}/shift-templates/${id.encodeURLPathPart()}/plan") {
+            // Making 12 weeks of shifts can take more than the usual 15 seconds; a slow save isn't a lost connection.
+            timeout { requestTimeoutMillis = SlowSaveMillis }
             contentType(ContentType.Application.Json); setBody(request)
         }.body()
     override suspend fun saveTemplate(restaurant: String, id: String?, request: ShiftTemplateRequest): ShiftTemplateDto =
         client.request(templatesPath(restaurant) + (id?.let { "/${it.encodeURLPathPart()}" } ?: "")) {
             method = if (id == null) HttpMethod.Post else HttpMethod.Put
+            // Changing a shift's times remakes its shifts at every branch.
+            timeout { requestTimeoutMillis = SlowSaveMillis }
             contentType(ContentType.Application.Json); setBody(request)
         }.body()
     override suspend fun deleteTemplate(restaurant: String, id: String) {
