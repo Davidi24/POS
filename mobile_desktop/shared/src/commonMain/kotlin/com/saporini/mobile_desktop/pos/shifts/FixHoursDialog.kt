@@ -26,7 +26,7 @@ import com.saporini.mobile_desktop.core.components.FieldPair
 import com.saporini.mobile_desktop.core.components.Kit
 import com.saporini.mobile_desktop.core.components.KitButton
 import com.saporini.mobile_desktop.core.components.LocalNarrowDialog
-import com.saporini.mobile_desktop.core.components.SelectInput
+import com.saporini.mobile_desktop.core.components.SearchableSelect
 import com.saporini.mobile_desktop.core.components.TextInput
 import com.saporini.mobile_desktop.core.i18n.Text
 import com.saporini.mobile_desktop.core.session.signedInWithPin
@@ -46,6 +46,7 @@ import kotlin.time.Clock
 private val TimeFormat = Regex("([01]\\d|2[0-3]):[0-5]\\d")
 
 private fun minutesOf(t: String): Int? = if (TimeFormat.matches(t)) t.take(2).toInt() * 60 + t.drop(3).toInt() else null
+private fun timeOrNull(t: String): LocalTime? = minutesOf(t)?.let { LocalTime(it / 60, it % 60) }
 
 /** From [from] to [to], to the next day when it ends earlier. */
 private fun span(from: String, to: String): Int? {
@@ -134,29 +135,28 @@ internal fun FixHoursWindow(item: ShiftItem, forgot: Boolean, me: CurrentUserRes
                 MiniButton("Use $said", { clockOut = said }, icon = Icons.Outlined.Check, filled = clockOut != said, enabled = clockOut != said)
             }
         }
+        // The hour picker as when setting a shift, in 5-minute steps since these are real clock times (user, 2026-12-09: "here with selection").
+        val planEnd = item.scheduledEnd?.clock(zone)?.let(::timeOrNull)
         FieldPair(
-            { mod -> TextInput(clockIn, { clockIn = it.take(5) }, mod, label = "Clocked in", placeholder = "HH:mm", icon = Icons.Outlined.Login,
-                problem = if (clockIn.isNotEmpty() && !TimeFormat.matches(clockIn)) "Write it as 18:00" else null,
-                hint = if (oldIn.isNotBlank() && clockIn != oldIn) "Was $oldIn" else null) },
-            { mod -> TextInput(clockOut, { clockOut = it.take(5) }, mod, label = "Clocked out", placeholder = "HH:mm", icon = Icons.Outlined.Logout,
-                problem = if (clockOut.isNotEmpty() && !TimeFormat.matches(clockOut)) "Write it as 23:00" else null,
+            { mod -> ShiftTimeField("Clocked in", timeOrNull(clockIn), mod, near = item.scheduledStart?.clock(zone)?.let(::timeOrNull), stepMinutes = 5,
+                hint = if (oldIn.isNotBlank() && clockIn != oldIn) "Was $oldIn" else null) { clockIn = it.hhmm() } },
+            { mod -> ShiftTimeField("Clocked out", timeOrNull(clockOut), mod, near = planEnd ?: timeOrNull(clockIn), stepMinutes = 5,
                 hint = when {
-                    oldOut.isBlank() -> "Never clocked out"
-                    clockOut != oldOut -> "Was $oldOut"
+                    oldOut.isBlank() && clockOut.isBlank() -> "Never clocked out"
+                    oldOut.isNotBlank() && clockOut != oldOut -> "Was $oldOut"
                     minutesOf(clockOut) != null && minutesOf(clockIn) != null && minutesOf(clockOut)!! <= minutesOf(clockIn)!! -> "The next day"
                     else -> null
-                }) }
+                }) { clockOut = it.hhmm() } }
         )
         if (m.rules.breaksOn) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Breaks", fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Kit.Ink)
                 breaks.forEachIndexed { i, (a, b) ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Outlined.Coffee, null, Modifier.size(17.dp), tint = Kit.Amber)
-                        TextInput(a, { breaks[i] = it.take(5) to b }, Modifier.weight(1f), placeholder = "From")
-                        Text("–", color = Kit.Muted)
-                        TextInput(b, { breaks[i] = a to it.take(5) }, Modifier.weight(1f), placeholder = "To")
-                        Box(Modifier.size(34.dp).clip(CircleShape).clickable { breaks.removeAt(i) }, Alignment.Center) {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Outlined.Coffee, null, Modifier.padding(bottom = 14.dp).size(17.dp), tint = Kit.Amber)
+                        ShiftTimeField("From", timeOrNull(a), Modifier.weight(1f), near = timeOrNull(clockIn), stepMinutes = 5) { breaks[i] = it.hhmm() to b }
+                        ShiftTimeField("Until", timeOrNull(b), Modifier.weight(1f), near = timeOrNull(a), stepMinutes = 5) { breaks[i] = a to it.hhmm() }
+                        Box(Modifier.padding(bottom = 6.dp).size(34.dp).clip(CircleShape).clickable { breaks.removeAt(i) }, Alignment.Center) {
                             Icon(Icons.Outlined.Close, "Remove", Modifier.size(17.dp), tint = Kit.Muted)
                         }
                     }
@@ -225,8 +225,9 @@ internal fun NotWorkedWindow(item: ShiftItem, me: CurrentUserResponse, onClose: 
 internal class AddWorkedDraft(person: ShiftStaff, day: LocalDate) {
     var person by mutableStateOf(person)
     var day by mutableStateOf(day)
-    var from by mutableStateOf("18:00")
-    var to by mutableStateOf("23:00")
+    // Empty: the manager types the hours worked (user, 2026-12-09: "no predefined hours, you choose").
+    var from by mutableStateOf("")
+    var to by mutableStateOf("")
     var reason by mutableStateOf("")
     val valid: Boolean get() = TimeFormat.matches(from) && TimeFormat.matches(to) && reason.isNotBlank()
     val fake: ShiftItem get() = ShiftItem("mock-new", 0, person.id, person.name, "CLOSED")
@@ -274,7 +275,7 @@ private fun AddWorkedForm(d: AddWorkedDraft) {
     val people = addablePeople()
     val today = Clock.System.now().toLocalDateTime(ShiftMock.zone).date
     val days = (0..6).map { today.minus(DatePeriod(days = it)) }
-    SelectInput(d.person, people, { "${it.name} · ${it.roles.firstOrNull() ?: ""}" }, { d.person = it }, Modifier.fillMaxWidth(), label = "Who",
+    SearchableSelect(d.person, people, { "${it.name} · ${it.roles.firstOrNull() ?: ""}" }, { d.person = it }, Modifier.fillMaxWidth(), label = "Who",
         icon = Icons.Outlined.Person)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Day", fontFamily = Inter(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Kit.Ink)
@@ -291,10 +292,12 @@ private fun AddWorkedForm(d: AddWorkedDraft) {
             }
         }
     }
+    // The same hour picker as setting a shift (user, 2026-12-09: "a select box, same as when setting a shift"); nothing chosen at first.
+    val from = timeOrNull(d.from)
+    val until = timeOrNull(d.to)
     FieldPair(
-        { mod -> TextInput(d.from, { d.from = it.take(5) }, mod, label = "From", placeholder = "HH:mm", icon = Icons.Outlined.Login) },
-        { mod -> TextInput(d.to, { d.to = it.take(5) }, mod, label = "Until", placeholder = "HH:mm", icon = Icons.Outlined.Logout,
-            hint = if (crossesMidnight(d.from, d.to)) "The next day" else null) }
+        { mod -> ShiftTimeField("From", from, mod, near = LocalTime(18, 0)) { d.from = it.hhmm() } },
+        { mod -> ShiftTimeField("Until", until, mod, near = from, hint = if (crossesMidnight(d.from, d.to)) "The next day" else null) { d.to = it.hhmm() } }
     )
     TextInput(d.reason, { d.reason = it.take(500) }, Modifier.fillMaxWidth(), label = "Why", required = true, singleLine = false, minLines = 3,
         placeholder = "e.g. The till was broken, so nobody could clock in")

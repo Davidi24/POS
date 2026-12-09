@@ -364,28 +364,29 @@ internal object ShiftMock {
         }
 
         // ---- Admin Hub → Shifts: today. Morning: Klea stayed longer, Mira forgot to clock out. Evening: late, early, not in, not planned.
+        // Today's evening runs till midnight (user, 2026-12-09: "the second shift lasts today till 12; I want to see a shift that is on right now").
         shift("mock-a-klea", "mock-p-klea", "Klea Dervishi", "CLOSED", day, 9 to 0, 17 to 0, 9 to 0, 18 to 10, worked = 550,
             f = ShiftFacts(extraMinutes = 70, extraUntil = "18:10", normalMinutes = 480, look = ShiftLook.WORKED))
         shift("mock-a-mira", "mock-p-mira", "Mira Leka", "OPEN", day, 9 to 0, 17 to 0, 9 to 0, null, worked = 480,
             f = ShiftFacts(forgotClockOut = true, leftAt = "17:05", look = ShiftLook.NO_CLOCK_IN))
-        shift("mock-a-dritan", "mock-p-dritan", "Dritan Gjoka", "OPEN", day, 17 to 0, 23 to 0, 17 to 40, null, worked = 140,
-            f = ShiftFacts(lateMinutes = 40, look = ShiftLook.ON_DUTY))
-        shift("mock-a-arben", "mock-p-arben", "Arben Hoxha", "OPEN", day, 17 to 0, 23 to 0, 16 to 20, null, worked = 220,
-            f = ShiftFacts(earlyMinutes = 40, early = EarlyAnswer.WAITING, look = ShiftLook.ON_DUTY))
-        shift("mock-a-sara", "mock-p-sara", "Sara Basha", "SCHEDULED", day, 17 to 0, 23 to 0, null, null,
-            f = ShiftFacts(notClockedIn = true, look = ShiftLook.LATE))
+        shift("mock-a-dritan", "mock-p-dritan", "Dritan Gjoka", "OPEN", day, 17 to 0, 0 to 0, 17 to 40, null, worked = 140,
+            endsNext = true, f = ShiftFacts(lateMinutes = 40, look = ShiftLook.ON_DUTY))
+        shift("mock-a-arben", "mock-p-arben", "Arben Hoxha", "OPEN", day, 17 to 0, 0 to 0, 16 to 20, null, worked = 220,
+            endsNext = true, f = ShiftFacts(earlyMinutes = 40, early = EarlyAnswer.WAITING, look = ShiftLook.ON_DUTY))
+        shift("mock-a-sara", "mock-p-sara", "Sara Basha", "SCHEDULED", day, 17 to 0, 0 to 0, null, null,
+            endsNext = true, f = ShiftFacts(notClockedIn = true, look = ShiftLook.LATE))
         shift("mock-a-luan", "mock-p-luan", "Luan Berisha", "OPEN", day, null, null, 17 to 2, null, worked = 150,
-            f = ShiftFacts(notPlanned = true, branch = "Blloku", barEnd = at(day, 23, 0), look = ShiftLook.ON_DUTY))
+            f = ShiftFacts(notPlanned = true, branch = "Blloku", barEnd = at(next(day), 0, 0), look = ShiftLook.ON_DUTY))
         shift("mock-a-ilir", "mock-p-ilir", "Ilir Marku", "OPEN", day, 17 to 0, 1 to 0, 16 to 35, null, worked = 260, endsNext = true,
             f = ShiftFacts(earlyMinutes = 25, early = EarlyAnswer.WAITING, endsNextDay = dayName(next(day)), look = ShiftLook.ON_DUTY))
         // More of today: three more on the morning (over), and the evening full, on now, one on a break.
         rota("erjon", day, m, over = true); rota("genti", day, m, inBy = 6, over = true); rota("dafina", day, (9 to 0) to (17 to 0), over = true)
-        shift("mock-a-blerta", "mock-p-blerta", "Blerta Kola", "OPEN", day, 17 to 0, 23 to 0, 16 to 55, null, worked = 155, f = ShiftFacts(look = ShiftLook.ON_DUTY))
-        shift("mock-a-elona", "mock-p-elona", "Elona Meta", "ON_BREAK", day, 17 to 0, 23 to 0, 17 to 0, null, worked = 120, f = ShiftFacts(look = ShiftLook.ON_BREAK))
-        shift("mock-a-redi", "mock-p-redi", "Redi Hasa", "OPEN", day, 17 to 0, 23 to 0, 17 to 4, null, worked = 146, f = ShiftFacts(look = ShiftLook.ON_DUTY))
-        shift("mock-a-ornela", "mock-p-ornela", "Ornela Pjetri", "OPEN", day, 17 to 0, 23 to 0, 16 to 58, null, worked = 152, f = ShiftFacts(look = ShiftLook.ON_DUTY))
-        shift("mock-a-besnik", "mock-p-besnik", "Besnik Duka", "OPEN", day, 17 to 0, 23 to 0, 17 to 12, null, worked = 138,
-            f = ShiftFacts(lateMinutes = 12, look = ShiftLook.ON_DUTY))
+        shift("mock-a-blerta", "mock-p-blerta", "Blerta Kola", "OPEN", day, 17 to 0, 0 to 0, 16 to 55, null, worked = 155, endsNext = true, f = ShiftFacts(look = ShiftLook.ON_DUTY))
+        shift("mock-a-elona", "mock-p-elona", "Elona Meta", "ON_BREAK", day, 17 to 0, 0 to 0, 17 to 0, null, worked = 120, endsNext = true, f = ShiftFacts(look = ShiftLook.ON_BREAK))
+        shift("mock-a-redi", "mock-p-redi", "Redi Hasa", "OPEN", day, 17 to 0, 0 to 0, 17 to 4, null, worked = 146, endsNext = true, f = ShiftFacts(look = ShiftLook.ON_DUTY))
+        shift("mock-a-ornela", "mock-p-ornela", "Ornela Pjetri", "OPEN", day, 17 to 0, 0 to 0, 16 to 58, null, worked = 152, endsNext = true, f = ShiftFacts(look = ShiftLook.ON_DUTY))
+        shift("mock-a-besnik", "mock-p-besnik", "Besnik Duka", "OPEN", day, 17 to 0, 0 to 0, 17 to 12, null, worked = 138,
+            endsNext = true, f = ShiftFacts(lateMinutes = 12, look = ShiftLook.ON_DUTY))
         // Yesterday: a shift past midnight, a fixed clock-out, a removed person's worked shift, early time counted.
         shift("mock-a-dritan-y", "mock-p-dritan", "Dritan Gjoka", "CLOSED", y, 17 to 0, 1 to 0, 17 to 0, 1 to 0, worked = 480, endsNext = true,
             f = ShiftFacts(endsNextDay = dayName(day), normalMinutes = 300, nightMinutes = 180, look = ShiftLook.WORKED))

@@ -118,35 +118,16 @@ internal fun HoursWindow(initial: HoursTab, personId: String?, me: CurrentUserRe
     }
 }
 
-/** The two parts as two tiles: what each holds, the questions with how many wait. */
+/** The two parts as Inventory's tab bar, in the middle (user, 2026-12-09: "make it a navbar same as inventory, but in the centre");
+ *  To answer says how many questions wait. */
 @Composable
 private fun HoursSwitch(tab: HoursTab, onTab: (HoursTab) -> Unit, waiting: Int) {
-    val narrow = LocalNarrowDialog.current
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        HoursTile(Modifier.weight(1f), tab == HoursTab.ANSWER, Icons.Outlined.Inbox, "To answer",
-            when (waiting) { 0 -> "Nothing waits"; 1 -> "1 question waits"; else -> "$waiting questions wait" }, waiting, narrow) { onTab(HoursTab.ANSWER) }
-        HoursTile(Modifier.weight(1f), tab == HoursTab.ADD, Icons.Outlined.AddTask, "Add worked hours", "Worked without clocking in", 0, narrow) {
-            onTab(HoursTab.ADD)
-        }
-    }
-}
-
-@Composable
-private fun HoursTile(modifier: Modifier, on: Boolean, icon: ImageVector, title: String, line: String, badge: Int, narrow: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Row(modifier.fillMaxHeight().clip(shape).background(if (on) Kit.GreenSoft else Color.White)
-        .border(if (on) 1.5.dp else 1.dp, if (on) Kit.Green else Kit.Border, shape).clickable(onClick = onClick)
-        .padding(horizontal = if (narrow) 10.dp else 14.dp, vertical = if (narrow) 10.dp else 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (narrow) 8.dp else 12.dp)) {
-        Box(Modifier.size(if (narrow) 30.dp else 38.dp).clip(CircleShape).background(if (on) Kit.Green else Kit.Canvas), Alignment.Center) {
-            Icon(icon, null, Modifier.size(if (narrow) 16.dp else 19.dp), tint = if (on) Color.White else Kit.Muted)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontFamily = Inter(), fontWeight = FontWeight.Bold, fontSize = if (narrow) 13.sp else 14.sp, color = if (on) Kit.Green else Kit.Ink,
-                maxLines = 2, lineHeight = 17.sp)
-            if (!narrow) Text(line, fontFamily = Inter(), fontSize = 12.sp, color = Kit.Muted, maxLines = 1)
-        }
-        if (badge > 0) CountBadge(badge)
+    val answer = if (waiting > 0) "To answer · $waiting" else "To answer"
+    val add = "Add worked hours"
+    Box(Modifier.fillMaxWidth(), Alignment.Center) {
+        com.saporini.mobile_desktop.core.components.OverviewTabs(listOf(answer, add), if (tab == HoursTab.ANSWER) answer else add,
+            { onTab(if (it == add) HoursTab.ADD else HoursTab.ANSWER) },
+            if (LocalNarrowDialog.current) Modifier.fillMaxWidth() else Modifier.width(440.dp), height = 42.dp)
     }
 }
 
