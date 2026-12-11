@@ -150,7 +150,7 @@ internal fun YearHeatKey() {
 
 /**
  * One month: its name (This month on today's), how many shifts and hours, and its days. Always six weeks high, so every card in a
- * row is the same height. Pointing at it gives a green frame and Open; a click opens it.
+ * row is the same height. Pointing at it gives a green frame and Open (this month always has the frame); a click opens it.
  */
 @Composable
 private fun MonthCard(
@@ -171,7 +171,8 @@ private fun MonthCard(
     // The surface (white, the frame, the click) grows into the month; what's on it fades out first.
     Box(
         modifier.monthZoom(first, card = true).then(if (thisMonth) Modifier.bringIntoViewRequester(here) else Modifier).clip(shape).background(Color.White)
-            .border(if (hovered) 1.5.dp else 1.dp, if (hovered) Kit.Green.copy(alpha = 0.55f) else YearLine, shape)
+            // This month always has the green frame the others get on hover (user, 2026-12-10).
+            .border(if (hovered || thisMonth) 1.5.dp else 1.dp, if (hovered || thisMonth) Kit.Green.copy(alpha = 0.55f) else YearLine, shape)
             // No ripple: the green frame and Open already say it opens, and a ripple would grow with the surface into the month.
             .hoverable(hover).clickable(interactionSource = null, indication = null, onClick = onOpen)
     ) {

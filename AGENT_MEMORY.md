@@ -1,3 +1,26 @@
+## 2026-12-10 — Shifts: a Day view, and this month framed in the Year (Claude; branch `shifts-day-view-production` from develop f1bd59e, PR to develop, not merged)
+- Checks before the PR: `:desktopApp:compileKotlin`, `:shared:compileTestKotlinJvm`, and `jvmTest --tests '*Shift*'`: 22 tests, 7
+  fail the same with develop's files (4 "KoinApplication has not been started" renders, `ShiftScreenModelTest.changingWeekClears…`,
+  2 in `MySalesStateTest`), none new. GitHub's only workflow (Backend CI) runs only for `back-end/**`, so this PR has no checks.
+  No Codex review (user: "ignore codex right now").
+- Day (user: "add Day; when you click Day it opens only for a specific day"): `ShiftView` is now By person | Day | Week | Month |
+  Year (`ShiftWeekLayout.kt`, `ViewSwitchWidth` 400 → 470 dp; phones say "Person" instead of "By person", `ShiftView.short`, or it
+  showed "By"). Day = the week's clock (`WeekSchedule`) for the calendar's day alone, across the card (`WeekSchedule(fill = true)`:
+  the days share the width instead of a seventh each); otherwise a week view in everything (loads the week, left column with the
+  small month and filters, ‹ › move a day, its heading picks nothing). Titles "Today / Tomorrow / Yesterday" + the long date, else
+  the long date + "In N days" / "N days ago"; card top "Thursday, 10 December 2026"; phone bar "Thu 10 Dec". Codex wasn't used
+  (user: "ignore codex right now, just build the thing and see"). Renders `shifts-layout-day`, `shifts-dayview-phone`
+  (`shifts-day-phone` is the day window's); phone renders now require "Person".
+- Day's cards have a maximum width (user: "it doesn't have to expand that much, what if it's only one shift"): `DayCardMaxWidth`
+  400 dp through `DayColumn(maxCard)`; the own-hours lane then comes right after the cards at its own width. Several shifts side by
+  side still share the room (each under 400 there). Render `shifts-day-one-shift` (ShiftWeekGalleryTest).
+- Then centred (user: "great job, just put it in the centre"): `DayColumn` puts half the room left over before the cards (`start`),
+  so the cards and the own-hours lane sit in the middle of the day.
+- Year: this month's card always has the green frame the others get on hover (user, with a screenshot) (`ShiftYearView.MonthCard`).
+- Windows: the worktree's first Gradle build failed twice: the shared cache's transforms were held by other Gradle daemons
+  ("Unable to delete directory … transforms"), then another Claude session's `run-desktop.ps1` in `Documents\David\POS` stopped the
+  daemon mid-build. Building with run-desktop's exact flags reuses its daemon and works. The app now runs from this worktree.
+
 ## 2026-12-06 — Everything started again, then week view rounds (Claude; `shifts-production`, not committed)
 - Month's today and the same shifts in both (user, 2026-12-06: "the current date the same colour as the week's current shift;
   add some shifts, same as the week one, so month and week show the same; I want to compare them"): `MonthCell` (ShiftCalendarViews.kt)
