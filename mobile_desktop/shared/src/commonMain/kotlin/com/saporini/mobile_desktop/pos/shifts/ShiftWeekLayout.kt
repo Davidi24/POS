@@ -64,11 +64,17 @@ import kotlinx.datetime.*
 // top; the left column slides away and its search and filters move into the card's top); phones and tablets keep CalendarBar.
 
 /** The three ways to see the schedule. */
-// The switch shows them in this order (user, 2026-12-07: "By person, Week, Month, Year").
-internal enum class ShiftView(val label: String) { PERSON("By person"), WEEK("Week"), MONTH("Month"), YEAR("Year") }
+// The switch shows them in this order (user, 2026-12-07: "By person, Week, Month, Year"; 2026-12-10: "add Day, it opens only
+// one specific day").
+internal enum class ShiftView(val label: String) {
+    PERSON("By person"), DAY("Day"), WEEK("Week"), MONTH("Month"), YEAR("Year");
 
-/** By person | Week | Month | Year. */
-internal val ViewSwitchWidth = 400.dp
+    /** On a phone's switch: five don't fit "By person", so it says "Person". */
+    val short: String get() = if (this == PERSON) "Person" else label
+}
+
+/** By person | Day | Week | Month | Year. */
+internal val ViewSwitchWidth = 470.dp
 
 /** The left column's width. */
 internal val ShiftSidebarWidth = 288.dp

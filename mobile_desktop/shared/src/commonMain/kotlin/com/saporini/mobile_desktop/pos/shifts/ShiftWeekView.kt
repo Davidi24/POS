@@ -160,6 +160,11 @@ private val PhoneMaxDayWidth = 300.dp
 /** A shift card's width, and the room between two shifts that meet. */
 private val CardWidth = 276.dp
 private val PhoneCardWidth = 240.dp
+/**
+ * Day (one day across the card): a shift card grows only up to this (user, 2026-12-10: "it doesn't have to expand that much,
+ * what if it's only one shift; make a maximum width"); the room left over stays empty.
+ */
+private val DayCardMaxWidth = 400.dp
 private val CardGap = 10.dp
 private val CardTopGap = 4.dp
 /**
@@ -398,6 +403,8 @@ internal fun WeekSchedule(
     onPickDay: ((LocalDate) -> Unit)? = null,
     // Days that start opened whole (the look checks; the page starts with none).
     openWhole: Set<LocalDate> = emptySet(),
+    // The days share the whole width between them (Shifts → Day: its one day fills the card); else a day is a seventh of it.
+    fill: Boolean = false,
     onAdd: (ShiftStaff, LocalDate, LocalTime, LocalTime) -> Unit
 ) {
     val templates by ShiftTemplates.all.collectAsState()
@@ -450,7 +457,8 @@ internal fun WeekSchedule(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val hourColumn = if (phone) 48.dp else 66.dp
         val gutter = if (phone) 6.dp else DayGutterWidth
-        val fit = (maxWidth - hourColumn - gutter * 6) / 7
+        val parts = if (fill) days.size.coerceAtLeast(1) else 7
+        val fit = (maxWidth - hourColumn - gutter * (parts - 1)) / parts
         val card = if (phone) PhoneCardWidth else CardWidth
         // What each day's content is laid out on, and what's shown of it: never wider than the cap, unless the window gives every
         // day more anyway (then the days still fill it).
@@ -591,6 +599,7 @@ internal fun WeekSchedule(
                                     else -> null
                                 },
                                 flash = { if (flashDay == day) flash.value else 0f },
+                                maxCard = if (fill) DayCardMaxWidth else null,
                                 onDay = onDay?.let { open -> { open(day) } }, onOpen = onOpen,
                                 onAdd = { person, start, end -> onAdd(person, day, start, end) },
                                 onChange = { crew -> editing = CrewEdit(day, crew.title, crew.start, crew.end, crew.items) }
@@ -864,7 +873,10 @@ private fun DayInnerBar(inner: ScrollState, modifier: Modifier) {
 private fun DayColumn(
     day: LocalDate, plan: DayPlan, width: Dp, shown: Dp, inner: ScrollState, lead: Dp, today: LocalDate, focus: LocalDate, now: Instant, zone: TimeZone, axis: TimeAxis,
     canAdd: Boolean, addable: List<ShiftStaff>, roleOf: Map<String, String>, dayItems: List<ShiftItem>, changes: RowChanges,
-    ownColors: Map<String, Color>, dayHover: MutableInteractionSource, whole: DayWhole?, flash: () -> Float, onDay: (() -> Unit)?, onOpen: (ShiftItem) -> Unit, onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit, onChange: (Crew) -> Unit
+    ownColors: Map<String, Color>, dayHover: MutableInteractionSource, whole: DayWhole?, flash: () -> Float,
+    // The widest a shift card gets (Day); none = the cards share the day's width (Week).
+    maxCard: Dp? = null,
+    onDay: (() -> Unit)?, onOpen: (ShiftItem) -> Unit, onAdd: (ShiftStaff, LocalTime, LocalTime) -> Unit, onChange: (Crew) -> Unit
 ) {
     val isToday = day == today
     val glow = focusGlow(day, focus)
@@ -878,7 +890,12 @@ private fun DayColumn(
     fun y(minute: Int) = axis.y(minute - origin) + CardTopGap
     // A card leaves room above and below it, so two shifts that follow each other don't touch.
     fun tall(from: Int, to: Int, least: Dp) = (axis.y(to - origin) - axis.y(from - origin) - CardTopGap * 2).coerceAtLeast(least)
-    val crewArea = width - lead - afterCrews(plan)
+    // With a [maxCard] the cards keep to their own width and the own-hours lane comes right after them; the room left over goes
+    // half on each side, so they sit in the middle of the day (user, 2026-12-10: "great job, just put it in the centre").
+    val room = width - lead - afterCrews(plan)
+    val crewArea = if (maxCard == null) room
+        else minOf(room, (maxCard * plan.crewLanes + CardGap * (plan.crewLanes - 1)).coerceAtLeast(0.dp))
+    val start = lead + ((room - crewArea) / 2).coerceAtLeast(0.dp)
     // A day before today is a record (user, 2026-12-03: "the days before are records, like disabled: only who worked, nothing to
     // change"): faded cards, no buttons; a click on someone still opens their shift.
     val rowChanges = if (past) changes.off() else changes
@@ -906,9 +923,9 @@ private fun DayColumn(
       // Wider than the cap: the day's own content slides sideways ([width] is what it needs, [shown] what the week gives it).
       Box(Modifier.fillMaxSize().then(if (width > shown) Modifier.fadingEdges(inner, 36.dp) else Modifier).horizontalScroll(inner, enabled = width > shown).width(width)) {
         // The own-hours lane: a soft strip from after the gap to the day's edge, its cards with the same room on both sides.
-        val laneStart = lead + crewArea + OwnGap
+        val laneStart = start + crewArea + OwnGap
         if (plan.ownLanes > 0) Box(
-            Modifier.offset(x = laneStart).fillMaxSize()
+            Modifier.offset(x = laneStart).then(if (maxCard != null) Modifier.fillMaxHeight().width(ownLaneWidth(plan)) else Modifier.fillMaxSize())
                 .background(lerp(LaneTint, Color(0xFFF0F6EE), glow.share))
                 .drawBehind { drawLine(GridLine, Offset(0f, 0f), Offset(0f, size.height), 1f) }
         )
@@ -923,7 +940,7 @@ private fun DayColumn(
             val changeable = canAdd && !ended && changeableOn(crew.items, now).isNotEmpty()
             ShiftCard(
                 crew, now, zone, live, done = ended, canAdd = canAdd && !ended, height = height,
-                modifier = Modifier.offset(x = lead + (laneWidth + CardGap) * crew.lane, y = y(crew.from)).then(fade).width(laneWidth).height(height),
+                modifier = Modifier.offset(x = start + (laneWidth + CardGap) * crew.lane, y = y(crew.from)).then(fade).width(laneWidth).height(height),
                 roleOf = roleOf, people = addable.filter { crew.fits(it) }, busyAt = busyAt, elsewhere = elsewhere, changes = rowChanges,
                 onDay = onDay, onOpen = onOpen, onAdd = { onAdd(it, crew.start, crew.end) },
                 onChange = if (changeable) ({ onChange(crew) }) else null

@@ -73,6 +73,16 @@ class ShiftWeekGalleryTest {
                 }
             }
         }
+        // Day with a single shift (user, 2026-12-10: "it doesn't have to expand that much"): the card stops at its widest.
+        val oneDay = days.first()
+        render("shifts-day-one-shift", width = 1400, height = 1100) {
+            Box(Modifier.fillMaxSize().background(Color(0xFFF7F9F7)).padding(16.dp)) {
+                Surface(shape = RoundedCornerShape(12.dp), color = Color.White, border = BorderStroke(1.dp, Color(0xFFE3E8E1))) {
+                    WeekSchedule(listOf(oneDay), saved, saved, addable, planning = false, zone = zone, today = today, now = now, canAdd = true, phone = false,
+                        onDay = null, onOpen = {}, fill = true) { _, _, _, _ -> }
+                }
+            }
+        }
         // Own hours today: one done, one on now (tinted green), one started but not in yet (tinted amber), one still to come.
         fun at(h: Int, m: Int) = today.atTime(h, m).toInstant(zone).toString()
         val own = items + listOf(

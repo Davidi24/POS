@@ -164,6 +164,9 @@ class ShiftsGalleryTest {
         model.date(model.state.value.date, false); settle()
         listOf(
             Triple("shifts-layout-week", com.saporini.mobile_desktop.pos.shifts.ShiftView.WEEK, 1440 to 1500),
+            // Day: one day across the card (user, 2026-12-10).
+            Triple("shifts-layout-day", com.saporini.mobile_desktop.pos.shifts.ShiftView.DAY, 1440 to 1500),
+            Triple("shifts-dayview-phone", com.saporini.mobile_desktop.pos.shifts.ShiftView.DAY, 390 to 1400),
             Triple("shifts-layout-person", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1440 to 1500),
             Triple("shifts-layout-person-big", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1920 to 1300),
             Triple("shifts-person-tablet", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1024 to 1400),
@@ -172,7 +175,8 @@ class ShiftsGalleryTest {
             Triple("shifts-layout-week-short", com.saporini.mobile_desktop.pos.shifts.ShiftView.WEEK, 1100 to 760),
             Triple("shifts-layout-person-short", com.saporini.mobile_desktop.pos.shifts.ShiftView.PERSON, 1100 to 640)
         ).forEach { (name, view, size) ->
-            render(name, size.first, size.second, required = listOf("By person")) {
+            // A phone's switch says "Person" (five views don't fit "By person").
+            render(name, size.first, size.second, required = listOf(if (size.first < 600) "Person" else "By person")) {
                 val state by model.state.collectAsState()
                 ShiftContent(state, true, model, startView = view)
             }

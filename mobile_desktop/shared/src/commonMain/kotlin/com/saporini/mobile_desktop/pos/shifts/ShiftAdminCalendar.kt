@@ -151,10 +151,13 @@ internal fun ShiftSchedule(
     startView: ShiftView = ShiftView.WEEK
 ) {
     // Week, by person or month (user, 2026-12-02: "a calendar I can see for a week and for a month"; 2026-12-03: "add another one
-    // which is by person"); the week by default, opening on today (user, 2026-12-03). Week and By person load the week.
+    // which is by person"); the week by default, opening on today (user, 2026-12-03). Week, By person and Day load the week.
+    // Day (user, 2026-12-10: "when you click Day it opens only for a specific day"): the week's clock for the calendar's day
+    // alone, across the card; the arrows move a day, the small month picks one. It's a week view in everything else.
     var viewName by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(startView.name) }
     val view = ShiftView.valueOf(viewName)
-    val weekView = view == ShiftView.WEEK || view == ShiftView.PERSON
+    val dayView = view == ShiftView.DAY
+    val weekView = view == ShiftView.WEEK || view == ShiftView.PERSON || dayView
     val monthView = view == ShiftView.MONTH
     val yearView = view == ShiftView.YEAR
     LaunchedEffect(view) { if (state.monthView != monthView || state.yearView != yearView) model.date(state.date, monthView, yearView) }
@@ -194,7 +197,7 @@ internal fun ShiftSchedule(
     val yearDays = remember(anchor.year) {
         generateSequence(LocalDate(anchor.year, 1, 1)) { it.plus(DatePeriod(days = 1)) }.takeWhile { it.year == anchor.year }.toList()
     }
-    val periodDays = when { weekView -> weekDays; yearView -> yearDays; else -> monthDays.filter { it.month == anchor.month } }
+    val periodDays = when { dayView -> listOf(state.date); weekView -> weekDays; yearView -> yearDays; else -> monthDays.filter { it.month == anchor.month } }
     // The day the arrows mark is the calendar's own date, in every view (user, 2026-12-07: "if I choose a specific week and move to
     // month or year, it removes that filter; when I come back to week it starts from the beginning"): moving it in Month or Year
     // and going back to Week shows that day's week. It used to live only on the screen, so Week went back to the model's date.
@@ -331,7 +334,8 @@ internal fun ShiftSchedule(
     }
     // The shifts a grid draws: now's, or (a view on its way out) the ones it had (see the calendar card below).
     val current = SlotShifts(records, all)
-    val weekGrid: @Composable (List<LocalDate>, SlotShifts) -> Unit = { days, slot ->
+    // [fill]: the days share the card's width (Day: its one day across the card).
+    val weekGrid: @Composable (List<LocalDate>, SlotShifts, Boolean) -> Unit = { days, slot, fill ->
         WeekSchedule(
             days, slot.records, slot.all, addable, planning = show == ShiftShow.ALL && query.isBlank() && teams.isEmpty(),
             zone, today, now, canAdd, phone, onDay = null, onOpen = { selectedItem = it },
@@ -351,7 +355,8 @@ internal fun ShiftSchedule(
                     ShiftSchedule(item.userId, s, e, item.notes, item.version)
                 }) {}
             },
-            page = weekPage, focus = selectedDay, reveal = reveal, current = currentGlide, onPickDay = { go(it) }
+            // Day: its heading has nothing to pick (it is the day).
+            page = weekPage, focus = selectedDay, reveal = reveal, current = currentGlide, onPickDay = if (fill) null else ({ go(it) }), fill = fill
         ) { person, day, start, end -> addAt(person, day, start, end) }
     }
     // By person: everyone who works that week, plus (no "Show" filter on) the rest of the rota, so they can be put on a day.
@@ -393,7 +398,12 @@ internal fun ShiftSchedule(
         Surface(m, shape = RoundedCornerShape(12.dp), color = Color.White, border = BorderStroke(1.dp, Kit.Border)) {
             Column {
                 CalendarBar(
-                    size, label = when { weekView -> "${weekDays.first().shortDay()} – ${weekDays.last().shortDay()}"; yearView -> "${anchor.year}"; else -> monthLabel(anchor) },
+                    size, label = when {
+                        dayView -> "${selectedDay.weekdayShort()} ${selectedDay.shortDay()}"
+                        weekView -> "${weekDays.first().shortDay()} – ${weekDays.last().shortDay()}"
+                        yearView -> "${anchor.year}"
+                        else -> monthLabel(anchor)
+                    },
                     anchor = anchor, showToday = selectedDay != today,
                     onPrevious = { stepDay(-1) }, onNext = { stepDay(1) },
                     view = view, onView = { viewName = it.name },
@@ -404,7 +414,8 @@ internal fun ShiftSchedule(
                 )
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Kit.Border))
                 when (view) {
-                    ShiftView.WEEK -> weekGrid(weekDays, current)
+                    ShiftView.DAY -> weekGrid(listOf(selectedDay), current, true)
+                    ShiftView.WEEK -> weekGrid(weekDays, current, false)
                     ShiftView.PERSON -> personGrid(weekDays, current)
                     ShiftView.MONTH -> MonthGrid(phone, anchor, monthDays, records, zone, today, now, canAdd, glide, onDay = { dayOpen = it }, focus = markedDay,
                         teams = teamOf)
@@ -422,12 +433,19 @@ internal fun ShiftSchedule(
     val lastWeekNo = weekNumber(monthDays[monthDays.size - 7])
     val monthName = anchor.month.name.lowercase().replaceFirstChar { it.uppercase() }
     val yearsAway = anchor.year - today.year
+    val daysAway = (selectedDay.toEpochDays() - today.toEpochDays()).toInt()
     val headerTitle = when {
+        dayView -> when (daysAway) { 0 -> "Today"; 1 -> "Tomorrow"; -1 -> "Yesterday"; else -> selectedDay.longDay() }
         weekView -> when (weeksAway) { 0 -> "This week"; 1 -> "Next week"; -1 -> "Last week"; else -> "Week $weekNo" }
         yearView -> when (yearsAway) { 0 -> "This year"; 1 -> "Next year"; -1 -> "Last year"; else -> "${anchor.year}" }
         else -> when (monthsAway) { 0 -> "This month"; 1 -> "Next month"; -1 -> "Last month"; else -> monthName }
     }
     val headerSub = when {
+        dayView -> when {
+            daysAway in -1..1 -> selectedDay.longDay()
+            daysAway > 0 -> "In $daysAway days"
+            else -> "${-daysAway} days ago"
+        }
         weekView -> when {
             weeksAway in -1..1 -> "Week $weekNo"
             weeksAway > 0 -> "In $weeksAway weeks"
@@ -508,7 +526,12 @@ internal fun ShiftSchedule(
                         Surface(Modifier.weight(1f), shape = RoundedCornerShape(12.dp), color = Color.White, border = BorderStroke(1.dp, Kit.Border)) {
                             Column {
                                 CalendarCardTop(
-                                    when { weekView -> "${weekDays.first().shortDay()} – ${weekDays.last().shortDay()} ${weekDays.last().year}"; yearView -> "${anchor.year}"; else -> monthLabel(anchor) },
+                                    when {
+                                        dayView -> "${selectedDay.longDay()} ${selectedDay.year}"
+                                        weekView -> "${weekDays.first().shortDay()} – ${weekDays.last().shortDay()} ${weekDays.last().year}"
+                                        yearView -> "${anchor.year}"
+                                        else -> monthLabel(anchor)
+                                    },
                                     day = selectedDay, today = today,
                                     onPrevious = { if (monthView) stepMonth(-1) else stepDay(-1) }, onNext = { if (monthView) stepMonth(1) else stepDay(1) },
                                     month = !weekView, anchor = anchor, onPick = { go(it) }, onPickMonth = { go(it, mark = false) },
@@ -523,7 +546,7 @@ internal fun ShiftSchedule(
                                 // Another view fades in, the card's height following. A step into another week, month or year slides
                                 // the calendar the way the arrows went (user, 2026-12-07: "a better animation so I understand the day
                                 // is changing").
-                                val shownPeriod = ShownPeriod(view, when { weekView -> state.weekStart; yearView -> LocalDate(anchor.year, 1, 1); else -> monthFirst })
+                                val shownPeriod = ShownPeriod(view, when { dayView -> selectedDay; weekView -> state.weekStart; yearView -> LocalDate(anchor.year, 1, 1); else -> monthFirst })
                                 SharedTransitionLayout {
                                 AnimatedContent(shownPeriod, transitionSpec = {
                                     val zooming = setOf(initialState.view, targetState.view) == setOf(ShiftView.YEAR, ShiftView.MONTH)
@@ -557,7 +580,8 @@ internal fun ShiftSchedule(
                                         }
                                         shown.view == ShiftView.PERSON -> personGrid(weekOf(shown.start), slot)
                                         shown.view == ShiftView.YEAR -> yearGrid(shown.start.year, slot, false)
-                                        else -> weekGrid(weekOf(shown.start), slot)
+                                        shown.view == ShiftView.DAY -> weekGrid(listOf(shown.start), slot, true)
+                                        else -> weekGrid(weekOf(shown.start), slot, false)
                                     }
                                   }
                                 }
@@ -666,7 +690,8 @@ private fun CalendarBar(
 ) {
     val weekView = view != ShiftView.MONTH
     val viewSwitch: @Composable (Modifier) -> Unit = { m ->
-        if (onView != null) OverviewTabs(ShiftView.entries.map { it.label }, view.label, { picked -> onView(ShiftView.entries.first { it.label == picked }) }, m,
+        val nameOf: (ShiftView) -> String = { if (size.isPhone) it.short else it.label }
+        if (onView != null) OverviewTabs(ShiftView.entries.map(nameOf), nameOf(view), { picked -> onView(ShiftView.entries.first { nameOf(it) == picked }) }, m,
             height = PhoneControlHeight)
     }
     val first = months == null || LocalDate(anchor.year, anchor.month, 1) > months.first()

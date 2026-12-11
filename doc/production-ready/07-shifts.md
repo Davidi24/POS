@@ -142,7 +142,9 @@ window before work + `ShiftPreviewHost` in `App.kt`), `MyShiftPreview.kt`, `Shif
 `SwapDialog.kt`, `ShiftCasesPanel.kt`, `ShiftDetailsMock.kt`, `admin/settings/ShiftRulesSettings.kt`. Made-up shifts have
 ids starting `mock-`. The user is inspecting them case by case.
 
-- [ ] Admin Hub → Shifts: month calendar, search, filters, shift states, empty days, the phone calendar.
+- [ ] Admin Hub → Shifts: month calendar, search, filters, shift states, empty days, the phone calendar. Views By person | Day |
+  Week | Month | Year (Day added 2026-12-10: one day across the card, shift cards at most 400 dp and centred; in Year this
+  month always has the green frame).
 - [ ] Admin Hub → Shifts → day window: roles bar, table and timeline, add a shift, change hours, cancel, mark missed, fix hours.
 - [ ] Plan shifts: roles and "anyone", usual shift cards, add / change / remove / import, people, days, how long, taking turns.
 - [ ] POS → My shift → Today: where you are now, the planned shift, clock in/out, breaks, the questions before each.
