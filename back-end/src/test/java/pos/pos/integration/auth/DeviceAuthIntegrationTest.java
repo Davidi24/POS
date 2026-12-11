@@ -23,6 +23,7 @@ import pos.pos.auth.entity.UserSession;
 import pos.pos.auth.repository.AuthLoginAttemptRepository;
 import pos.pos.auth.repository.UserSessionRepository;
 import pos.pos.security.service.PasswordService;
+import pos.pos.support.TestJwtKeySupport;
 import pos.pos.support.TestPostgresContainerSupport;
 import pos.pos.user.entity.User;
 import pos.pos.user.repository.UserRepository;
@@ -54,7 +55,7 @@ class DeviceAuthIntegrationTest {
     @DynamicPropertySource
     static void registerProdProperties(DynamicPropertyRegistry registry) {
         TestPostgresContainerSupport.registerProdDatabaseProperties(registry, SCHEMA);
-        registry.add("JWT_SECRET", () -> "device-auth-test-secret-key-for-hs256-123456");
+        TestJwtKeySupport.registerJwtProperties(registry);
         registry.add("REFRESH_TOKEN_PEPPER", () -> "device-auth-refresh-token-pepper-0123456789");
         registry.add("PASSWORD_RESET_TOKEN_PEPPER", () -> "device-auth-password-reset-pepper-value");
         registry.add("EMAIL_VERIFICATION_TOKEN_PEPPER", () -> "device-auth-email-verification-pepper");
@@ -167,10 +168,24 @@ class DeviceAuthIntegrationTest {
         String initialRefreshToken = bodyOf(reusedLogin).get("refreshToken").asText();
         MvcResult rotatedResult = deviceRefresh(initialRefreshToken, ip, "AUTH-019-reused-refresh", status().isOk());
         String rotatedRefreshToken = bodyOf(rotatedResult).get("refreshToken").asText();
-        MvcResult reusedResult = deviceRefresh(initialRefreshToken, ip, "AUTH-019-reused-old", status().isUnauthorized());
-
-        assertThat(bodyOf(reusedResult).get("message").asText()).isEqualTo(INVALID_REFRESH_TOKEN_MESSAGE);
         assertThat(rotatedRefreshToken).isNotEqualTo(initialRefreshToken);
+        // The renewal's answer may never have reached the device: while its new token is unused, the replaced one still
+        // works for a few minutes (V150, app.security.session.refresh-grace-minutes).
+        MvcResult graceResult = deviceRefresh(initialRefreshToken, ip, "AUTH-019-grace", status().isOk());
+        String graceRefreshToken = bodyOf(graceResult).get("refreshToken").asText();
+        // That was its one recovery: sent again, it's refused (it can't keep the sign-in alive forever).
+        deviceRefresh(initialRefreshToken, ip, "AUTH-019-grace-once", status().isUnauthorized());
+        // Using the new token moves on: the old one never works again.
+        MvcResult nextResult = deviceRefresh(graceRefreshToken, ip, "AUTH-019-next", status().isOk());
+        String nextRefreshToken = bodyOf(nextResult).get("refreshToken").asText();
+        MvcResult reusedResult = deviceRefresh(initialRefreshToken, ip, "AUTH-019-reused-old", status().isUnauthorized());
+        assertThat(bodyOf(reusedResult).get("message").asText()).isEqualTo(INVALID_REFRESH_TOKEN_MESSAGE);
+        // And the grace ends: a replaced token more than the grace time old is refused.
+        UserSession reusedSession = sessionsFor(reusedUser).getFirst();
+        reusedSession.setRotatedAt(OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(11));
+        userSessionRepository.save(reusedSession);
+        deviceRefresh(graceRefreshToken, ip, "AUTH-019-grace-over", status().isUnauthorized());
+        assertThat(nextRefreshToken).isNotEqualTo(graceRefreshToken);
 
         User expiredUser = createVerifiedUser("auth019-expired");
         MvcResult expiredLogin = deviceLogin(expiredUser.getUsername(), DEFAULT_PASSWORD, ip, "AUTH-019-expired-login", status().isOk());

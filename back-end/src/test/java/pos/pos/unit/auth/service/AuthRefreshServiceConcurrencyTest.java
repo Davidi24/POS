@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pos.pos.auth.dto.AuthenticationResponse;
@@ -18,7 +19,6 @@ import pos.pos.auth.entity.UserSession;
 import pos.pos.auth.enums.SessionType;
 import pos.pos.auth.repository.UserSessionRepository;
 import pos.pos.auth.service.AuthRefreshService;
-import pos.pos.exception.auth.InvalidCredentialsException;
 import pos.pos.role.entity.Role;
 import pos.pos.role.repository.PermissionRepository;
 import pos.pos.role.repository.RoleRepository;
@@ -49,6 +49,9 @@ import static org.mockito.BDDMockito.given;
 
 @DataJpaTest
 @ActiveProfiles("test")
+// Strict rotation: without the refresh grace (V150), only one of two refreshes with the same token may win.
+// With the grace on, the second one is the replaced token's one recovery (DeviceAuthIntegrationTest covers that).
+@TestPropertySource(properties = "app.security.session.refresh-grace-minutes=0")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({AuthRefreshService.class, JwtService.class, RefreshTokenSecurityService.class, CurrentUserMapper.class})
@@ -84,9 +87,14 @@ class AuthRefreshServiceConcurrencyTest extends AbstractTestProfilePostgresTest 
     @MockBean
     private RefreshRateLimiter refreshRateLimiter;
 
+    @MockBean
+    private pos.pos.auth.service.AccountAudit accountAudit;
+
     @BeforeEach
     void setUp() {
         given(jwtProperties.getAccessExpiration()).willReturn(Duration.ofMinutes(15));
+        // Every refresh moves the sign-in 30 days on (user, 2026-11-18); a mock would answer zero and end it at once.
+        given(jwtProperties.getRefreshExpiration()).willReturn(Duration.ofDays(30));
     }
 
     @Test
@@ -146,7 +154,7 @@ class AuthRefreshServiceConcurrencyTest extends AbstractTestProfilePostgresTest 
             assertThat(firstResult.response().getUser().getId()).isEqualTo(user.getId());
 
             assertThat(secondResult.response()).isNull();
-            assertThat(secondResult.error()).isInstanceOf(InvalidCredentialsException.class);
+            assertThat(secondResult.error()).isInstanceOf(pos.pos.exception.auth.LoginRefusedException.class);
             assertThat(secondResult.error()).hasMessage(INVALID_REFRESH_TOKEN_MESSAGE);
 
             RefreshTokenSecurityService.ValidatedRefreshToken rotatedToken =
