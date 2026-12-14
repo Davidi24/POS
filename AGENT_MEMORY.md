@@ -1,3 +1,44 @@
+## 2026-12-14 — Demo seed, round 1b: English data instead of Albanian (Claude; worktree `Seed`, branch `Davidi24/Seed`, committed with round 1 and pushed, PR to develop)
+- User: "only for inventory right? put some English data, not Albanian; just change this". Only names, places and contact data
+  changed; the simulation, ids' kinds and rules are as in round 1 below.
+- Restaurants: **Oakridge Kitchen** (`DEMO_OAKRIDGE`, London; branches MAIN "London Bridge", SEASIDE "Brighton Seafront") and
+  **Maple Bistro** (`DEMO_MAPLE`, Manchester, empty); GBP, Europe/London, United Kingdom, +44 numbers from Ofcom's drama ranges
+  (020 7946 0xxx, 01632 960xxx, 0161 496 0xxx). People have English names; usernames stay `full.*` / `empty.*`.
+- Stock: `DemoStock.TIRANA` → `LONDON`, place codes `TIR-*` → `LDN-*`, `SEA-*` → `BTN-*` (WH stays); 11 British suppliers
+  (Greenfield Produce, Hartley's Butchers, Channel Catch Seafood, Meadow Lane Dairy, Baker's Corner, City Wholesale, Olive Grove
+  Imports, Bermondsey Coffee Roasters, Thames Beverages, Vine & Spirits Brighton, EcoPack Supplies) with English addresses.
+  Keys changed, so ids and supplier codes differ from round 1 (nothing of round 1 ever reached `pos_local`).
+- Checked on `pos_seed_check` (dropped and made again): first run 11 s, 105,765 stock changes, 276 counts, 64 of 69 items with a
+  photo; second run adds 0; `full.owner` reads the 11 suppliers through the API (signed out, 204); no "Tirana/Durrës" left in
+  rows. Test backend stopped, database kept.
+
+## 2026-12-14 — Demo seed, round 1: people for every role and a rolling year of inventory (Claude; worktree `Seed`, branch `Davidi24/Seed` from develop 29f2ffe, not committed)
+- User: "each role with users with data and with no data; inventory first; full data for one year that updates every day,
+  it shifts". Plan by Codex (codex-planner), then the user's answers: "no data" = an empty restaurant; the full year in a
+  NEW restaurant (Local Demo Bistroo untouched, the Inventory session uses it); 2 branches + a central warehouse; photos.
+  Where this differs from Codex's plan: no seed-registry migration (ids carry a `5eed` prefix), seed rows are never rebuilt (so
+  app changes stay), SALE_CONSUMPTION included, and it tops up hourly so today fills in as the day goes.
+- New `back-end/src/main/java/pos/pos/demo/`: `DemoIds` (5eed + kind ids, `fixed`/`of`/`first`/`last`), `DemoPeople` +
+  `DemoPeopleSeeder` (Lumi Kitchen full, Nova Bistro empty; renamed in round 1b above, `full.*` / `empty.*` for the 9 restaurant roles), `stock/DemoStock`
+  (catalog: 11 suppliers, 9 places, 63 stock items + 6 sub-recipes), `stock/DemoStockYear` (the simulation), `stock/DemoStockSeeder`
+  (writer + hourly job). Photos `back-end/src/main/resources/demo-seed/stock/*.webp` (64, 384 px, from Bistroo's TheMealDB uploads
+  plus 4 downloaded; the new frozen items deliberately unbranded). Conventions in AGENTS.md → "Demo seed".
+- Checked on a separate database `pos_seed_check` (in pos-db, backend from this worktree on 18080 as unit `pos-seed-check`):
+  first run 11 s (323 fixed rows, 105,492 stock changes = all the simulation made, 276 counts, 155 levels, 217 price changes), second run adds 0 in under
+  1 s, a waste recorded through the API survives a rerun, every inventory read endpoint answers 200 for `full.owner`,
+  `full.manager`, `full.kitchen` and `empty.owner`, the delete for days past the year matches only seed ids, and the same date
+  gives identical rows from two different "now"s (probe in the scratchpad). Waste ≈ 3% of use, ~19% of levels low or empty now.
+- Codex review (codex-reviewer, uncommitted): one finding, fixed: a count started just before the year but approved inside it
+  wasn't written, so its COUNT_ADJUSTMENT was dropped. Now a count is kept while its last step (approved/cancelled) is inside
+  the year (`DemoStockYear.makeCount`), and the roll-off deletes seed counts by `updated_at` (`removeOld`). Test backend stopped;
+  database `pos_seed_check` kept (drop it with `drop database pos_seed_check`).
+- Not applied to the dev database (`pos_local`): its backend is another session's (`pos-backend`, shifts-polish branch). It goes
+  in by itself the first time a backend with this code runs on it (local profile).
+- Seen on the way (not changed): `GET …/inventory/counts/schedule` answers 404 "Restaurant settings were not found" for a
+  restaurant whose settings row doesn't exist yet (any settings read creates it).
+- Open: decide-later "Demo seed" (photos inside the jar, brands, TheMealDB licence). Next rounds: sales (then SALE_CONSUMPTION
+  links to order lines), shifts, bookings, so Waiter / Kitchen / Cleaner / Extra worker get data.
+
 ## 2026-12-10 — Shifts: a Day view, and this month framed in the Year (Claude; branch `shifts-day-view-production` from develop f1bd59e, PR to develop, not merged)
 - Checks before the PR: `:desktopApp:compileKotlin`, `:shared:compileTestKotlinJvm`, and `jvmTest --tests '*Shift*'`: 22 tests, 7
   fail the same with develop's files (4 "KoinApplication has not been started" renders, `ShiftScreenModelTest.changingWeekClears…`,

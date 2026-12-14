@@ -178,3 +178,14 @@ the end"). Each one has what it is, the suggestion, and the step it belongs to. 
    - Only on screen: downloaded PDFs and CSVs stay in the restaurant's currency, so reports are never mixed.
    - The server asks Frankfurter once a day and keeps the rate; if there's no rate, nothing extra shows.
    Question: only Statistics, or also My Sales and Salary?
+
+## Demo seed
+
+1. **The demo stock photos inside the backend.**
+   Oakridge Kitchen's 64 item photos (`back-end/src/main/resources/demo-seed/stock/`, about 1 MB) are TheMealDB ingredient
+   pictures, the same ones Local Demo Bistroo's items use. Many show real brands (Coca-Cola, Campari, Aperol, Cadbury,
+   Hellmann's, Schweppes, Martini…), and TheMealDB's pictures are free to use through its site but not clearly licensed to pass
+   on. They sit in `src/main`, so they're also inside the production jar, even though only the local profile uses them.
+   Suggestion: before the first launch, swap them for our own or clearly free, unbranded pictures, or keep them out of the
+   production jar.
+   (2026-12-14)
