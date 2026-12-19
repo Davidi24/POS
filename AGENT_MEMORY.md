@@ -1,3 +1,11 @@
+## 2026-12-19 — website: Next.js 16.4.3 → 16.5.3 (security) (Claude; branch `next-16.5.3-security` from origin/develop 63bab95f, worktree `../POS-next-upgrade`, not pushed)
+- Why: 16.4.3 is covered by a published Next.js security advisory; 16.5.3 isn't (npm audit no longer lists `next`).
+- `website/package.json`: `next` and `eslint-config-next` 16.5.3 exact (npm, lockfile updated); `next.config.ts` adds
+  `experimental.agentUpgrade: "security"` beside `agentFeedback` (supported in 16.5.3), the rest untouched.
+- Checked: `next --version` 16.5.3, `next build` (3 static routes), `eslint`, `tsc --noEmit`, `next start` answering 200 on / and /menu.
+  This machine's shell has `NODE_ENV=development`, which `next build` refuses: build with `env -u NODE_ENV npm run build`.
+- Left: npm audit still lists dev-tool advisories (typescript-eslint, cross-spawn, minimatch, semver), not part of this upgrade.
+
 ## 2026-12-14 — Demo seed, round 1b: English data instead of Albanian (Claude; worktree `Seed`, branch `Davidi24/Seed`, committed with round 1 and pushed, PR to develop)
 - User: "only for inventory right? put some English data, not Albanian; just change this". Only names, places and contact data
   changed; the simulation, ids' kinds and rules are as in round 1 below.
