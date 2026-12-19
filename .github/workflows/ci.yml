@@ -1,39 +1,56 @@
-name: CI
+name: Backend CI
 
-# on => when will the CI run in which branches, ** this means in all branches before pushing run CI
-#       but in pull request run CI only if you pull from main or develop
 on:
   push:
     branches: [ "**" ]
+    paths:
+      - "back-end/**"
+      - ".github/workflows/ci.yml"
+  # Every pull request gets the check that develop and main require. One that changes nothing in back-end/ passes in a
+  # few seconds; without this, an app-only pull request waited forever for a check that never started.
   pull_request:
     branches: [ main, develop ]
 
 
-# jobs shows what actually does when it runs
 jobs:
-  # build shows which VM to use
-  build:
+  backend:
+    name: Build and test backend
     runs-on: ubuntu-latest
-    # steps is the list of actual commands that run on that Ubuntu machine, in order, one by one.
+    permissions:
+      contents: read
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Cache Maven dependencies
-        uses: actions/cache@v4
+        uses: actions/checkout@v5
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-maven-${{ hashFiles('back-end/pom.xml') }}
+          # The pull request's merge commit and its parents, to see what it changes.
+          fetch-depth: 2
+
+      - name: See whether the backend changed
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # A pull request's merge commit: its first parent is the branch it goes into, so the diff is what it changes.
+          # Pushes only start for backend changes (the paths above). If the diff can't be read, everything runs.
+          if [ "$EVENT" = "pull_request" ] && changed=$(git diff --name-only HEAD^1 HEAD 2>/dev/null) \
+             && ! printf '%s\n' "$changed" | grep -qE '^(back-end/|\.github/workflows/ci\.yml$)'; then
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing in back-end/ changed, so the backend build and tests were skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        if: steps.changes.outputs.backend == 'true'
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
+          cache: maven
+          cache-dependency-path: back-end/pom.xml
 
       - name: Build and test
+        if: steps.changes.outputs.backend == 'true'
         working-directory: back-end
         run: chmod +x mvnw && ./mvnw verify
-
-
-

@@ -51,8 +51,22 @@ public class UserSession {
     @Column(name = "device_name", length = 100)
     private String deviceName;
 
+    // What the device runs ("Linux 6.17", "Android 14"), when the app says (2026-11-25).
+    @Column(name = "device_system", length = 80)
+    private String deviceSystem;
+
     @Column(name = "refresh_token_hash", nullable = false, columnDefinition = "text")
     private String refreshTokenHash;
+
+    // The token replaced by the last renewal, still good for a few minutes while the new one is unused (V150).
+    @Column(name = "previous_token_id", columnDefinition = "uuid")
+    private UUID previousTokenId;
+
+    @Column(name = "previous_refresh_token_hash", columnDefinition = "text")
+    private String previousRefreshTokenHash;
+
+    @Column(name = "rotated_at", columnDefinition = "timestamptz")
+    private OffsetDateTime rotatedAt;
 
     @Column(name = "ip_address", length = 45)
     private String ipAddress;
